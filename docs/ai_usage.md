@@ -1,0 +1,25 @@
+# AI 사용 기록
+
+| 날짜 | 도구 | 작성 범위 | 근거 | 독립 검증 상태 |
+|---|---|---|---|---|
+| 2026-11-03 | Codex | 구조, 문서, 계획, ignore, Git 초기화 | research_context, 수업 PDF/노트북/코드, 제공 ZIP 정적 확인 | 원본 hash/Git root/ignore 점검. 수치·학습 검증은 미실행; 학생 검토 필요 |
+
+후속: AI 생성 파일/함수, 사람이 수정한 부분, 실제 검증 명령/결과, 실패/제한, commit을 기록한다. AI의 재설명만으로 독립 검증을 대체하지 않는다.
+
+## 기반 코드 작성
+
+Codex가 config/data/model adapter/evaluation/baseline/provenance/training runner와 unittest를 작성했다. 원본 모델은 재작성하지 않고 ZIP에서 그대로 추출했다. 데이터/평가는 NumPy 기준 12개 테스트로 확인했으며, 이 확인은 AI가 작성한 테스트 실행 결과이고 학생의 최종 독립 검토를 대체하지 않는다. Oracle/noiseless least-squares/손계산 MSE가 독립 수학 기준이다. JAX 모델/학습 루프 실행 검증은 미수행. 상세 환경·명령은 implementation_status.md 참조.
+
+2026-11-05: Codex가 CPU smoke notebook을 작성하고 원본 Flax 모델로 실행. 중앙차분과 autodiff 파라미터 방향미분 비교, 파라미터 변화 및 full train MSE 감소, 독립 ICL/IDG 평가와 직접 MSE 계산 대조. 실제 수치·seed·환경은 노트북 출력과 metrics.json 참조.
+
+2026-11-05: 사용자 요청으로 Codex가 CPU tau ensemble 학습·재개·시각화 스크립트를 작성하고 실행. 원본 Flax 모델, 프로젝트 생성기 및 MSE 평가기를 재사용한다. 공통 test fingerprint 대조와 수치적 EQ=E0+E1 확인을 각 pool/checkpoint에서 수행한다. 1k 중간 결과를 16k/32k 본실험과 구분한다. Raw predictions, RNG/optimizer state, 환경·seed·hash가 저장된다.
+
+2026-11-05: Query-only final-token optimization written and verified against original forward/all parameter gradients at ell=6/120/300 (initial and perturbed parameters) and a trained 32k checkpoint. Chunked generator reproducibility checked. CPU timing measured ell=1200/3000/6000/12000 and a real-data ell=4500 run (500 updates). Long sweep starts under user's 48h request; results are not yet available.
+
+2026-11-07: Added linear_probe.py, linear_optim.py, sweep/plot_linear_adamw.py and five tests for direct-P ridge/AdamW calibration. Exact Gaussian sufficient-statistic derivation, independent token moments and Optax equivalence tested; all five tests passed. Full screening and convergence conclusions pending. See docs/linear_adamw_calibration.md.
+
+2026-11-07 completion: linear AdamW calibration 80 datasets completed all checkpoints; 1520 CSV rows checked with EQ=E0+E1 residual <5.7e-14. Generated and visually reviewed 128k comparison and ridge-theory figures. Strong budget dependence; no stable transferable decay identified. Final test untouched.
+
+2026-11-07: Added explicit_l2.py, l2_data.py, sweep_softmax_l2.py, plot_softmax_l2.py and tests/test_explicit_l2.py. Three tests passed for regularization gradient, optimizer equivalence and streamed data/features. Real ell30300 benchmark completed; reduced plan to6 tau for ~154h including25% margin. Loss definition and same-context linear reference documented in docs/softmax_l2_gamma001.md.
+
+2026-11-09: User requested architecture-matched linear-attention swap alongside active softmax. Added isolated experiments/linear_swap_v1 src/scripts/tests to preserve active run source hashes. Four tests passed, including direct vs compressed forward/all gradients and independent token statistics. Raw and length-normalized variants separated; LayerNorm retained. Search candidates are calibration only.

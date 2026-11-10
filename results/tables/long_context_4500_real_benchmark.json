@@ -1,0 +1,9 @@
+{
+  "ell": 4500,
+  "step_seconds": 0.021326153600006365,
+  "hours_training": 36.3966354773442,
+  "generation_seconds": 6.051967500010505,
+  "evaluation_seconds": 1.1043637999973726,
+  "rss_gb": 1.822150656,
+  "estimated_with_25percent_margin_hours": 46.44997185334796
+}
