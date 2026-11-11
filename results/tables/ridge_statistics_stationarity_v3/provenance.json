@@ -1,0 +1,13 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "base_commit": "95f44ae188a9356096717e8a3a4dc73169a0ce1c",
+  "source_sha256": {
+    "report_statistics.py": "60b4b0e3dce69c6208495c3e7bf2ebc5d8af897190fa4924cbe9e7bce19def98",
+    "ridge_statistics.py": "457ff864dedbe7ca08dcbcd63060643ee857bf4d96fd29ff8e3137bf4f7f9037",
+    "stationary_newton.py": "744bc1616215fffdbd90c02ddb0920716c2c836bc329cd39f77228d67cf99442",
+    "variable_projection.py": "9cbb32bf38cf7e402d3c6aab71556ed918a324187575628395957ca3f45dac67"
+  }
+}

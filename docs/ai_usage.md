@@ -40,3 +40,6 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 
 ## 2026-11-11 bounded Fig5A / symmetry diagnostic
 Prepared isolated experiments/fig5a_symmetry_v1 code and source audit. Verified original-vs-associative forward, gradient and 10-step training for d40/d80. Derived the constrained original-factor Gamma mapping and checked direct original forward/Jacobian and constructive representability. Actual benchmark/outputs and remaining limitations are recorded in that experiment README and RESULTS. No original source or prior checkpoint modified. No new automation or hyperparameter search.
+
+
+2026-11-12: kqv_convergence_v2 completed72 constrained Gamma-ridge fits (no repeat in v3). ridge_statistics_stationarity_v3 adds16-pool/R8 direct-ridge statistics, exact Gaussian population moments, independent token and fitted-model MC checks, primal/dual residual checks, joint pool bootstrap and simultaneous contrasts. Full-model exact-Hessian and conditional-Q optimizer diagnostics are isolated; no architecture ensemble is claimed converged before validation. Original sources/checkpoints preserved; no new automation.
