@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "HVP_directional_relative": [
+    1.9890014637257394e-06,
+    6.269848138449057e-07
+  ],
+  "schur_form": "expanded residual-curvature Schur complement avoids large data-Hessian cancellation"
+}

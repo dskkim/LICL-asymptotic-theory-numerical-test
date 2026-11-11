@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "directional_gradient_errors": [
+    1.1279815970155482e-10,
+    4.907985129420922e-11,
+    3.319531455270308e-11
+  ],
+  "objective_scaling": "whole objective divided by lambda_NN; minimizer unchanged"
+}

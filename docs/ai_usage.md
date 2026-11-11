@@ -43,3 +43,7 @@ Prepared isolated experiments/fig5a_symmetry_v1 code and source audit. Verified 
 
 
 2026-11-12: kqv_convergence_v2 completed72 constrained Gamma-ridge fits (no repeat in v3). ridge_statistics_stationarity_v3 adds16-pool/R8 direct-ridge statistics, exact Gaussian population moments, independent token and fitted-model MC checks, primal/dual residual checks, joint pool bootstrap and simultaneous contrasts. Full-model exact-Hessian and conditional-Q optimizer diagnostics are isolated; no architecture ensemble is claimed converged before validation. Original sources/checkpoints preserved; no new automation.
+
+
+## 2026-11-12: v3 stationary-factor diagnostics
+Implemented and independently checked actual-factor Hessian and conditional-Q Schur complement. Verified stationary full KQV endpoints at tau0.5/0.7/1.0 and two initializations at0.7. Retained failed acceleration and intermediate negative-curvature audits; excluded mislabeled brief450 refinement. Started gated matched architecture pilot only after stationarity; no new automation or push. Old Gamma-ridge72-model training not repeated.
