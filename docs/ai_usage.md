@@ -36,3 +36,7 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 2026-11-11 follow-up: reused72 datasets for9-point reduced ridge; checked hashes/residual/ensemble identity. Ran6 bounded restricted AB factor fits with effective-Gamma ridge, independent directional gradients and exact-optimum checks. Original full-model learning was not resumed. Outputs and limitations in FOLLOWUP_NINE_AND_FACTOR.md.
 
 2026-11-11: Same-objective/init float64 full-batch Adam vs existing L-BFGS, six bounded fits completed128k; independent gradient check passed. Exact frozen-checkpoint H/xx/self/bias decomposition on48 models, covariance bookkeeping and direct token/all-bias-zero tests passed. No original full-model retraining. Details in OPTIMIZER_AND_ABLATION.md.
+
+
+## 2026-11-11 bounded Fig5A / symmetry diagnostic
+Prepared isolated experiments/fig5a_symmetry_v1 code and source audit. Verified original-vs-associative forward, gradient and 10-step training for d40/d80. Derived the constrained original-factor Gamma mapping and checked direct original forward/Jacobian and constructive representability. Actual benchmark/outputs and remaining limitations are recorded in that experiment README and RESULTS. No original source or prior checkpoint modified. No new automation or hyperparameter search.
