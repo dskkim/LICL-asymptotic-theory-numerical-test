@@ -1,0 +1,10 @@
+{
+  "models": 48,
+  "max_float64_reconstructed_vs_saved_float32_prediction_difference": 7.554977846879751e-06,
+  "component_identity": "exact; all48 models at1.1M and all common evaluation contexts",
+  "covariance_identity": "sum of component variances and twice cross covariances equals E1",
+  "elapsed_seconds": 39.7330367565155,
+  "note": "Frozen-weights ablation only: no retraining. Bias bucket excludes self-token bias contributions, which are included in self_token. Components are correlated; their E1 values must not be added without covariance.",
+  "all_bias_zero_direct_parameter_ablation_max_difference": 6.716849298982197e-15,
+  "all_bias_zero_checks": 48
+}

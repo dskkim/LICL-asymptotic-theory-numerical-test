@@ -34,3 +34,5 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 2026-11-11: Implemented matched-context reduced ridge diagnostic (24 direct solves; no new full training). Independently checked upstream n*lambda/d normalization, primal/dual solutions, cache-vs-token H, dataset/test hashes, and ensemble decomposition; aggregated all seven full-model checkpoints and prediction drift. Results and limitations in experiments/full_linear_fig5a/REDUCED_DIAGNOSTIC.md.
 
 2026-11-11 follow-up: reused72 datasets for9-point reduced ridge; checked hashes/residual/ensemble identity. Ran6 bounded restricted AB factor fits with effective-Gamma ridge, independent directional gradients and exact-optimum checks. Original full-model learning was not resumed. Outputs and limitations in FOLLOWUP_NINE_AND_FACTOR.md.
+
+2026-11-11: Same-objective/init float64 full-batch Adam vs existing L-BFGS, six bounded fits completed128k; independent gradient check passed. Exact frozen-checkpoint H/xx/self/bias decomposition on48 models, covariance bookkeeping and direct token/all-bias-zero tests passed. No original full-model retraining. Details in OPTIMIZER_AND_ABLATION.md.
