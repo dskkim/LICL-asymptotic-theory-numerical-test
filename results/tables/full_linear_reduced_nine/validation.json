@@ -1,0 +1,23 @@
+{
+  "models": 72,
+  "elapsed_seconds": 12.54874849319458,
+  "max_normal_equation_relative_residual": 2.2436364847663812e-12,
+  "max_identity_residual": 7.105427357601002e-15,
+  "sampled_extrema": [
+    {
+      "method": "reduced_ridge",
+      "sampled_local_maxima": [
+        0.5,
+        1.0
+      ]
+    },
+    {
+      "method": "full_baseline_1.1M",
+      "sampled_local_maxima": [
+        0.45,
+        0.55
+      ]
+    }
+  ],
+  "note": "Sample-grid maxima are descriptive, not statistically confirmed peaks. B2/R4 is small."
+}

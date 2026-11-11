@@ -32,3 +32,5 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 
 
 2026-11-11: Implemented matched-context reduced ridge diagnostic (24 direct solves; no new full training). Independently checked upstream n*lambda/d normalization, primal/dual solutions, cache-vs-token H, dataset/test hashes, and ensemble decomposition; aggregated all seven full-model checkpoints and prediction drift. Results and limitations in experiments/full_linear_fig5a/REDUCED_DIAGNOSTIC.md.
+
+2026-11-11 follow-up: reused72 datasets for9-point reduced ridge; checked hashes/residual/ensemble identity. Ran6 bounded restricted AB factor fits with effective-Gamma ridge, independent directional gradients and exact-optimum checks. Original full-model learning was not resumed. Outputs and limitations in FOLLOWUP_NINE_AND_FACTOR.md.
