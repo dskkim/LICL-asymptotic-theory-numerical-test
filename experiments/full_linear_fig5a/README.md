@@ -133,3 +133,8 @@ Pilot B1,R2,512 calibration contexts cannot establish two peaks or pool uncertai
 See FEASIBILITY.md for the proposed staged96h budget. Main sweep not launched.
 Analysis-only report.py changed after the completed pilot; training source hashes
 are verified unchanged in results/tables/full_linear_fig5a/final_validation.json.
+
+
+## Approved main run — 2026-11-11
+User approved stages1/2/3 and milestone reports. configs/approved_main.json freezes original AdamW baseline. Fresh task pools11001+b; datasets2100000+10000*b+100*n+r; init301; minibatch501; common held-out ICL31001+b/IDG41001+b,4096 contexts each. Stage1:72models128k; stage2:same72 to1.1M; stage3:168additional, total240. Base B2,R4 and expanded7-point B4,R8 summaries stay separate. Runtime-source guards, OS lock, atomic checkpoints and deterministic minibatch replay. Three new tests passed including exact next-update restore; source syntax checked.
+Run/resume: .venv/Scripts/python.exe -B -u experiments/full_linear_fig5a/scripts/run_main.py. Same command with --summarize-only regenerates reports without training. runs/full_linear_fig5a_main_v1 holds status, stage completion records and fixed deadline. Deadline never resets: min(start+96h,start+120h,Nov15 14:00KST), preserving4h before output target18:00. Each completed stage writes CSV and PNG/PDF. No automation created for this job.

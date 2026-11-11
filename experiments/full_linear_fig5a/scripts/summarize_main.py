@@ -70,8 +70,7 @@ def main():
    for ax in axs.flat:
     for t in [.5,1]:ax.axvline(t,color='grey',ls=':',lw=.7)
     ax.set_xlabel('tau = n/d^2');ax.grid(alpha=.2);ax.legend(fontsize=7)
-   f.suptitle(f'Full Fig.5A | {group} | {cp:,} updates | B={vals[0]["B"]}, R={vals[0]["R"]}
-AdamW lr1e-4, decay1e-4, explicit L2=0; theory ridge is separate')
+   f.suptitle(f'Full Fig.5A | {group} | {cp:,} updates | B={vals[0]["B"]}, R={vals[0]["R"]}\nAdamW lr1e-4, decay1e-4, explicit L2=0; theory ridge is separate')
    for ext in ['png','pdf']:f.savefig(fig/f'{group}_{cp}.{ext}',dpi=150)
    plt.close(f)
  save_json(out/'validation.json',dict(per_pool_rows=len(rows),aggregate_rows=len(agg),max_identity_residual=max([abs(r['EQ']-r['E0']-r['E1']) for r in rows],default=0),note='Pool SE is descriptive, not a well-powered confidence interval with B2/B4. Dataset jackknife SE applies to unbiased E1. Unequal R curves are separate.'))

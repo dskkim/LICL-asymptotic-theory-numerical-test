@@ -27,3 +27,5 @@ Codex가 config/data/model adapter/evaluation/baseline/provenance/training runne
 
 ## 2026-11-11: full-linear Fig.5A feasibility
 Codex implemented exact Gram/scalar-readout reassociation with all2911 original Q/K/V/readout parameters trainable. Upstream forward/all-gradient/short-training comparisons and independent MP spectral quadrature verified the implementation and theory. CPU-only bounded pilots completed; no main sweep or final test. The initial900s pilot was incomplete. The scalar pilot recovered a WinError5 checkpoint replacement via bounded retry, preserving optimizer/data and the600s total computation budget;16 models completed in521.758s. Analysis was interrupted by an automatic approval-review usage-limit failure, then resumed without retraining. No independent human verification is claimed. Local Git author configured as requested; no remote or push.
+
+2026-11-11: approved staged main worker, fixed deadline and per-pool E1 summaries.3 new schedule/resume/uncertainty tests passed. Corrected report-only title newline after syntax check; no training code or optimizer changed. Active softmax runtime-source hashes unchanged.
