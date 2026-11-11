@@ -1,0 +1,16 @@
+{
+  "active_softmax_source_hashes_unchanged": true,
+  "checked_files": 28,
+  "packages": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "jax": "0.12.0.1",
+    "jaxlib": "0.12.0.1",
+    "flax": "0.12.12",
+    "optax": "0.2.8",
+    "psutil": "7.2.2",
+    "matplotlib": "3.11.2"
+  },
+  "hardware": "AMD Ryzen AI 5 430, 4 cores /8 logical CPUs, Radeon840M integrated; JAX CPU only; physical RAM33632407552 bytes",
+  "tests": "3 unittest tests passed in27.594s; output+all gradients+25-update training at three small sizes, penalty and within-pool decomposition. Additional scalar reassociation validation reported separately."
+}

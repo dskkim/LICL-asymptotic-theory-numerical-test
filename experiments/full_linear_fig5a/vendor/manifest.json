@@ -1,0 +1,7 @@
+{
+  "transformer_codebase/model/transformerold.py": "463b9acc5f0fc6dd6beff12fe009c28f83764a221bee48ceca9505c3e5864b69",
+  "run_from_scratch/Figure5/run_transformers.py": "f791dc85dcde8b16bca9d3f9a80d9015d2da421fc0360251ba006a7b6b9f3af6",
+  "run_from_scratch/Figure5/figure5.md": "ac470da9c18a8cb1ec5ab32ea9e18f2ff127b1d022dfc1548692ef455d7b659a",
+  "transformer_codebase/trainminiold.py": "60e2dfd2ae03060424de7f40bde076f3c542e4ca41816171c1011b74c15c0719",
+  "LICENSE": "24a8a52e692e3d9b311e21d6d569079b8223cb5f27063542eeb303b51e8e6987"
+}

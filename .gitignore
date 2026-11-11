@@ -52,3 +52,9 @@ __MACOSX/
 wandb/
 mlruns/
 # Small reviewed results/figures and results/tables remain trackable.
+
+# Full-linear checkpoint and atomic-write artifacts
+*.msgpack
+*.msgpack.tmp
+*.npz.tmp
+.jax_cache/

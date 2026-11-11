@@ -1,0 +1,89 @@
+{
+  "equivalence": [
+    {
+      "d": 4,
+      "length": 7,
+      "output_max_abs": 8.940696716308594e-08,
+      "gradient_max_abs": 1.7881393432617188e-07,
+      "gradient_relative_l2": 1.5843259859593672e-07,
+      "training_loss_abs_difference": 0.0
+    },
+    {
+      "d": 6,
+      "length": 31,
+      "output_max_abs": 8.344650268554688e-07,
+      "gradient_max_abs": 3.814697265625e-06,
+      "gradient_relative_l2": 3.2609514732939715e-07,
+      "training_loss_abs_difference": 0.0
+    },
+    {
+      "d": 30,
+      "length": 3271,
+      "output_max_abs": 0.0,
+      "gradient_max_abs": 0.001220703125,
+      "gradient_relative_l2": 2.2617038553107705e-07,
+      "training_loss_abs_difference": null
+    }
+  ],
+  "timing": [
+    {
+      "n": 450,
+      "batch": 45,
+      "data_seconds": 5.914271799963899,
+      "compile_seconds": 1.6283177000004798,
+      "first_1000_seconds": 0.12407420005183667,
+      "seconds_per_update": [
+        6.806520000100136e-05,
+        0.00010034100001212209,
+        5.023989989422262e-05
+      ],
+      "train_mse_after4000": 0.897862434387207
+    },
+    {
+      "n": 630,
+      "batch": 63,
+      "data_seconds": 7.0596291000256315,
+      "compile_seconds": 2.209934000042267,
+      "first_1000_seconds": 0.17639349994715303,
+      "seconds_per_update": [
+        0.00011685620003845543,
+        0.000128480099956505,
+        0.0001135860999347642
+      ],
+      "train_mse_after4000": 1.0262521505355835
+    },
+    {
+      "n": 900,
+      "batch": 90,
+      "data_seconds": 10.067243299912661,
+      "compile_seconds": 1.8171382999280468,
+      "first_1000_seconds": 0.2020287000341341,
+      "seconds_per_update": [
+        0.00033087480009999124,
+        0.00023867500002961605,
+        0.0001605930000077933
+      ],
+      "train_mse_after4000": 1.0024373531341553
+    },
+    {
+      "n": 990,
+      "batch": 99,
+      "data_seconds": 15.104491699952632,
+      "compile_seconds": 1.7200513000134379,
+      "first_1000_seconds": 0.23519639996811748,
+      "seconds_per_update": [
+        0.00023680969991255553,
+        0.00010482840007171035,
+        0.0002758501999778673
+      ],
+      "train_mse_after4000": 1.0118821859359741
+    }
+  ],
+  "devices": [
+    "cpu:0"
+  ],
+  "rss_bytes": 270905344,
+  "peak_working_set_bytes": 390615040,
+  "gpu_memory_bytes": null,
+  "note": "CPU backend; timings under concurrent softmax job and pilot; 2 logical CPUs, normal priority; initial below-normal validation attempt was stopped due to contention before producing results. Repeated fixed batches for throughput only, not convergence inference."
+}

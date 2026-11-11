@@ -1,0 +1,79 @@
+{
+  "measured_scalar_seconds_per_update_median": 0.00012266814999748021,
+  "measured_scalar_seconds_per_update_max": 0.00033087480009999124,
+  "planning_seconds_per_update": 0.0007492396500310861,
+  "pilot_end_to_end_seconds_per_update": 0.0006152803113207414,
+  "pilot_logged_total_updates": 848000,
+  "updates_per_second_median": 8152.075335126041,
+  "scenarios": [
+    {
+      "label": "9 tau x 2 pools x 4 datasets",
+      "models": 72,
+      "updates_per_model": 128000,
+      "training_hours_median": 0.31403046399354934,
+      "training_hours_slowest": 1.9180535040795803,
+      "planning_hours_with_30percent_and_2h": 4.493469555303454
+    },
+    {
+      "label": "9 tau x 4 pools x 8 datasets",
+      "models": 288,
+      "updates_per_model": 128000,
+      "training_hours_median": 1.2561218559741973,
+      "training_hours_slowest": 7.672214016318321,
+      "planning_hours_with_30percent_and_2h": 11.973878221213818
+    },
+    {
+      "label": "9 tau x 2 pools x 4 datasets, original-scale budget",
+      "models": 72,
+      "updates_per_model": 1100000,
+      "training_hours_median": 2.6986992999445647,
+      "training_hours_slowest": 16.483272300683893,
+      "planning_hours_with_30percent_and_2h": 23.42825399088906
+    },
+    {
+      "label": "main plus7-point B4 R8 replication, original-scale budget",
+      "models": 240,
+      "updates_per_model": 1100000,
+      "training_hours_median": 8.995664333148548,
+      "training_hours_slowest": 54.94424100227965,
+      "planning_hours_with_30percent_and_2h": 73.42751330296355
+    },
+    {
+      "label": "9 tau x 4 pools x 8 datasets, original-scale budget",
+      "models": 288,
+      "updates_per_model": 1100000,
+      "training_hours_median": 10.794797199778259,
+      "training_hours_slowest": 65.93308920273557,
+      "planning_hours_with_30percent_and_2h": 87.71301596355624
+    },
+    {
+      "label": "core 3 tau x 2 pools x 4 datasets",
+      "models": 24,
+      "updates_per_model": 1100000,
+      "training_hours_median": 0.8995664333148549,
+      "training_hours_slowest": 5.494424100227964,
+      "planning_hours_with_30percent_and_2h": 9.142751330296353
+    },
+    {
+      "label": "main + selective replication/refinement",
+      "models": 272,
+      "updates_per_model": 128000,
+      "training_hours_median": 1.1863373084200752,
+      "training_hours_slowest": 7.245979904300636,
+      "planning_hours_with_30percent_and_2h": 11.419773875590828
+    }
+  ],
+  "formula": "T_train = tau_count * pools * datasets * regularization_arms * updates * planning_seconds_per_update=max(microbenchmark slowest, pilot sampled-chunk90th percentile, pilot elapsed/total_updates). Compilation, data generation, eval, checkpoint and contention overhead separate. Planning adds30percent plus2h; extrapolation not a completion guarantee.",
+  "pilot_complete_models": 16,
+  "pilot_status": {
+    "state": "complete",
+    "completed_models": 16,
+    "total_models": 16,
+    "elapsed_seconds": 521.7577039999887,
+    "rss_bytes": 304685056,
+    "peak_working_set_bytes": 325132288,
+    "sampled_chunk_seconds_per_update_median": 0.00026289594999980183,
+    "sampled_chunk_seconds_per_update_max": 0.0013271868000738322
+  },
+  "main_launched": false
+}

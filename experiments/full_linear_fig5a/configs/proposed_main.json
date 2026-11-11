@@ -1,0 +1,87 @@
+{
+  "status": "PROPOSAL_ONLY_REQUIRES_USER_APPROVAL",
+  "d": 30,
+  "k": 15,
+  "sigma": 0.3,
+  "ell": 3270,
+  "gamma": 0.01,
+  "lambda_theory": 3e-05,
+  "baseline": {
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "lambda_nn": 0,
+    "batch": "floor(n/10)",
+    "trainable_parameters": 2911
+  },
+  "candidate_control": {
+    "weight_decay": 0,
+    "lambda_nn": [
+      0,
+      1e-07,
+      1e-06,
+      1e-05,
+      0.0001
+    ]
+  },
+  "main_taus": [
+    0.35,
+    0.45,
+    0.5,
+    0.55,
+    0.7,
+    0.85,
+    0.95,
+    1.0,
+    1.05
+  ],
+  "main_pools": 2,
+  "main_datasets_per_pool": 4,
+  "checkpoint_updates": [
+    8000,
+    32000,
+    64000,
+    128000
+  ],
+  "priority_taus": [
+    0.5,
+    0.7,
+    1.0
+  ],
+  "verification_taus": [
+    0.45,
+    0.5,
+    0.55,
+    0.7,
+    0.95,
+    1.0,
+    1.05
+  ],
+  "verification_total_pools": 4,
+  "verification_total_datasets_per_pool": 8,
+  "optional_refinement_taus": [
+    0.48,
+    0.52,
+    0.98,
+    1.02
+  ],
+  "optional_refinement_pools": 2,
+  "optional_refinement_datasets": 4,
+  "convergence_extension": {
+    "taus": [
+      0.5,
+      0.7,
+      1.0
+    ],
+    "pools": 2,
+    "datasets": 4,
+    "total_updates": 256000
+  },
+  "target_budget_hours": 96,
+  "hard_budget_hours": 120,
+  "target_output_deadline": "2026-11-15T18:00:00+09:00",
+  "evaluation_M": 4096,
+  "selection_rule": "No peak-based tuning; retain upstream baseline if pilot cannot establish convergence. Choose explicit L2 only on training stability, repeatability and validation protocol fixed before final test.",
+  "E1": "ddof=0 per pool; unbiased R/(R-1) estimate and matched E0 correction separately; pool-cluster uncertainty plus within-pool dataset bootstrap; do not treat contexts as independent trained models.",
+  "equal_ensemble_comparison": "Primary global finite-E1 uses the common B2,R4 subset. Enriched peak/valley comparisons use the same B4,R8 at all7 points. Never splice unequal-R ddof0 estimates into a peak claim. Show unbiased R/(R-1) estimates separately with matched E0 correction."
+}

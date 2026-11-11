@@ -1,0 +1,18 @@
+{
+  "max_absolute_difference": 1.6839862837514374e-12,
+  "peaks": [
+    {
+      "tau": 0.5042393078346179,
+      "idg_E1": 0.5441127892785715
+    },
+    {
+      "tau": 0.993641641002805,
+      "idg_E1": 1.2246505970506745
+    }
+  ],
+  "valley": {
+    "tau": 0.6819015616235518,
+    "idg_E1": 0.41823706215529194
+  },
+  "method": "MP spectral quadrature with zero atom, Brent root; 41 comparisons; independently optimized maxima"
+}
