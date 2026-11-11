@@ -12,17 +12,12 @@ def main():
  msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
  base=ROOT/'runs/full_linear_fig5a_main_v1'
  stop=json.loads((base/'deadline.json').read_text())['stop']
- while True:
-  if time.time()>=stop:status('time_limit');return
-  try:s=json.loads((base/'status.json').read_text())
-  except (OSError,ValueError):time.sleep(30);continue
-  if s['state']=='complete':break
-  if s['state'] in ['failed','time_limit']:status('blocked_baseline',baseline=s);return
-  status('waiting_baseline',baseline_stage=s.get('stage'));time.sleep(30)
+ s=json.loads((base/'status.json').read_text())
+ if s['state'] not in ['paused_by_user','complete']:raise RuntimeError('Baseline must be paused or complete before L2 priority run')
  # Conservative measured-rate estimates with overhead; never extend original deadline.
- for phase,required_hours in [(1,3.7),(2,14.7)]:
+ for phase,required_hours in [(1,1.85),(2,7.35)]:
   if (stop-time.time())/3600<required_hours:status('insufficient_budget',phase=phase,remaining_hours=(stop-time.time())/3600);return
-  for arm in ['no_decay','l2_1e6']:
+  for arm in ['l2_1e6']:
    status('running',phase=phase,arm=arm)
    rd=ROOT/'runs'/('full_linear_weak_'+arm+'_v1');rd.mkdir(exist_ok=True)
    with (rd/'worker.log').open('a') as out,(rd/'error.log').open('a') as err:
