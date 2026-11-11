@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[3]
 RUN=ROOT/'runs/ridge_statistics_stationarity_v3/B'
 TAB=ROOT/'results/tables/ridge_statistics_stationarity_v3'
 FIG=ROOT/'results/figures/ridge_statistics_stationarity_v3'
-SOURCES=['varpro_full_n450_seed301','varpro_both_n450_seed301','projected_full_n630_seed301','varpro_full_n630_seed302','varpro_both_n630_seed301','projected_full_n900_seed301','varpro_both_n900_seed301']
+SOURCES=['varpro_full_n450_seed301','varpro_both_n450_seed301','projected_full_n630_seed301','varpro_full_n630_seed302','varpro_both_n630_seed301','projected_full_n900_seed301','projected_both_n900_seed301']
 def main():
  rows=[]
  fig,axs=plt.subplots(1,3,figsize=(15,4.5))
@@ -17,7 +17,7 @@ def main():
   if not (p/'status.json').exists():continue
   s=json.loads((p/'status.json').read_text());h=json.loads((p/'history.json').read_text())
   row={k:s.get(k) for k in ['n','variant','seed','converged','state','objective','train_mse','penalty','gradient_norm','gradient_relative_to_penalty','icl_EQ','idg_EQ']};row['source']=name;rows.append(row)
-  label=f"n={s['n']} {s['variant']} seed{s['seed']}"+(' [pending]' if not s['converged'] else '')
+  label=f"n={s['n']} {s['variant']} seed{s['seed']}"+(' [not converged]' if not s['converged'] else '')
   xx=[v['iteration'] for v in h]
   axs[0].semilogy(xx,[v['objective'] for v in h],label=label)
   axs[1].semilogy(xx,[max(v['gradient_relative_to_penalty'],1e-16) for v in h])

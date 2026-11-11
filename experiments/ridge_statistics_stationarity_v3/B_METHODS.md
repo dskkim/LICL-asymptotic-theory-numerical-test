@@ -39,3 +39,7 @@ The four masks form a2x2 nested family: H-only (no biases,V_x=0), value-input al
 ## Rejected acceleration and logging correction
 
 The refined-dual shortcut failed the unchanged gradient comparison tolerance (about1.96e-5 vs1e-5). Production uses SVD only; fast=True is gated on a passing audit file. Sequential legacy stdout omitted n; the450 endpoint was mistakenly classified while900 was running. Original450 completion/history restored its status without changing parameters. The brief projected450 diagnostic is explicitly excluded. New logs include n,pool,dataset,seed.
+
+## Architecture precision refinement
+
+A no-bias pool0/dataset2 solution passed small-gradient diagnostics but failed the unchanged1e-5 local-perturbation prediction threshold (ICL about1.2e-5 to1.6e-5). Its queue stopped. The first tighter requested L-BFGS gtol was preempted by the prediction-window callback, so strict refinement now requires the requested gradient tolerance before that early-exit path. Failed certificates and pre-refinement factors are backed up. No penalty, data, or prediction acceptance threshold is changed.

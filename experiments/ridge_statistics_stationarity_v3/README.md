@@ -48,3 +48,20 @@ From the project root use `.venv/Scripts/python.exe -B`:
 - scripts/stationary_newton.py (Hessian validation only)
 
 Paths above are relative to this experiment directory. Programmatic `stationary_newton.fit(...)` takes explicit variant,seed,n,maxiter and optional learned-checkpoint path. Saves accepted factor iterates each update and resumes them; completed converged runs are skipped. No indefinite worker loop or new scheduled task is created. Dependencies use the existing project venv. Raw NPZ and logs remain ignored by Git.
+
+
+## Stationary-factor and architecture commands
+
+See B_METHODS.md and B_RESULTS_KO.md. All factors use float64 with mean MSE + (1e-6/2) active-factor squared norm.
+
+```powershell
+.venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_stationarity.py
+.venv/Scripts/python.exe -B -u experiments/ridge_statistics_stationarity_v3/scripts/architecture_queue.py --pool 0 --datasets 4
+.venv/Scripts/python.exe -B -u experiments/ridge_statistics_stationarity_v3/scripts/architecture_queue.py --pool 1 --datasets 4
+.venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_architecture.py
+```
+
+Each pool queue holds an OS lock, skips completed jobs, resumes saved factors, and stops at an unconverged model. Optimizer curvature history is rebuilt on resume. The architecture report requires matched complete datasets across every mask, checks hashes, and separately stores finite-R decomposition and R/(R-1) correction. B=2 pool lines are descriptive, not reliable population confidence intervals. No new automation was created.
+
+
+After both pools finish, also run report_gamma_reference.py, audit_architecture_factors.py, report_historical_reference.py and summarize_architecture.py from this scripts directory. The complete report requires32 accepted masks/datasets; failed certificates and pre-refinement checkpoints remain in their run subfolders. source hashes and package versions are in results/tables/ridge_statistics_stationarity_v3/provenance_BC.json.

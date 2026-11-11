@@ -1,0 +1,20 @@
+{
+  "coverage": {
+    "0": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "1": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "complete": true,
+  "EQ_identity_max": 8.881784197001252e-16,
+  "covariance_identity_max": 6.217248937900877e-15,
+  "note": "B=2 descriptive pool variation; no reliable population confidence interval. Partial convergence-selected coverage must not be interpreted as an unbiased architecture effect. R correction separate. Same seed301, retrained masks; factor-L2 effects on effective parameters need not match."
+}

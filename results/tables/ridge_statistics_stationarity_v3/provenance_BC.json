@@ -1,0 +1,51 @@
+{
+  "timestamp_utc": "2026-11-11T17:49:11.683579+00:00",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "jax": "0.12.0.1",
+    "matplotlib": "3.11.2",
+    "psutil": "7.2.2"
+  },
+  "source_sha256": {
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\architecture_queue.py": "e19bd8d5469ddac39e8e3e7103cd5ad07bffe04f54e772c6a203c6d2a4c93929",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\audit_architecture_factors.py": "37513c576e65a154dade840da1ba2b0e93a1e3d01078e714c92a3d1117678bc3",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\certify_stationarity.py": "199bac29b8b205e4c39622a07853e0c7687d0740d936ff9a1bbfd56cbbe4530e",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\feature_components.py": "a7dc949e137c20b744096f5ff1d94d5bea178ec10d75cc7cc7ddc2523f9e6bbf",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\lifted_control.py": "4e6040a6b143aede4bc2ea517711fa1a8b1ce1f6a143d7bf312e0625fa0875c8",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\projected_newton.py": "6a5fd62f7629736df86784fe382cf14841414d4db1cef058f9ed74bffaa290ca",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\refine_architecture.py": "16ab5c3968e649a6194fbc80b06845d3fe15ef7278dc1ea47a45a3d9131f4c66",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\report_architecture.py": "8a02cc37856dd2469a83a0dfb50a910e0cc49fd1708f96b98f4157a6a770b0c8",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\report_gamma_reference.py": "9d2b68ee451ff5cd4e77cdaf2bb3dc4ec289bbe6e866aa5705f32706721e02a6",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\report_historical_reference.py": "02abe5145868fdd24b943c831424b0f552b20c0565c272e6718d335df24c4177",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\report_stationarity.py": "72e8c1a9d2600642963746806d7ed38afe6cf2a7484e5099c88f6b6a1c48c888",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\report_statistics.py": "60b4b0e3dce69c6208495c3e7bf2ebc5d8af897190fa4924cbe9e7bce19def98",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\ridge_statistics.py": "457ff864dedbe7ca08dcbcd63060643ee857bf4d96fd29ff8e3137bf4f7f9037",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\stationary_newton.py": "d8a4a9be250a8b31caa7d0ecb466fe43e8992aca3cb94168b05a4537f331254a",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\summarize_architecture.py": "746dd8a516c5b7403b897d683837ca14324658320378b3ecf3a52767d498c759",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\validate_fast.py": "70ce0215022e24d3f112f57c621f8b3b173edad993dec1fef51b22b05b80979c",
+    "experiments\\ridge_statistics_stationarity_v3\\scripts\\variable_projection.py": "2ebeb1510581a4198d446a24d146d50d3bbeed0431989ea00d3ac085a41e0496",
+    "experiments\\kqv_convergence_v2\\scripts\\architecture.py": "7d9cf039b09a49188b0c59ef66cbf0a2c3756f74f7c3999d9f44c720b8ec65fa",
+    "experiments\\kqv_convergence_v2\\scripts\\core.py": "fc2d26f86cd23eaefd26eaba63d35ea6e78f3456c13366f26e7c7eaad9742db8",
+    "experiments\\full_linear_fig5a\\src\\model.py": "97e0bedf67cd75c3a9084a113684e016ce59e5d24d43c8aaca95541749214c4e"
+  },
+  "threads_per_worker": 2,
+  "pool_cpu_affinity": {
+    "0": [
+      4,
+      5
+    ],
+    "1": [
+      6,
+      7
+    ]
+  },
+  "precision": "float64",
+  "GPU_used": false,
+  "new_regular_automation_created": false,
+  "old_checkpoint_and_data_preserved": true,
+  "C_elapsed_minutes_first_lock_to_last_status": 44.50051259597142,
+  "final_report_timestamp_utc": "2026-11-11T17:51:31.114652+00:00"
+}

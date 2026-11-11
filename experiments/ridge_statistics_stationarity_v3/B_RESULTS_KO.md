@@ -12,7 +12,7 @@
 - Full, tau1.0: objective5.52742303e-6, training MSE1.64700e-10, gradient2.0338e-11; 마지막 prediction drift ICL1.1064e-6, IDG1.5166e-7. 3개 연속 진단창 통과.
 - H-only, tau0.5: gradient3.92e-12. 독립적인 두 작은 factor perturbation 후 재학습에서 prediction RMS 차이 최대6.635e-6; 국소 안정성 확인.
 - H-only, tau0.7: objective3.30916732e-6, training MSE3.88135e-11, gradient4.99e-12; 안정성 통과.
-- H-only, tau1.0은 아직 미수렴이므로 수렴 결과로 해석하지 않는다. 최신 상태는 각 run/status.json에 기록한다.
+- H-only, tau1.0은 추가 곡률 보정60회 후에도 미수렴이어서 진단을 종료하고 checkpoint를 보존했다. 수렴 결과로 해석하지 않으며 이 지점의 ensemble을 확대하지 않았다. 최신 상태는 각 run/status.json에 기록한다.
 
 ## 기존1.1M L2 결과와의 비교
 

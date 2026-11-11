@@ -47,3 +47,7 @@ Prepared isolated experiments/fig5a_symmetry_v1 code and source audit. Verified 
 
 ## 2026-11-12: v3 stationary-factor diagnostics
 Implemented and independently checked actual-factor Hessian and conditional-Q Schur complement. Verified stationary full KQV endpoints at tau0.5/0.7/1.0 and two initializations at0.7. Retained failed acceleration and intermediate negative-curvature audits; excluded mislabeled brief450 refinement. Started gated matched architecture pilot only after stationarity; no new automation or push. Old Gamma-ridge72-model training not repeated.
+
+
+## 2026-11-12: v3 completed architecture control
+All32 matched tau.7 masks/datasets passed stationary/prediction checks. Two models failed local certification; those records were retained and refined with stricter numerical stopping, not changed penalties or acceptance thresholds. Verified full finite-R decomposition and component covariance identities. ICL effect consistent across2 pools; IDG architecture contrast changes sign across pools, reported without B2 significance claims. A1024 ridge solutions and all old checkpoints preserved; no push or new automation.

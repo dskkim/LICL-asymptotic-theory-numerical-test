@@ -22,7 +22,7 @@ class Conditional:
  def fun(self,x):
   obj,g,_,_=self.evaluate(x);return obj/LNN,g/LNN
 
-def fit(variant='full',seed=301,maxiter=200,n=630,warm=None,tag='',cpus=(4,5),pool=0,dataset=0,fast=False):
+def fit(variant='full',seed=301,maxiter=200,n=630,warm=None,tag='',cpus=(4,5),pool=0,dataset=0,fast=False,optimizer_gtol=1e-6,require_optimizer_gtol=False):
  import psutil
  psutil.Process().cpu_affinity(list(cpus));psutil.Process().nice(psutil.NORMAL_PRIORITY_CLASS)
  if fast:
@@ -42,11 +42,11 @@ def fit(variant='full',seed=301,maxiter=200,n=630,warm=None,tag='',cpus=(4,5),po
   nonlocal count,stable,pp
   count+=1
   if count%5:return
-  _,_,v,g=obj.evaluate(xk);rec,newpp=t.metrics(v[t.mask],count,offset+time.monotonic()-start,pp);drift=max(rec[s+'_prediction_change_RMS'] for s in ['icl','idg']);change=abs(rec['objective']-hist[-1]['objective'])/max(rec['objective'],1e-12);stable=stable+1 if rec['gradient_relative_to_penalty']<1e-3 and drift<1e-5 and change<1e-7 else 0;rec.update(inner_gradient_norm=float(np.linalg.norm(g[obj.c])),objective_relative_change=change,stable_windows=stable,function_calls=obj.calls,conditional_backend=obj.backend);hist.append(rec);pp=newpp
+  _,_,v,g=obj.evaluate(xk);rec,newpp=t.metrics(v[t.mask],count,offset+time.monotonic()-start,pp);drift=max(rec[s+'_prediction_change_RMS'] for s in ['icl','idg']);change=abs(rec['objective']-hist[-1]['objective'])/max(rec['objective'],1e-12);stable=stable+1 if rec['gradient_relative_to_penalty']<1e-3 and drift<1e-5 and change<1e-7 and (not require_optimizer_gtol or np.max(np.abs(g[t.mask]))/LNN<=optimizer_gtol) else 0;rec.update(inner_gradient_norm=float(np.linalg.norm(g[obj.c])),objective_relative_change=change,stable_windows=stable,function_calls=obj.calls,conditional_backend=obj.backend);hist.append(rec);pp=newpp
   save_npz(jd/'latest.npz',full_parameters=v,iteration=count,seconds=rec['seconds'],stable=stable);save_json(jd/'history.json',hist);save_json(jd/'status.json',dict(state='running',converged=False,variant=variant,seed=seed,n=n,train_hash=t.hash,**rec));save_npz(jd/'predictions.npz',**pp,train_hash=t.hash,icl_hash=t.ev['icl'][3],idg_hash=t.ev['idg'][3]);print('VARPRO',variant,'n',n,'pool',pool,'data',dataset,'seed',seed,count,rec['objective'],rec['gradient_relative_to_penalty'],drift,flush=True)
   if stable>=3:raise Converged()
  try:
-  result=minimize(obj.fun,x,jac=True,method='L-BFGS-B',callback=callback,options=dict(maxiter=maxiter-first,maxls=40,maxcor=30,gtol=1e-6,ftol=1e-15));_,_,v,g=obj.evaluate(result.x);reason=str(result.message);solver=dict(message=reason,success=bool(result.success),nit=int(result.nit),nfev=int(result.nfev))
+  result=minimize(obj.fun,x,jac=True,method='L-BFGS-B',callback=callback,options=dict(maxiter=maxiter-first,maxls=40,maxcor=30,gtol=optimizer_gtol,ftol=1e-15));_,_,v,g=obj.evaluate(result.x);reason=str(result.message);solver=dict(message=reason,success=bool(result.success),nit=int(result.nit),nfev=int(result.nfev))
  except Converged:
   v=obj.cache[3];reason='stationary_prediction_stable';solver=dict(message=reason)
  rec,newpp=t.metrics(v[t.mask],count,offset+time.monotonic()-start,pp);rec.update(stable_windows=stable,function_calls=obj.calls)
