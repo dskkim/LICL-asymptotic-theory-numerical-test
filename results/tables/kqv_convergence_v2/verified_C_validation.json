@@ -1,0 +1,8 @@
+{
+  "original_forward_max": 1.4210854715202004e-14,
+  "jacobian_max": 1.4210854715202004e-14,
+  "both_H_max": 5.329070518200751e-15,
+  "factor_penalty": 5e-07,
+  "normalization": "mean MSE",
+  "value_constraint": "V_x=0 is sufficient but stronger than V_x readout=0"
+}

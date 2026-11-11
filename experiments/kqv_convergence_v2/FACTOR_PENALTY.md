@@ -16,3 +16,13 @@ This square root of a weighted nuclear norm is not the quadratic Gamma penalty (
 Unused query-label coordinates have minimum0 and do not alter this result. It applies to the all-bias-zero, V_x=0 constrained architecture. It is not asserted as a complete induced-penalty formula for the affine unconstrained full model. It also says nothing about equivalence to AdamW decay.
 
 The numerical SVD construction in penalty_identity.py uses random matrices only to check this identity. It never initializes a training run from a reference ridge optimum or replaces learned KQV with independent Gamma regression.
+
+At the existing direct-ridge solutions, averaging over2 pools x4 datasets, lambda_NN=1e-6 gives the following ratios. These are theoretical minimum factor penalties at the same fixed Gamma, not measured penalties of arbitrary unbalanced trained factors:
+
+| tau | P_factor_min / P_Gamma_ridge | gradient norm ratio | gradient cosine |
+|---|---:|---:|---:|
+|0.5|0.04854|0.01452|0.8364|
+|0.7|0.01638|0.00523|0.7820|
+|1.0|0.00317|0.00112|0.7082|
+
+Different magnitudes and directions make a single numerical lambda mapping insufficient. This does not establish which discrepancy dominates the original unconstrained full model. penalty_at_same_Gamma.csv preserves per-dataset values and singular-value checks. No coefficient sweep was performed.

@@ -36,13 +36,18 @@ def old_comparison():
  plt.close(fig)
 def c_pilot():
  rows=[];fig,axs=plt.subplots(1,3,figsize=(15,4))
- for jd in sorted((RUN/'C').glob('*/n630_pool0_data0')):
+ jobs=[p for solver in ['C','C_balanced','C_trust','C_hybrid','C_hybrid_ncg','C_als','C_als_balanced'] for p in (RUN/solver).glob('*/n630_pool0_data0')]
+ for jd in sorted(jobs):
   if not (jd/'history.json').exists():continue
-  hist=json.loads((jd/'history.json').read_text());variant=jd.parent.name
-  for ax,key in zip(axs,['objective','gradient_inf','idg_prediction_change_RMS']):ax.semilogy([h['seconds'] for h in hist],[max(h[key],1e-16) for h in hist],label=variant);ax.set(xlabel='Optimization seconds',ylabel=key);ax.grid(alpha=.2)
+  hist=json.loads((jd/'history.json').read_text());variant=jd.parent.parent.name+'/'+jd.parent.name
+  if len(hist)>1 and hist[-1]['iteration']==hist[-2]['iteration']:hist=hist[:-1]
+  for h in hist:h['gradient_relative_to_penalty']=h.get('gradient_relative_to_penalty',h['gradient_norm']/max(1e-6*h['parameter_norm'],1e-12))
+  for ax,key in zip(axs,['objective','gradient_relative_to_penalty','idg_prediction_change_RMS']):
+   hh=[h for h in hist if key!='idg_prediction_change_RMS' or h['iteration']>0]
+   ax.semilogy([h['seconds'] for h in hh],[max(h[key],1e-16) for h in hh],label=variant);ax.set(xlabel='Optimization seconds',ylabel=key);ax.grid(alpha=.2)
   s=json.loads((jd/'status.json').read_text());rows.append(dict(variant=variant,converged=s['converged'],reason=s['reason'],**hist[-1]))
  if rows:
-  common=set.intersection(*[set(r) for r in rows]);csvsave('architecture_pilot.csv',[{k:r[k] for k in rows[0] if k in common} for r in rows]);axs[-1].legend();fig.suptitle('Matched factor-L2 retraining: one dataset only, no E1 estimate');fig.tight_layout()
+  common=set.intersection(*[set(r) for r in rows]);csvsave('architecture_pilot.csv',[{k:r[k] for k in rows[0] if k in common} for r in rows]);axs[-1].legend(fontsize=7);fig.suptitle("Factor-L2: one dataset, no E1 estimate; endpoints not converged\nPrediction changes use each method's own saved-iterate interval",fontsize=11);fig.tight_layout()
   for ext in ['png','pdf']:fig.savefig(FIG/f'figure3b_architecture_pilot.{ext}',dpi=180)
  plt.close(fig)
 if __name__=='__main__':old_comparison();c_pilot()

@@ -6,8 +6,11 @@ from model import predict as original_predict
 C= (ELL+1)/np.sqrt(D);LNN=1e-6
 
 def init_full(seed=301):
+ cache=RUN/f'original_initialization_{seed}.npz'
+ if cache.exists():
+  z=load(cache);v=z['parameters'];assert str(z['parameter_hash'])==fingerprint([v]);Q,K,V,r,b=unpack_full(v);p={'LinearSelfAttentionBlock_0':{name:{'kernel':a[:31].astype(np.float32),'bias':a[31].astype(np.float32)} for name,a in zip(['query','key','value'],[Q,K,V])},'Dense_0':{'kernel':r[:,None].astype(np.float32),'bias':np.array([b],dtype=np.float32)}};return v,p
  p=original(D).init(jax.random.key(seed),jnp.zeros((1,2,31),dtype=jnp.float32))['params'];a=p['LinearSelfAttentionBlock_0'];parts=[np.concatenate([np.asarray(a[n]['kernel']),np.asarray(a[n]['bias'])[None]]).ravel() for n in ['query','key','value']]
- return np.r_[*parts,np.asarray(p['Dense_0']['kernel']).ravel(),np.asarray(p['Dense_0']['bias'])].astype(float),p
+ v=np.r_[*parts,np.asarray(p['Dense_0']['kernel']).ravel(),np.asarray(p['Dense_0']['bias'])].astype(float);save_npz(cache,parameters=v,parameter_hash=fingerprint([v]),seed=seed,model_d=D);return v,p
 
 def unpack_full(v):return v[:960].reshape(32,30),v[960:1920].reshape(32,30),v[1920:2880].reshape(32,30),v[2880:2910],v[2910]
 def mask_for(name):
@@ -33,7 +36,7 @@ class FullTask:
  def expand(self,x):v=np.zeros(2911);v[self.mask]=x;return v
  def loss(self,x):f=pred(self.expand(x),self.G,self.q);return float(np.mean((f-self.y)**2)+LNN/2*(x@x))
  def metrics(self,x,it,seconds,prev=None):
-  v=self.expand(x);f,J=pred(v,self.G,self.q,True);res=f-self.y;g=2*J[:,self.mask].T@res/self.n+LNN*x;rec=dict(iteration=it,seconds=seconds,objective=float(np.mean(res**2)+LNN/2*(x@x)),train_mse=float(np.mean(res**2)),penalty=float(LNN/2*(x@x)),gradient_norm=float(np.linalg.norm(g)),gradient_inf=float(np.max(abs(g))),parameter_norm=float(np.linalg.norm(x)))
+  v=self.expand(x);f,J=pred(v,self.G,self.q,True);res=f-self.y;g=2*J[:,self.mask].T@res/self.n+LNN*x;rec=dict(iteration=it,seconds=seconds,objective=float(np.mean(res**2)+LNN/2*(x@x)),train_mse=float(np.mean(res**2)),penalty=float(LNN/2*(x@x)),gradient_norm=float(np.linalg.norm(g)),gradient_relative_to_penalty=float(np.linalg.norm(g)/max(LNN*np.linalg.norm(x),1e-12)),gradient_inf=float(np.max(abs(g))),parameter_norm=float(np.linalg.norm(x)))
   pp={}
   for sp,(G,q,y,_) in self.ev.items():
    pp[sp]=pred(v,G,q);rec[sp+'_EQ']=float(np.mean((pp[sp]-y)**2));rec[sp+'_prediction_change_RMS']=float(np.sqrt(np.mean((pp[sp]-prev[sp])**2))) if prev is not None else 0.
@@ -65,7 +68,7 @@ def fit(t,maxiter=1000,balanced=False):
     x=candidate;mu=max(mu*max(1/3,1-(2*rho-1)**3),1e-25);nu=2.;accepted=True;break
    mu*=nu;nu=min(nu*2,1e8)
   if it%10==0 or not accepted:
-   rec,newpp=t.metrics(x,it,offset+time.monotonic()-start,pp);change=max(rec[sp+'_prediction_change_RMS'] for sp in ['icl','idg']);relobj=abs(rec['objective']-hist[-1]['objective'])/max(rec['objective'],1e-12);stable=stable+1 if change<1e-5 and relobj<1e-7 and rec['gradient_inf']<1e-6 else 0;rec.update(damping=mu,prediction_stable_windows=stable,objective_change_relative=relobj);hist.append(rec);pp=newpp
+   rec,newpp=t.metrics(x,it,offset+time.monotonic()-start,pp);change=max(rec[sp+'_prediction_change_RMS'] for sp in ['icl','idg']);relobj=abs(rec['objective']-hist[-1]['objective'])/max(rec['objective'],1e-12);stable=stable+1 if change<1e-5 and relobj<1e-7 and rec['gradient_inf']<1e-6 and rec['gradient_relative_to_penalty']<1e-3 else 0;rec.update(damping=mu,prediction_stable_windows=stable,objective_change_relative=relobj);hist.append(rec);pp=newpp
    # Requires 10 consecutive 10-update windows, not small training MSE alone.
    if stable>=10:reason='stationary_prediction_stable';
    save_npz(jd/'latest.npz',parameters=x,full_parameters=t.expand(x),mu=mu,nu=nu,stable=stable);save_json(jd/'history.json',hist);save_json(jd/'status.json',dict(reason=reason if stable>=10 else 'running',converged=stable>=10,variant=t.variant,train_hash=t.hash,lambda_nn=LNN,**rec));save_npz(jd/f'pred_{it}.npz',**pp,train_hash=t.hash,icl_hash=t.ev['icl'][3],idg_hash=t.ev['idg'][3]);print(t.variant,t.name,it,rec['objective'],rec['gradient_inf'],change,flush=True)

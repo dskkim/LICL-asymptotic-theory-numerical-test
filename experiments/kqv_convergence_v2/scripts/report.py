@@ -76,8 +76,9 @@ def ensemble():
      mean=f.mean(0);eq=float(np.mean((f-y)**2));e0=float(np.mean((mean-y)**2));e1=float(np.mean((f-mean)**2));err=abs(eq-e0-e1);assert err<1e-10*max(1,eq)
      rows.append(dict(n=n,tau=n/900,pool=b,split=sp,model=model,R=4,EQ=eq,E0=e0,E1=e1,E1_unbiased=e1*4/3,E0_corrected=e0-e1/3,identity_error=err,train_mse=float(tr)))
  csvsave('ensemble.csv',rows);csvsave('convergence_by_dataset.csv',checks)
+ grid=np.linspace(.2,1.1,600);theory_rows=[dict(tau=float(t),**theory(t,LAM,gamma=.01,kappa=.5,sigma=.3)) for t in grid];csvsave('theory_curve.csv',theory_rows)
  for sp in ['idg','icl']:
-  fig,ax=plt.subplots(figsize=(8,5));grid=np.linspace(.2,1.1,600);ax.plot(grid,[theory(t,LAM,gamma=.01,kappa=.5,sigma=.3)[sp+'_E1'] for t in grid],'k-',label='Asymptotic Gamma ridge, lambda=3e-5')
+  fig,ax=plt.subplots(figsize=(8,5));ax.plot(grid,[r[sp+'_E1'] for r in theory_rows],'k-',label='Asymptotic Gamma ridge, lambda=3e-5')
   for model,marker,color in [('constrained_KQV','o','tab:blue'),('direct_ridge','x','tab:orange')]:
    ns=sorted({r['n'] for r in rows if r['model']==model});xx=[];yy=[];err=[]
    for n in ns:

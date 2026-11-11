@@ -14,7 +14,7 @@ Nine existing tau values x2 pools x4 datasets, seed301 held fixed. Every model p
 |1.00|1.216429|1.346067|1.086791|
 |1.05|1.160969|1.260402|1.061535|
 
-Values use R/(R-1) correction; raw denominatorR E1 and corrected E0 are saved separately. The discrete mean curve has maxima at0.5 and1.0 with a valley near0.7. The first maximum is weakly localized: the0.5-to0.55 difference is only0.00616 and the pool curves differ. The two pools also have an additional small irregularity around0.45. B=2,R=4 does not establish statistically robust population-level peak locations. Figure error bars are pool SEM, not definitive confidence intervals. The sampling grid does not establish exact continuous peak positions.
+Values use R/(R-1) correction; raw denominatorR E1 and corrected E0 are saved separately. The discrete mean curve has maxima at0.5 and1.0 with a valley near0.7. The first maximum is weakly localized: the0.5-to0.55 difference is only0.00616 and the pool curves differ. Pool0 also has an additional small irregularity around0.45. B=2,R=4 does not establish statistically robust population-level peak locations. Figure error bars are pool SEM, not definitive confidence intervals. The sampling grid does not establish exact continuous peak positions.
 
 Constrained KQV and direct ridge overlap numerically. Both show finite-d/sample differences from asymptotic theory; matching direct ridge is not evidence of exact asymptotic convergence atd30. This validation does not claim the original affine full model, factor-L2 objective, or AdamW dynamics have the same limit.
 
