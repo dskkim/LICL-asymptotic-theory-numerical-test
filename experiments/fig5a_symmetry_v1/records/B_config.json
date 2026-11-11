@@ -1,0 +1,17 @@
+{
+  "d": 30,
+  "ell": 3270,
+  "k": 15,
+  "sigma": 0.3,
+  "lambda_theory": 3e-05,
+  "objective": "MSE+lambda/d*||Gamma(Q,K,V_y,r)||^2",
+  "optimizer": "full-batch float64 L-BFGS-B",
+  "max_seconds_per_model": 120,
+  "max_iterations_per_phase": 50000,
+  "init": "original Flax seed301 restricted from scratch",
+  "initialization_effect": "fixed across dataset ensemble",
+  "datasets": 24,
+  "common_evaluation": "exact baseline caches; hashes checked",
+  "constraints": "zero all biases, V_x=0, unused Q_y=0; Q,K,V_y,readout remain trained",
+  "note": "Changes architecture, objective AND optimizer from original AdamW; tests representability and attainability, not isolated optimizer effect"
+}

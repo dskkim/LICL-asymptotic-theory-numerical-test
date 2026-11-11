@@ -1,0 +1,7 @@
+{
+  "A_models": 9,
+  "B_models": 24,
+  "EQ_E0_E1_max_residual": 7.105427357601002e-15,
+  "theory_infinite_kappa_check": "official finite kappa1e8 limit agrees rtol1e-6",
+  "note": "Three tau points cannot establish two local maxima. B changes constraints, optimizer and objective together."
+}

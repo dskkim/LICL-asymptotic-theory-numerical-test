@@ -1,0 +1,10 @@
+{
+  "state": "finished_bounded_experiment",
+  "A": "9 models;8 completed128k,1 stopped107k; no256k extension",
+  "B": "24 constrained models,60s+60s, all unconverged",
+  "elapsed_minutes": 172.5689538995425,
+  "hard_limit_minutes": 180,
+  "new_automations": 0,
+  "old_runs_modified": false,
+  "validation": "forward/gradient/training equivalence; effective Gamma mapping;24 analytic gradients;EQ decomposition;PDF render checks passed"
+}

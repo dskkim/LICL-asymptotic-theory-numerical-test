@@ -29,6 +29,8 @@ def make(d,n):
  return tx,chunk
 
 def bench():
+ if not (RUN/'budget.json').exists():
+  start=time.time();save_json(RUN/'budget.json',dict(start_epoch=start,hard_deadline_epoch=start+10800,max_seconds=10800))
  rows=[]
  for d in [40,80]:
   mod=original(d);rng=np.random.default_rng(12);z=rng.normal(size=(3,6,d+1)).astype('float32');z[:,-1,-1]=0;p=mod.init(jax.random.key(301),jnp.array(z))['params'];G,q=compress(z)

@@ -74,3 +74,12 @@ Run from project root with `.venv/Scripts/python.exe -B -u`:
 4. `experiments/fig5a_symmetry_v1/scripts/plot.py`
 
 These commands describe this execution; do not rerun without reviewing the saved budget. A stores optimizer checkpoints every8k and completed predictions; B stores factor snapshots/history every100iterations and final outputs. All original runs untouched. Large run files excluded by existing .gitignore; small reviewed CSV/PNG/PDF and scripts tracked. Repo has no GitHub remote; no push.
+A error bars include both dataset and initialization variation (init301/302); they are NOT a pure dataset-fluctuation estimator. B uses fixed init301. A hit its110min cap before completing d80 tau1.3 at128k; the planned d40 extension was not started. The matched comparison therefore uses64k at all points, and the128k panel omits unfinished points.
+
+## Recorded continuation and output audit
+
+All24 first B fits remained short of the exact optimum. A uniform additional60s was allowed for each within the original hard deadline; no lambda or test-based condition was selected. The continuation restarts L-BFGS curvature at the saved factors and uses an algebraically identical NumPy factor gradient, checked against JAX at all24 actual starting points (maximum relative difference2.10e-10). Its iteration cap is50000; time cap still60s. Run with `B_CONTINUE=1` only after the first24 finish and enough original budget remains. The first60s outputs remain in results/*/fig5a_symmetry_v1_60s and result_60s files. Final fits remain unconverged; see RESULTS.md.
+
+The first-launch A script emitted a premature stage marker when its last model hit the time limit. The raw marker and original status were preserved; a checkpoint audit corrected completion to9 at64k,8 at128k,0 at256k, with the last model at107k. The source now checks the limit before emitting a complete-stage marker. No training values were altered.
+
+The benchmark initializes a3h budget only if none exists; reruns never reset an existing deadline. For a new independent reproduction, copy this isolated experiment to a new run namespace before benchmarking; do not delete or overwrite existing runs. `evaluate_partial.py` evaluates unfinished saved A parameters without training.
