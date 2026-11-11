@@ -11,35 +11,48 @@ def csvsave(name,rows):
  with (OUT/name).open('w',newline='',encoding='utf-8') as f:
   w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
 def figure1():
- fig,axs=plt.subplots(1,3,figsize=(15,4));rows=[]
+ fig,axs=plt.subplots(1,3,figsize=(15,4));rows=[];thresholds=[]
  for jd in sorted(RUN.glob('A_*')):
   if not (jd/'history.json').exists():continue
+  status=json.loads((jd/'status.json').read_text())
+  if (status['n'],status['pool'],status['dataset'])!=(630,0,0):continue
   hist=json.loads((jd/'history.json').read_text());label=jd.name[2:]
   for ax,key in zip(axs,['relative_objective_gap','gamma_relative_error','idg_prediction_RMS']):
    ax.semilogy([h['seconds'] for h in hist],[max(h[key],1e-17) for h in hist],label=label);ax.set(xlabel='Optimization seconds',ylabel=key);ax.grid(alpha=.2)
   rows.append(dict(method=label,**hist[-1]))
+  for tol in [1e-3,1e-4,1e-5,1e-8]:
+   hit=next((h for h in hist if h['relative_objective_gap']<tol),None)
+   thresholds.append(dict(method=label,gap_threshold=tol,reached=hit is not None,iteration=hit['iteration'] if hit else '',seconds=hit['seconds'] if hit else '',gamma_relative_error=hit['gamma_relative_error'] if hit else '',idg_prediction_RMS=hit['idg_prediction_RMS'] if hit else ''))
  axs[-1].legend(fontsize=7);fig.suptitle('Same constrained KQV, Gamma ridge objective, float64; n=630');fig.tight_layout()
  for ext in ['png','pdf']:fig.savefig(FIG/f'figure1_optimization.{ext}',dpi=180)
  plt.close(fig)
  # Histories differ in solver-specific fields; final common metrics only.
+ csvsave('objective_thresholds.csv',thresholds)
  common=set.intersection(*[set(r) for r in rows]) if rows else set()
  csvsave('optimizer_summary.csv',[{k:r[k] for k in rows[0] if k in common} for r in rows])
 def ensemble():
- rows=[];checks=[]
+ rows=[];checks=[];evals={}
+ for b in range(2):
+  for sp in ['icl','idg']:
+   z=load(ROOT/'runs/full_linear_fig5a_main_v1'/f'eval_pool{b}_{sp}.npz');assert str(z['hash'])==fingerprint(tuple(z[k] for k in ['G','q','y']));evals[b,sp]=(z['y'].astype(float),str(z['hash']))
  for n in [315,405,450,495,630,765,855,900,945]:
   for b in range(2):
    jds=[RUN/'B'/f'n{n}_pool{b}_data{r}' for r in range(4)]
    if not all((p/'predictions.npz').exists() for p in jds):continue
-   ts=[Task(n,b,r) for r in range(4)];zs=[load(p/'predictions.npz') for p in jds];ss=[json.loads((p/'status.json').read_text()) for p in jds]
+   refs=[]
+   for r in range(4):
+    name=f'n{n}_pool{b}_data{r}.npz';path=ROOT/'runs/full_linear_reduced_diagnostic'/name
+    if not path.exists():path=ROOT/'runs/full_linear_reduced_nine'/name
+    refs.append(load(path))
+   zs=[load(p/'predictions.npz') for p in jds];ss=[json.loads((p/'status.json').read_text()) for p in jds]
    assert all(s['converged'] for s in ss)
    for i in range(4):
-    assert str(zs[i]['train_hash'])==ts[i].hash
+    assert str(zs[i]['train_hash'])==str(refs[i]['train_hash'])==ss[i]['train_hash']
     checks.append(dict(n=n,pool=b,dataset=i,relative_gap=ss[i]['relative_objective_gap'],gamma_error=ss[i]['gamma_relative_error'],seconds=ss[i]['seconds']))
    for sp in ['icl','idg']:
-    y=ts[0].ev[sp][1]
-    assert len({t.ev[sp][3] for t in ts})==1
-    for z in zs:assert str(z[sp+'_hash'])==ts[0].ev[sp][3]
-    for model,f,tr in [('constrained_KQV',np.stack([z[sp] for z in zs]),np.mean([s['train_mse'] for s in ss])),('direct_ridge',np.stack([t.ev[sp][2] for t in ts]),np.mean([np.mean((t.h@t.ref-t.y)**2) for t in ts]))]:
+    y,evalhash=evals[b,sp]
+    for z in zs:assert str(z[sp+'_hash'])==evalhash
+    for model,f,tr in [('constrained_KQV',np.stack([z[sp] for z in zs]),np.mean([s['train_mse'] for s in ss])),('direct_ridge',np.stack([z[sp] for z in refs]),np.mean([float(z['train_mse']) for z in refs]))]:
      mean=f.mean(0);eq=float(np.mean((f-y)**2));e0=float(np.mean((mean-y)**2));e1=float(np.mean((f-mean)**2));err=abs(eq-e0-e1);assert err<1e-10*max(1,eq)
      rows.append(dict(n=n,tau=n/900,pool=b,split=sp,model=model,R=4,EQ=eq,E0=e0,E1=e1,E1_unbiased=e1*4/3,E0_corrected=e0-e1/3,identity_error=err,train_mse=float(tr)))
  csvsave('ensemble.csv',rows);csvsave('convergence_by_dataset.csv',checks)

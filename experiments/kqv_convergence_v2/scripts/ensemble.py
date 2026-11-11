@@ -7,7 +7,7 @@ MAIN=[450,630,900];NINE=[315,405,450,495,630,765,855,900,945]
 def main():
  for seed in [301,302,303]:
   p=RUN/f'A_gn_seed{seed}'/'status.json';assert p.exists() and json.loads(p.read_text())['converged'],'Stable Phase A required'
- assert (RUN/'phase_A_complete.json').exists(),'Optimizer comparison must finish first'
+ save_json(RUN/'phase_A_GN_validated.json',dict(three_initializations_converged=True,optimizer='joint-factor Gauss-Newton',supplementary_Adam_LBFGS_may_still_be_running=True))
  for stage,ns in [('three_tau',MAIN),('nine_tau',NINE)]:
   for n in ns:
    for b in range(2):

@@ -5,7 +5,7 @@ No reference Gamma is an optimizer input; initial KQV is the original random see
 from core import *
 from scipy.linalg import lstsq
 
-def gn(t,seed,jd,maxiter=200):
+def gn(t,seed,jd,maxiter=200,balance=False):
  jd=Path(jd)
  if (jd/'status.json').exists() and json.loads((jd/'status.json').read_text()).get('converged'):return json.loads((jd/'status.json').read_text())
  v=initial(seed);hist=[];offset=0.;first=0
@@ -23,7 +23,10 @@ def gn(t,seed,jd,maxiter=200):
    new=v+alpha*delta;rr=t.R@gamma(new)-t.target
    if float(rr@rr)<=old+1e-4*alpha*slope and np.all(np.isfinite(new)):accepted=True;v=new;break
    alpha*=.5
-  rec=t.metrics(v,it,offset+time.monotonic()-start);rec.update(step_length=alpha,linear_solver=method,linearized_residual_relative=float(np.linalg.norm(jr@delta+res)/max(np.linalg.norm(res),1e-300)),backtracks=trial);hist.append(rec);t.save(jd,v,hist,'running')
+  gauge_error=0.
+  if balance and accepted:
+   before=gamma(v);q,k,vy,readout=unpack(v);u,sv,vt=np.linalg.svd(q@k.T,full_matrices=False);v[:900]=(u*np.sqrt(sv)).ravel();v[900:1830]=(vt.T*np.sqrt(sv)).ravel();gauge_error=float(np.linalg.norm(gamma(v)-before)/max(np.linalg.norm(before),1e-300));assert gauge_error<1e-10
+  rec=t.metrics(v,it,offset+time.monotonic()-start);rec.update(gauge_balanced=balance,gauge_error=gauge_error,step_length=alpha,linear_solver=method,linearized_residual_relative=float(np.linalg.norm(jr@delta+res)/max(np.linalg.norm(res),1e-300)),backtracks=trial);hist.append(rec);t.save(jd,v,hist,'running')
   print(jd.name,it,rec['relative_objective_gap'],rec['gamma_relative_error'],alpha,flush=True)
   if t.passed(rec):reason='converged';break
   if not accepted:reason='line_search_failed';break
