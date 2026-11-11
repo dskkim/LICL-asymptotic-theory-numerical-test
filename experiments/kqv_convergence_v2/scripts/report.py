@@ -1,5 +1,25 @@
 """Validated within-pool finite ensemble identities and figures."""
-from core import *
+import os,sys,json,csv,hashlib
+from pathlib import Path
+os.environ['OPENBLAS_NUM_THREADS']='2'
+import numpy as np
+import psutil
+psutil.Process().cpu_affinity([6,7])
+ROOT=Path(__file__).resolve().parents[3];RUN=ROOT/'runs/kqv_convergence_v2';LAM=3e-5
+sys.path.insert(0,str(ROOT/'src'))
+def load(path):
+ with np.load(path,allow_pickle=False) as z:return {k:z[k] for k in z.files}
+def fingerprint(arrays):
+ h=hashlib.sha256()
+ for a in arrays:
+  a=np.ascontiguousarray(a);h.update(str(a.shape).encode());h.update(str(a.dtype).encode());h.update(a.tobytes())
+ return h.hexdigest()
+def save_json(path,obj):
+ tmp=path.with_suffix('.json.tmp');tmp.write_text(json.dumps(obj,indent=2),encoding='utf-8');os.replace(tmp,path)
+def decomposition(f,y):
+ f=np.asarray(f,dtype=float);y=np.asarray(y,dtype=float);R=len(f);eq=float(np.mean((f-y)**2));e0=float(np.mean((f.mean(0)-y)**2));e1=float(np.mean((f-f.mean(0))**2));np.testing.assert_allclose(eq,e0+e1,rtol=1e-12,atol=1e-12)
+ return dict(EQ=eq,E0=e0,E1=e1,E1_unbiased=e1*R/(R-1),E0_corrected=e0-e1/(R-1),R=R)
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

@@ -39,8 +39,15 @@ class FullTask:
    pp[sp]=pred(v,G,q);rec[sp+'_EQ']=float(np.mean((pp[sp]-y)**2));rec[sp+'_prediction_change_RMS']=float(np.sqrt(np.mean((pp[sp]-prev[sp])**2))) if prev is not None else 0.
   return rec,pp
 
-def fit(t,maxiter=1000):
- jd=RUN/'C'/t.variant/t.name;jd.mkdir(parents=True,exist_ok=True)
+def balance_factors(v,mask):
+ Q,K,V,r,b=unpack_full(v);T=Q@K.T;w=V@r;U,sv,Vt=np.linalg.svd(T,full_matrices=False);N=float(sv[:30].sum());wn=float(np.linalg.norm(w));out=np.zeros_like(v);out[-1]=b
+ if N>1e-300 and wn>1e-300:
+  a=np.sqrt(wn/N);out[:960]=(U[:,:30]*np.sqrt(a*sv[:30])).ravel();out[960:1920]=(Vt[:30].T*np.sqrt(a*sv[:30])).ravel();nv=np.zeros((32,30));nv[:,0]=(w/a)/np.sqrt(wn/a);out[1920:2880]=nv.ravel();out[2880]=np.sqrt(wn/a)
+ out[~mask]=0.;Q2,K2,V2,r2,_=unpack_full(out);old=np.einsum('ij,k->ijk',T,w);new=np.einsum('ij,k->ijk',Q2@K2.T,V2@r2);err=float(np.linalg.norm(new-old)/max(np.linalg.norm(old),1e-300));assert err<1e-10;assert out@out<=v@v+1e-10*max(v@v,1.)
+ return out
+
+def fit(t,maxiter=1000,balanced=False):
+ jd=RUN/('C_balanced' if balanced else 'C')/t.variant/t.name;jd.mkdir(parents=True,exist_ok=True)
  if (jd/'status.json').exists() and json.loads((jd/'status.json').read_text()).get('converged'):return
  v,_=init_full();x=v[t.mask];hist=[];mu=None;nu=2.;offset=0.;startit=0;stable=0
  if (jd/'latest.npz').exists():
@@ -51,7 +58,9 @@ def fit(t,maxiter=1000):
   f,J=pred(t.expand(x),t.G,t.q,True);J=J[:,t.mask];res=f-t.y;gram=J@J.T;old=float(res@res/t.n+LNN/2*(x@x));accepted=False
   if mu is None:mu=1e-3*float(np.max(np.diag(gram)))/t.n
   for trial in range(30):
-   a=LNN/2+mu;shrink=LNN/2/a;delta=-shrink*x-J.T@cho_solve(cho_factor(gram+t.n*a*np.eye(t.n)),res-shrink*(J@x));candidate=x+delta;new=t.loss(candidate);predicted=old-float(np.mean((res+J@delta)**2)+LNN/2*(candidate@candidate));actual=old-new;rho=actual/predicted if predicted>0 else -1
+   a=LNN/2+mu;shrink=LNN/2/a;delta=-shrink*x-J.T@cho_solve(cho_factor(gram+t.n*a*np.eye(t.n)),res-shrink*(J@x));candidate=x+delta;raw_candidate=candidate.copy()
+   if balanced:candidate=balance_factors(t.expand(candidate),t.mask)[t.mask]
+   new=t.loss(candidate);predicted=old-float(np.mean((res+J@delta)**2)+LNN/2*(raw_candidate@raw_candidate));actual=old-new;rho=actual/predicted if predicted>0 else -1
    if actual>0 and rho>1e-4 and np.all(np.isfinite(candidate)):
     x=candidate;mu=max(mu*max(1/3,1-(2*rho-1)**3),1e-25);nu=2.;accepted=True;break
    mu*=nu;nu=min(nu*2,1e8)
