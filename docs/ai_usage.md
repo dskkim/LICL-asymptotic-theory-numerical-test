@@ -51,3 +51,7 @@ Implemented and independently checked actual-factor Hessian and conditional-Q Sc
 
 ## 2026-11-12: v3 completed architecture control
 All32 matched tau.7 masks/datasets passed stationary/prediction checks. Two models failed local certification; those records were retained and refined with stricter numerical stopping, not changed penalties or acceptance thresholds. Verified full finite-R decomposition and component covariance identities. ICL effect consistent across2 pools; IDG architecture contrast changes sign across pools, reported without B2 significance claims. A1024 ridge solutions and all old checkpoints preserved; no push or new automation.
+
+
+## 2026-11-12: authorized softmax reboot recovery
+Read-only checkpoint/process inspection confirmed no worker. Backed up deadline/status/logs, added reboot-to-resume downtime (16664.0649721 seconds) to the existing absolute deadline, and relaunched the unchanged sweep script hidden. No model, optimizer, seed or checkpoint was modified.

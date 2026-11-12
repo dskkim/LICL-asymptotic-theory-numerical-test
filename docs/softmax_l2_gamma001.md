@@ -57,3 +57,8 @@ Outputs: runs/softmax_l2_gamma001_v1; results/tables/softmax_l2_gamma001_v1.csv;
 results/figures/softmax_l2_gamma001_32000.png and *_linear_reference.png.
 Original PDFs, upstream code, previous runs and research_context.md preserved.
 Additional validation: atomic msgpack checkpoint round trip preserves the exact next optimizer update and minibatch RNG draw; PASS.
+
+
+## Authorized reboot recovery (2026-11-12 KST)
+
+User requested deadline adjustment relative to the reboot and checkpoint resume. Reboot:2026-11-12 05:35:11.5 KST; resumed:10:12:55.6 KST. Added only4h37m44s of reboot-to-resume downtime to the old absolute deadline. New deadline:2026-11-14 08:39:32 KST. No fresh168-hour budget. Previous deadline/status/logs are backed up in the run directory; resume_20261112T011255Z.json records the authorization and exact calculation. Completed47 32k jobs and96 16k jobs are preserved.
