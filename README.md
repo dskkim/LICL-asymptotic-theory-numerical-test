@@ -1,6 +1,6 @@
-# One-block softmax ICL: sample-wise double descent
+# LICL asymptotic theory: numerical tests
 
-상태: 작은 CPU 모델에서 실제 gradient·학습·ICL/IDG 평가를 검증했다. d=30 sweep은 아직 실행하지 않았다.
+Current scope: reduced Gamma-ridge, stationary full linear KQV, and one-block softmax attention. Completed studies and active runs are separated below; original early development notes are historical.
 
 ## Data / Model / Objective / Scientific question
 
@@ -94,3 +94,9 @@ runs/cpu_tau24_v1/status.json의 state=complete와 completed=192를 확인한 �
 ## Longer-context sweep
 scripts/sweep_long48.py uses ell=4500, alpha=150, gamma=0.0067333 with the same d=30, k=15, noise and optimizer settings, 12 tau points and 2x8 ensembles. Checkpoints/results are separate under runs/cpu_long4500_v1 and results/*/cpu_long4500*. Query-only forward preserves both LayerNorms/residuals and attention to the query itself; output/parameter gradients were compared against the original at multiple lengths/parameter variants including a trained 32k checkpoint. Fixed datasets are generated in chunks of 32 to bound RAM, with a documented deterministic SeedSequence schedule. Gaussian distribution is unchanged but RNG draws differ from the short-context implementation.
 All 16k jobs precede the remaining 32k jobs after representative pilots. No new job starts after the recorded 47h deadline; check status.json for complete vs time_limit and failure.json for exceptions. Restart the same command to resume under the same source/environment and deadline. Tables/figures use only complete per-tau ensembles.
+
+## Stationary full linear attention (2026-11-12)
+
+- [Completed v3 results](experiments/ridge_statistics_stationarity_v3/RESULTS_KO.md): ridge statistics and stationary architecture controls.
+- [v4 long sweep](experiments/stationary_full_sweep_v4/README.md): fixed factor-L2, pilot-gated tau sweep, convergence acceptance and pool-bootstrap inference.
+- Large training data and checkpoints stay locally under `runs/`; GitHub contains code and reviewed lightweight results, not a complete training-state backup.

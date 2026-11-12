@@ -1,0 +1,23 @@
+{
+  "pool": 2,
+  "n": 900,
+  "seconds": {
+    "train": 8.015999999999622,
+    "icl": 41.38999999999942,
+    "idg": 36.68800000000192
+  },
+  "peak_rss_bytes": 256237568,
+  "cpu_affinity": [
+    4,
+    5
+  ],
+  "cpu_logical": 8,
+  "cpu_physical": 4,
+  "ram_available": 8038273024,
+  "python": "3.12.14",
+  "jax": "0.12.0.1",
+  "numpy": "2.5.4",
+  "devices": [
+    "cpu:0"
+  ]
+}

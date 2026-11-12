@@ -1,0 +1,5 @@
+n,tau,model,split,B,R,E1,CI_low,CI_high,EQ,train_mse,status
+630,0.7,full,idg,2,4,0.50962834066774,nan,nan,0.6053428821566168,2.7269300625734003e-11,provisional complete-pool subset; coverage table includes missing jobs
+630,0.7,full,icl,2,4,6.8888432350128745,nan,nan,7.533760180132013,2.7269300625734003e-11,provisional complete-pool subset; coverage table includes missing jobs
+630,0.7,ridge,idg,2,4,0.48681396012170675,nan,nan,0.5921691820682424,2.836272367020341e-06,provisional complete-pool subset; coverage table includes missing jobs
+630,0.7,ridge,icl,2,4,7.005809360740692,nan,nan,7.636611561897501,2.836272367020341e-06,provisional complete-pool subset; coverage table includes missing jobs

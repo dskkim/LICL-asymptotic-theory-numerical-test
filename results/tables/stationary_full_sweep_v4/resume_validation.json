@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "first_iteration": 5,
+  "resumed_iteration": 10,
+  "lock_test": "second pilot rejected with PermissionError while original pilot remained running",
+  "caveat": "L-BFGS curvature history restarts; factor/checkpoint continuation, not bitwise replay"
+}

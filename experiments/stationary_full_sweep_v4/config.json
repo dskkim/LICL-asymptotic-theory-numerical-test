@@ -1,0 +1,36 @@
+{
+  "d": 30,
+  "k": 15,
+  "ell": 3270,
+  "sigma": 0.3,
+  "gamma": 0.01,
+  "lambda_nn": 1e-06,
+  "lambda_theory": 3e-05,
+  "ns": [
+    405,
+    450,
+    495,
+    630,
+    855,
+    900,
+    945
+  ],
+  "target_B": 8,
+  "target_R": 8,
+  "init_seed": 301,
+  "evaluation_M": 4096,
+  "pool_seed_base": 11001,
+  "dataset_seed_base": 2100000,
+  "icl_seed_base": 31001,
+  "idg_seed_base": 41001,
+  "compute_deadline": "2026-11-15T14:00:00+09:00",
+  "output_deadline": "2026-11-15T18:00:00+09:00",
+  "cpus": [
+    4,
+    5
+  ],
+  "max_job_seconds": 7200,
+  "gradient_relative": 0.001,
+  "prediction_drift": 1e-05,
+  "objective_relative": 1e-07
+}

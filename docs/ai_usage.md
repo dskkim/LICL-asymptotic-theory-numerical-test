@@ -55,3 +55,8 @@ All32 matched tau.7 masks/datasets passed stationary/prediction checks. Two mode
 
 ## 2026-11-12: authorized softmax reboot recovery
 Read-only checkpoint/process inspection confirmed no worker. Backed up deadline/status/logs, added reboot-to-resume downtime (16664.0649721 seconds) to the existing absolute deadline, and relaunched the unchanged sweep script hidden. No model, optimizer, seed or checkpoint was modified.
+
+
+## 2026-11-12 — Stationary full-KQV long sweep v4
+
+Prepared an isolated adapter/finite queue around unchanged v3 SVD variable-projection and conditional curvature solvers, fixed explicit factor-L2 1e-6, paired direct Gamma-ridge, hash-checked reuse, absolute compute deadline, pool-level reports and milestone-only Git publishing. Existing untracked conversation/intermediate results excluded. Independently checked adapter outputs/objective/gradients against v3; verified eight reused tau0.7 endpoints reproduce old per-pool EQ/E0/E1/MSE exactly; actual five-to-ten-iteration checkpoint continuation and duplicate-worker rejection passed. New-seed pilots and actual-context generation benchmark are recorded under the new run. Main expansion is conditional on completed pilot and measured cost; no peak-based tuning. Old results/checkpoints and current softmax worker preserved.

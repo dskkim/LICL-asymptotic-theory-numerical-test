@@ -1,0 +1,8 @@
+{
+  "action": "Controlled pilot continuation to previously validated Schur Newton route",
+  "iteration": 345,
+  "checkpoint_seconds": 462.78099999999904,
+  "worker": 28800,
+  "source": "runs\\stationary_full_sweep_v4\\jobs\\n900_pool0_data0_seed302\\varpro_full_n900_seed302",
+  "timestamp": 1794455654.5686111
+}
