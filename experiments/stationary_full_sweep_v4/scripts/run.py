@@ -8,7 +8,7 @@ def run(mode):
  lock=open(RUN/'worker.lock','a+b');lock.seek(0);lock.write(b'0');lock.flush();lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
  evidence=json.loads((RUN/'validation.json').read_text())
  for name,digest in evidence['source_hashes'].items():
-  if not name.startswith('experiments/stationary_full_sweep_v4/'):
+  if not name.replace(chr(92),'/').startswith('experiments/stationary_full_sweep_v4/'):
    assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,'Validated dependency changed: '+name
  configpath=RUN/'config.json'
  if configpath.exists():assert json.loads(configpath.read_text())==CFG
