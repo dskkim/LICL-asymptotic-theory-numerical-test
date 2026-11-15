@@ -60,3 +60,11 @@ Read-only checkpoint/process inspection confirmed no worker. Backed up deadline/
 ## 2026-11-12 — Stationary full-KQV long sweep v4
 
 Prepared an isolated adapter/finite queue around unchanged v3 SVD variable-projection and conditional curvature solvers, fixed explicit factor-L2 1e-6, paired direct Gamma-ridge, hash-checked reuse, absolute compute deadline, pool-level reports and milestone-only Git publishing. Existing untracked conversation/intermediate results excluded. Independently checked adapter outputs/objective/gradients against v3; verified eight reused tau0.7 endpoints reproduce old per-pool EQ/E0/E1/MSE exactly; actual five-to-ten-iteration checkpoint continuation and duplicate-worker rejection passed. New-seed pilots and actual-context generation benchmark are recorded under the new run. Main expansion is conditional on completed pilot and measured cost; no peak-based tuning. Old results/checkpoints and current softmax worker preserved.
+
+2026-11-15: Added bounded recover_20261115.py. User authorized continuation after deadline. Single n945/p0/d0/seed301 recovery only, one hour fixed deadline, Newton100 checkpoint backed up, max500 iterations, unchanged objective and stationarity tolerances. Syntax checked; numerical result pending. No main sweep restart.
+
+2026-11-15: Independently inspected iteration100/500 and last50 diagnostics; recorded failed recovery in RECOVERY_20261115.md. No convergence criteria changed; no main sweep launched. User requested two-hour monitoring, configured separately. Proposed trust-region/HVP study is not yet implemented or executed.
+
+2026-11-15: Implemented compare_continue.py: same-checkpoint HVP finite-difference validation, bounded L-BFGS-B/trust-krylov comparison, existing independent certificate, conditional stage-one-only queue. Syntax checked; worker started. All numerical outcomes recorded separately, no convergence claimed before evidence.
+
+Actual checkpoint HVP validation passed: three directions, central differences at three step sizes; smallest-step relative errors3.6456e-6,6.6482e-6,9.0990e-6, decreasing quadratically. Optimizer comparison remains in progress.
