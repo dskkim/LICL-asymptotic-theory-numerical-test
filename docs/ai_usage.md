@@ -72,3 +72,5 @@ Actual checkpoint HVP validation passed: three directions, central differences a
 2026-11-15: Comparison completed with no certified method. Recorded small-gradient trust-krylov endpoint and failed L-BFGS perturbation recovery separately; no claim of physical instability. Identified duplicate exit/callback drift zero in L-BFGS record, not used for acceptance. No further training launched.
 
 2026-11-15: Implemented trust_certify_continue.py; same saved two perturbations, fixed baseline comparisons, same acceptance thresholds, inherited absolute deadline, conditional stage-one continuation. Syntax checked and actual worker start confirmed; numerical outcomes pending.
+
+Observed trust perturbation certificate PASS for both original perturbations; recomputed gradient/objective/ICL/IDG metrics below unchanged thresholds. Saved evidence to results/tables/stationary_full_sweep_v4/trust_certificate_20261115.json. Stage-one queue actually started; no global-optimum claim.

@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "baseline": {
+    "iteration": 0,
+    "seconds": 0,
+    "objective": 6.1790243786610675e-06,
+    "train_mse": 3.9419580567708876e-10,
+    "penalty": 6.178630182855391e-06,
+    "gradient_norm": 2.9847814356291024e-11,
+    "gradient_relative_to_penalty": 8.49085523091737e-06,
+    "gradient_inf": 1.0003451109067253e-11,
+    "parameter_norm": 3.5152895137827245,
+    "icl_EQ": 49.83864436375223,
+    "icl_prediction_change_RMS": 0.0,
+    "idg_EQ": 1.4116297243454494,
+    "idg_prediction_change_RMS": 0.0
+  },
+  "checks": [
+    {
+      "iteration": 14,
+      "seconds": 59.71899999998277,
+      "objective": 6.179024378661044e-06,
+      "train_mse": 3.941958342608233e-10,
+      "penalty": 6.178630182826783e-06,
+      "gradient_norm": 2.8400123507723984e-11,
+      "gradient_relative_to_penalty": 8.07902831230222e-06,
+      "gradient_inf": 1.0125357251797316e-11,
+      "parameter_norm": 3.515289513774586,
+      "icl_EQ": 49.83864461476455,
+      "icl_prediction_change_RMS": 9.83145275279874e-07,
+      "idg_EQ": 1.4116297648114697,
+      "idg_prediction_change_RMS": 1.6313409093150518e-07,
+      "objective_relative_difference": 3.8382956709194324e-15,
+      "solver_message": "A bad approximation caused failure to predict improvement."
+    },
+    {
+      "iteration": 19,
+      "seconds": 69.67200000002049,
+      "objective": 6.1790243786614385e-06,
+      "train_mse": 3.9419586109457694e-10,
+      "penalty": 6.178630182800344e-06,
+      "gradient_norm": 9.252443413025106e-11,
+      "gradient_relative_to_penalty": 2.6320572962168272e-05,
+      "gradient_inf": 3.002357492901608e-11,
+      "parameter_norm": 3.515289513767065,
+      "icl_EQ": 49.83864376923472,
+      "icl_prediction_change_RMS": 3.319254012924259e-06,
+      "idg_EQ": 1.4116297676447285,
+      "idg_prediction_change_RMS": 5.648848560722334e-07,
+      "objective_relative_difference": 6.004191085223969e-14,
+      "solver_message": "A bad approximation caused failure to predict improvement."
+    }
+  ],
+  "note": "Same original perturbations; prior L-BFGS endpoints continued where present; unchanged endpoint agreement criteria. Local robustness only."
+}
