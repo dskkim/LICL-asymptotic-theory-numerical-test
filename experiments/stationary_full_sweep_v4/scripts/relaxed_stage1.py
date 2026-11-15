@@ -8,7 +8,10 @@ BASE=RUN/'relaxed_stage1_20261116'
 
 def dual_certificate(jd,n,variant,seed=301,pool=0,dataset=0):
  jd=Path(jd)
- if not (jd/'trust_certificate.json').exists():tc.certify_trust(jd,n,variant,seed,pool,dataset)
+ if not (jd/'trust_certificate.json').exists():
+  tc.certify_trust(jd,n,variant,seed,pool,dataset)
+  # A failing baseline gradient returns before creating a certificate.
+  if not (jd/'trust_certificate.json').exists():return False
  cert=json.loads((jd/'trust_certificate.json').read_text());checks=cert['checks']
  def test(tol):
   return len(checks)==2 and cert['baseline']['gradient_relative_to_penalty']<1e-3 and all(x['gradient_relative_to_penalty']<1e-3 and x['objective_relative_difference']<1e-7 and max(x[k+'_prediction_change_RMS'] for k in ['icl','idg'])<tol for x in checks)
