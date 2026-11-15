@@ -76,3 +76,5 @@ Actual checkpoint HVP validation passed: three directions, central differences a
 Observed trust perturbation certificate PASS for both original perturbations; recomputed gradient/objective/ICL/IDG metrics below unchanged thresholds. Saved evidence to results/tables/stationary_full_sweep_v4/trust_certificate_20261115.json. Stage-one queue actually started; no global-optimum claim.
 
 2026-11-15: User approved bounded dataset1 continuation. Added resume_stage1_20261115.py: same saved trust-region endpoint, additional1800s optimizer budget, unchanged trust perturbation certificate, original absolute deadline and56-model cap. Generated interim PNG/PDF from complete R4 pools only, tau1.05 explicitly incomplete. No failed-model E1 included.
+
+2026-11-16: User explicitly approved prediction tolerance1e-3 only. Implemented relaxed_stage1.py, dual strict/relaxed certificates, snapshots, and precision_audit.py. Syntax checked; actual dataset1 reevaluation strict=False relaxed=True; main accepted30; worker running. Precision results pending complete R4 coverage, no missing-refinement pass claims.

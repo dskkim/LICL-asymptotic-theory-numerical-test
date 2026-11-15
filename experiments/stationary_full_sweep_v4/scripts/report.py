@@ -10,7 +10,7 @@ from softmax_icl.linear_probe import theory
 TAB=ROOT/'results/tables/stationary_full_sweep_v4';FIG=ROOT/'results/figures/stationary_full_sweep_v4'
 
 def stamp(fig):
- fig.tight_layout(rect=(0,.09,1,1));fig.text(.5,.015,'SVD variable projection / curvature correction; relative gradient <1e-3, prediction drift <1e-5, objective change <1e-7.\nLocal stationarity only; B=2 descriptive. Raw checkpoints and coverage are retained.',ha='center',fontsize=7)
+ fig.tight_layout(rect=(0,.09,1,1));fig.text(.5,.015,'SVD variable projection / curvature correction; relative gradient <1e-3, prediction tolerance 1e-3 (strict verdict 1e-5 retained), objective change <1e-7.\nLocal stationarity only; B=2 descriptive. Raw checkpoints and coverage are retained.',ha='center',fontsize=7)
 
 def write(name,rows):
  if not rows:return
@@ -86,7 +86,7 @@ def report():
      if np.isfinite(x['CI_low']):ax.vlines(x['tau'],x['CI_low'],x['CI_high'])
   grid=np.linspace(.40,1.10,350);ax.plot(grid,[theory(x,CFG['lambda_theory'],CFG['gamma'],.5,CFG['sigma'])[sp+'_E1'] for x in grid],'k--',label='Asymptotic Gamma ridge')
   # Theory values follow the existing validated function convention.
-  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d²',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; Gamma ridge=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
+  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d짼',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; Gamma ridge=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
   for ext in ['png','pdf']:fig.savefig(FIG/f'Figure_{sp}.{ext}',dpi=160)
   plt.close(fig)
  fig,axs=plt.subplots(1,2,figsize=(10,4))
