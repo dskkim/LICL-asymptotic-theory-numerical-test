@@ -68,3 +68,5 @@ Prepared an isolated adapter/finite queue around unchanged v3 SVD variable-proje
 2026-11-15: Implemented compare_continue.py: same-checkpoint HVP finite-difference validation, bounded L-BFGS-B/trust-krylov comparison, existing independent certificate, conditional stage-one-only queue. Syntax checked; worker started. All numerical outcomes recorded separately, no convergence claimed before evidence.
 
 Actual checkpoint HVP validation passed: three directions, central differences at three step sizes; smallest-step relative errors3.6456e-6,6.6482e-6,9.0990e-6, decreasing quadratically. Optimizer comparison remains in progress.
+
+2026-11-15: Comparison completed with no certified method. Recorded small-gradient trust-krylov endpoint and failed L-BFGS perturbation recovery separately; no claim of physical instability. Identified duplicate exit/callback drift zero in L-BFGS record, not used for acceptance. No further training launched.

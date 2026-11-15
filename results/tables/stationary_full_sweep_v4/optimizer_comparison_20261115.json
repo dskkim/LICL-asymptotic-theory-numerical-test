@@ -1,0 +1,14 @@
+[
+  {
+    "method": "L-BFGS-B",
+    "passed": false,
+    "source": "C:\\Users\\kimds\\Desktop\\\ubb3c\ub9ac\ud559 \uc5f0\uad6c\ub97c \uc704\ud55c \uae30\uacc4\ud559\uc2b5\\softmax-icl-project\\runs\\stationary_full_sweep_v4\\optimizer_compare_20261115\\L-BFGS-B",
+    "seconds": 621.0780000000377
+  },
+  {
+    "method": "trust-krylov",
+    "passed": false,
+    "source": "C:\\Users\\kimds\\Desktop\\\ubb3c\ub9ac\ud559 \uc5f0\uad6c\ub97c \uc704\ud55c \uae30\uacc4\ud559\uc2b5\\softmax-icl-project\\runs\\stationary_full_sweep_v4\\optimizer_compare_20261115\\trust-krylov",
+    "seconds": 616.3910000000033
+  }
+]
