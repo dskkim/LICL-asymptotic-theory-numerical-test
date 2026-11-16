@@ -1,0 +1,51 @@
+{
+  "certified": false,
+  "reason": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+  "checks": [],
+  "elapsed_seconds": 85.93699999997625,
+  "optimizer_iterations": 30000,
+  "seconds_per_iteration": 0.0028629999999985256,
+  "comparison": [
+    {
+      "model": "theory_block",
+      "train_mse": 2.674771063351811e-07,
+      "icl_MSE": 7.525166655317731,
+      "idg_MSE": 0.5214171885762368,
+      "icl_RMS_vs_Gamma": 1.217348071274901,
+      "idg_RMS_vs_Gamma": 0.21530930658144157
+    },
+    {
+      "model": "affine_full",
+      "train_mse": 2.8197781202470277e-11,
+      "icl_MSE": 6.575512035014427,
+      "idg_MSE": 0.5411420159165716,
+      "icl_RMS_vs_Gamma": 2.1547730290471643,
+      "idg_RMS_vs_Gamma": 0.4775332237462222
+    },
+    {
+      "model": "Gamma_ridge",
+      "train_mse": 2.0637335325533322e-06,
+      "icl_MSE": 6.365685891176945,
+      "idg_MSE": 0.4724728600560993,
+      "icl_RMS_vs_Gamma": 0.0,
+      "idg_RMS_vs_Gamma": 0.0
+    }
+  ],
+  "note": "Single dataset: E1 unavailable. Same factor L2 coefficient does not match effective regularization across scaling/parameterization. No convergence claim from small MSE alone.",
+  "final_diagnostics": {
+    "iteration": 30000,
+    "seconds": 85.88999999995576,
+    "objective": 0.00020733264870166746,
+    "train_mse": 2.674771063351811e-07,
+    "gradient_relative": 0.03690134163282091,
+    "gradient_norm": 7.509494133553711e-07,
+    "state": "optimizer_stopped",
+    "icl_MSE": 7.525166655317731,
+    "icl_prediction_RMS_drift": 0.0004509682335078144,
+    "idg_MSE": 0.5214171885762368,
+    "idg_prediction_RMS_drift": 7.995687531338428e-05
+  },
+  "matched_comparison_hashes_verified": true,
+  "prior_3000_seconds": 24.860000000044238,
+  "drift_note": "Last nonduplicate 100-iteration window, not independent stationarity certificate."
+}
