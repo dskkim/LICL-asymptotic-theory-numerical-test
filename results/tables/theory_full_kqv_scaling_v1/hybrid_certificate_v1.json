@@ -1,0 +1,48 @@
+{
+  "certified": true,
+  "strict_pass": false,
+  "final_diagnostics": {
+    "iteration": 0,
+    "seconds": 0.01600000000325963,
+    "objective": 0.00020733180120949756,
+    "gradient_relative": 1.7232166127872547e-05,
+    "train_mse": 2.675585373897683e-07,
+    "icl_MSE": 7.527070880638901,
+    "idg_MSE": 0.5215846210197225
+  },
+  "checks": [
+    {
+      "gradient_relative": 9.710795303568907e-05,
+      "objective_relative_difference": 3.598026450485874e-12,
+      "icl_RMS": 1.1091166125592333e-05,
+      "idg_RMS": 2.1891310448270145e-06
+    },
+    {
+      "gradient_relative": 6.678546103180333e-05,
+      "objective_relative_difference": 2.8493200526247954e-12,
+      "icl_RMS": 9.932776811161194e-06,
+      "idg_RMS": 1.7591551202222526e-06
+    }
+  ],
+  "elapsed_seconds": 88.29700000002049,
+  "comparison": [
+    {
+      "model": "theory_block_scaled",
+      "train_mse": 2.675585373897683e-07,
+      "icl_MSE": 7.527070880638901,
+      "idg_MSE": 0.5215846210197225
+    },
+    {
+      "model": "affine_full",
+      "train_mse": 2.8197781202470277e-11,
+      "icl_MSE": 6.575512035014427,
+      "idg_MSE": 0.5411420159165716
+    },
+    {
+      "model": "Gamma_ridge",
+      "train_mse": 2.0637335325533322e-06,
+      "icl_MSE": 6.365685891176945,
+      "idg_MSE": 0.4724728600560993
+    }
+  ]
+}

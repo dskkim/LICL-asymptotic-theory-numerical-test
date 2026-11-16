@@ -1,0 +1,35 @@
+{
+  "certified": false,
+  "strict_pass": false,
+  "final_diagnostics": {
+    "iteration": 8,
+    "seconds": 78.09399999998277,
+    "objective": 0.00020733180123114648,
+    "gradient_relative": 0.005159899169523884,
+    "train_mse": 2.675598799178361e-07,
+    "icl_MSE": 7.527071044484029,
+    "idg_MSE": 0.5215846500374626
+  },
+  "checks": [],
+  "elapsed_seconds": 78.10899999999674,
+  "comparison": [
+    {
+      "model": "theory_block_scaled",
+      "train_mse": 2.675598799178361e-07,
+      "icl_MSE": 7.527071044484029,
+      "idg_MSE": 0.5215846500374626
+    },
+    {
+      "model": "affine_full",
+      "train_mse": 2.8197781202470277e-11,
+      "icl_MSE": 6.575512035014427,
+      "idg_MSE": 0.5411420159165716
+    },
+    {
+      "model": "Gamma_ridge",
+      "train_mse": 2.0637335325533322e-06,
+      "icl_MSE": 6.365685891176945,
+      "idg_MSE": 0.4724728600560993
+    }
+  ]
+}

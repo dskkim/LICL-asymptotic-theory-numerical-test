@@ -1,0 +1,15 @@
+{
+  "raw_min": -0.039406255560442825,
+  "raw_max": 11766827.69621532,
+  "raw_near_zero": 213,
+  "raw_resolved_positive_condition": 9931666672.998987,
+  "scaled_min": -0.03940625552965043,
+  "scaled_max": 18.15345408066604,
+  "scaled_near_zero": 11,
+  "scaled_resolved_positive_condition": 7154683108.139437,
+  "scale_min": 0.00033001916298737845,
+  "scale_max": 1.0,
+  "symmetry_relative": 1.4858403764754736e-14,
+  "threshold_relative": 1e-10,
+  "note": "Gauge-degenerate full condition number is not finite/stable; reported condition excludes numerically unresolved eigenvalues."
+}
