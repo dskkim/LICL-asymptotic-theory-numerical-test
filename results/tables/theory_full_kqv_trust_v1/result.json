@@ -1,0 +1,47 @@
+{
+  "certified": false,
+  "strict_pass": false,
+  "checks": [],
+  "final_diagnostics": {
+    "iteration": 163,
+    "seconds": 181.7029999999795,
+    "objective": 0.0002073318012359756,
+    "gradient_relative": 0.008819442435481462,
+    "train_mse": 2.6755756580799865e-07,
+    "icl_MSE": 7.52707154593061,
+    "idg_MSE": 0.5215846637631986
+  },
+  "comparison": [
+    {
+      "model": "theory_block_trust",
+      "train_mse": 2.6755756580799865e-07,
+      "icl_MSE": 7.52707154593061,
+      "idg_MSE": 0.5215846637631986,
+      "icl_RMS_vs_Gamma": 1.217963945463303,
+      "idg_RMS_vs_Gamma": 0.2153568341406079
+    },
+    {
+      "model": "affine_full",
+      "train_mse": 2.8197781202470277e-11,
+      "icl_MSE": 6.575512035014427,
+      "idg_MSE": 0.5411420159165716,
+      "icl_RMS_vs_Gamma": 2.1547730290471643,
+      "idg_RMS_vs_Gamma": 0.4775332237462222
+    },
+    {
+      "model": "Gamma_ridge",
+      "train_mse": 2.0637335325533322e-06,
+      "icl_MSE": 6.365685891176945,
+      "idg_MSE": 0.4724728600560993,
+      "icl_RMS_vs_Gamma": 0.0,
+      "idg_RMS_vs_Gamma": 0.0
+    }
+  ],
+  "elapsed_seconds": 181.71799999999348,
+  "source_sha256": "d1142f56a27f7c753eb9021c1048cb11e110a3fb5797c3354bd1b46faf806cb9",
+  "train_hash": "485d23fc99ca49c4c1da31abee50bfe07582fc8577745fd1064fda12386a8058",
+  "eval_hashes": {
+    "icl": "30910545cbdc279cf13d3bb5e8ab1fc97f14740b4766a5081b81e402087905dd",
+    "idg": "abcdb103d72908136b5a4f22c89efdf3f0aefa288d0c7465fb18226fde0f12cb"
+  }
+}
