@@ -19,6 +19,8 @@ def write(name,rows):
   w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
 
 def report():
+ from archive_parameters import archive
+ archive()
  FIG.mkdir(parents=True,exist_ok=True);rows=[];coverage=[];diag=[]
  for n in CFG['ns']:
   for b in range(CFG['target_B']):
@@ -28,7 +30,7 @@ def report():
     if not p.exists():break
     records.append((jd,json.loads(p.read_text())))
    R=8 if len(records)==8 else 4 if len(records)>=4 else 0
-   coverage.append(dict(n=n,tau=n/900,pool=b,accepted_prefix=len(records),reported_R=R,target_R=8))
+   coverage.append(dict(n=n,tau=n/900,pool=b,accepted_prefix=len(records),reported_R=R,target_R=CFG['target_R']))
    if not R:continue
    for R in ([4,8] if len(records)==8 else [4]):
     t=Task(n,b,0,'full')
@@ -37,7 +39,7 @@ def report():
      for jd,rec in records[:R]:
       z=load(Path(rec['source'])/'predictions.npz' if model=='full' else jd/'ridge.npz');assert str(z['train_hash'])==rec['train_hash']
       mse.append(rec['train_mse'] if model=='full' else float(z['train_mse']))
-      if model=='full':diag.append({k:rec[k] for k in ['n','tau','pool','dataset','seed','reused','wall_seconds','gradient_relative_to_penalty','train_mse','objective','peak_rss_bytes']})
+      if model=='full':diag.append({k:(rec.get(k) if k=='peak_rss_bytes' else rec[k]) for k in ['n','tau','pool','dataset','seed','reused','wall_seconds','gradient_relative_to_penalty','train_mse','objective','peak_rss_bytes']})
       for sp in arrays:assert str(z[sp+'_hash'])==t.ev[sp][3];arrays[sp].append(z[sp])
      for sp in arrays:
       f=np.stack(arrays[sp]);avg=f.mean(0);y=t.ev[sp][2];eq=float(np.mean((f-y)**2));e0=float(np.mean((avg-y)**2));e1=float(np.mean((f-avg)**2));assert abs(eq-e0-e1)<1e-8*max(1,eq)
@@ -73,7 +75,7 @@ def report():
    for j,n in enumerate(CFG['ns']):paired.append(dict(tau=n/900,split=sp,B=len(common),R=R,full_minus_ridge=mean[j],simultaneous_low=mean[j]-q*se[j],simultaneous_high=mean[j]+q*se[j],family='seven matched tau differences per split'))
  write('paired_full_minus_ridge.csv',paired)
 
- write('theory.csv',[dict(tau=float(x),**theory(float(x),3e-5,.01,.5,.3)) for x in np.linspace(.4,1.1,350)])
+ write('theory.csv',[dict(tau=float(x),**theory(float(x),3e-5,.01,.5,.3)) for x in np.linspace(.4,max(1.1,max(CFG['ns'])/900),500)])
  for sp in ['idg','icl']:
   fig,ax=plt.subplots(figsize=(8,5))
   for model in ['full','ridge']:
@@ -84,9 +86,9 @@ def report():
      vals=[r['E1_unbiased'] for r in rows if r['model']==model and r['split']==sp and r['R']==R and r['n']==x['n']]
      ax.scatter([x['tau']]*len(vals),vals,s=10,alpha=.25,color='grey')
      if np.isfinite(x['CI_low']):ax.vlines(x['tau'],x['CI_low'],x['CI_high'])
-  grid=np.linspace(.40,1.10,350);ax.plot(grid,[theory(x,CFG['lambda_theory'],CFG['gamma'],.5,CFG['sigma'])[sp+'_E1'] for x in grid],'k--',label='Asymptotic Gamma ridge')
+  grid=np.linspace(.4,max(1.1,max(CFG['ns'])/900),500);ax.plot(grid,[theory(x,CFG['lambda_theory'],CFG['gamma'],.5,CFG['sigma'])[sp+'_E1'] for x in grid],'k--',label='Asymptotic Gamma ridge')
   # Theory values follow the existing validated function convention.
-  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d짼',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; Gamma ridge=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
+  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d^2',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; Gamma ridge=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
   for ext in ['png','pdf']:fig.savefig(FIG/f'Figure_{sp}.{ext}',dpi=160)
   plt.close(fig)
  fig,axs=plt.subplots(1,2,figsize=(10,4))

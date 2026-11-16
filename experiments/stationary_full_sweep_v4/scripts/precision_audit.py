@@ -2,6 +2,12 @@
 from pathlib import Path
 import json,csv,numpy as np
 ROOT=Path(__file__).resolve().parents[3];RUN=ROOT/'runs/stationary_full_sweep_v4';TAB=ROOT/'results/tables/stationary_full_sweep_v4'
+import argparse
+_parser=argparse.ArgumentParser()
+_parser.add_argument('--output-dir',type=Path,default=TAB)
+TAB=_parser.parse_args().output_dir
+TAB.mkdir(parents=True,exist_ok=True)
+
 def obj(p):return json.loads(p.read_text())
 def save(p,v):p.write_text(json.dumps(v,indent=2),encoding='utf-8')
 records={}

@@ -80,3 +80,16 @@ Observed trust perturbation certificate PASS for both original perturbations; re
 2026-11-16: User explicitly approved prediction tolerance1e-3 only. Implemented relaxed_stage1.py, dual strict/relaxed certificates, snapshots, and precision_audit.py. Syntax checked; actual dataset1 reevaluation strict=False relaxed=True; main accepted30; worker running. Precision results pending complete R4 coverage, no missing-refinement pass claims.
 
 2026-11-16 monitor: detected FileNotFoundError at dataset2 when baseline gradient rejection returned before writing trust_certificate.json. Fixed dual_certificate to return False if no certificate exists, preserving optimizer fallback. Isolated regression test passed. Failure status/checkpoint preserved; no automatic restart.
+
+
+## 2026-11-16 Parameter preservation
+Added lossless content-addressed full-KQV archive exporter and report integration. Saved named factors, biases, composite coefficients, H-only mask, matched ridge and provenance. Verified exact parameter reconstruction for 33 accepted records (including pilots); no training, acceptance changes, or new scientific comparison.
+
+## 2026-11-16 Deadline-free resumption
+Added isolated resume_unbounded driver with preserved thresholds, checkpoint recovery, bounded automatic retries, per-job unresolved records and nonfatal reporting. Syntax/startup checked; no claim that pending models have converged. Existing hourly monitoring updated per explicit user request.
+
+2026-11-16 hourly check: fixed report-only KeyError for absent optional peak_rss_bytes in recovered models; missing measurements remain null. Report rerun succeeded, EQ decomposition max residual 7.11e-15; training uninterrupted.
+
+
+2026-11-16: Authorized 32-model tau extension; isolated tau-major driver, separate combined reports/config and precision output option. Validated solver/model/objective unchanged. Validation and startup results recorded in tau_extension_20261116.
+Validation: 32 unique disjoint jobs; four scripts parsed; combined historical report passed EQ=E0+E1 (max 2.84e-14); n990/p0/r0 ridge residual 4.22e-15 and matching train/evaluation hashes. Worker confirmed advancing original init301 optimization; new models not yet certified at launch.

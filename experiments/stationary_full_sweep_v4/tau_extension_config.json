@@ -1,0 +1,37 @@
+{
+  "d": 30,
+  "k": 15,
+  "ell": 3270,
+  "sigma": 0.3,
+  "gamma": 0.01,
+  "lambda_nn": 1e-06,
+  "lambda_theory": 3e-05,
+  "ns": [
+    990,
+    1080,
+    1215,
+    1350
+  ],
+  "target_B": 2,
+  "target_R": 4,
+  "init_seed": 301,
+  "evaluation_M": 4096,
+  "pool_seed_base": 11001,
+  "dataset_seed_base": 2100000,
+  "icl_seed_base": 31001,
+  "idg_seed_base": 41001,
+  "compute_deadline": null,
+  "output_deadline": null,
+  "cpus": [
+    4,
+    5
+  ],
+  "max_job_seconds": 7200,
+  "gradient_relative": 0.001,
+  "prediction_drift": 0.001,
+  "objective_relative": 1e-07,
+  "strict_prediction_drift": 1e-05,
+  "total_models": 32,
+  "initialization": "Original seed301; no neighboring-tau warm start",
+  "driver": "scripts/extend_tau.py"
+}
