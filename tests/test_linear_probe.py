@@ -40,22 +40,5 @@ class LinearProbeTests(unittest.TestCase):
         self.assertAlmostEqual(v['xi'],1e-6,delta=1e-11)
         self.assertGreater(v['icl_E1'],0)
         self.assertLess(v['icl_E1'],1e-5)
-    def test_batched_adamw_matches_optax(self):
-        import jax
-        jax.config.update('jax_enable_x64',True)
-        import jax.numpy as jnp
-        import optax
-        from softmax_icl.linear_optim import initialize,train_chunk
-        H,y=sufficient_data(20,3,10,.1,19)
-        ids=np.random.default_rng(401).integers(20,size=(7,8))
-        lr=np.array([1e-3,1e-4]);wd=np.array([.01,0.])
-        p,state=initialize(12,2)
-        got,_=train_chunk(p,state,jnp.array(H),jnp.array(y),jnp.array(ids),jnp.array(lr),jnp.array(wd))
-        for j in range(2):
-            pp=jnp.zeros(12);tx=optax.adamw(lr[j],weight_decay=wd[j]);st=tx.init(pp)
-            for ii in ids:
-                grad=jax.grad(lambda q:jnp.mean((jnp.array(H[ii])@q-y[ii])**2))(pp)
-                up,st=tx.update(grad,st,pp);pp=optax.apply_updates(pp,up)
-            np.testing.assert_allclose(got[j],pp,rtol=1e-11,atol=1e-12)
 
 if __name__=='__main__':unittest.main()

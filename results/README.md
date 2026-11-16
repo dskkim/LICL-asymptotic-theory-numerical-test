@@ -1,3 +1,3 @@
-# 검토된 결과
+# Full linear attention results
 
-현재 결과 없음. Figures/tables의 작은 산출물은 Git 추적 가능. Run/config/code/hash/재생성 명령과 연결한다. Raw data는 data/runs에 보관한다.
+Current completed stage: stationary_full_sweep_v4 (56 models). New tau coverage: stationary_full_tau_extension. Other full-linear directories document historical optimization and symmetry controls; do not mix unconverged historical results with the current stationary endpoints. Raw data/checkpoints remain local under runs/.

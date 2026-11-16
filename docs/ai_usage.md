@@ -93,3 +93,6 @@ Added isolated resume_unbounded driver with preserved thresholds, checkpoint rec
 
 2026-11-16: Authorized 32-model tau extension; isolated tau-major driver, separate combined reports/config and precision output option. Validated solver/model/objective unchanged. Validation and startup results recorded in tau_extension_20261116.
 Validation: 32 unique disjoint jobs; four scripts parsed; combined historical report passed EQ=E0+E1 (max 2.84e-14); n990/p0/r0 ridge residual 4.22e-15 and matching train/evaluation hashes. Worker confirmed advancing original init301 optimization; new models not yet certified at launch.
+
+2026-11-16 GitHub scope cleanup: retired softmax and Transformer-swap assets removed from Git index only; all local bytes retained and hashes verified in runs/github_full_linear_cleanup_20261116. Full-linear README and teaching notebook added; shared data/config/theory import namespace retained to preserve running jobs.
+Publication validation: index-only checkout notebook cells executed; 4 reduced-ridge tests and 3 original/optimized full-model tests passed (forward, gradient, short training, penalty, decomposition); full solver imports resolved inside exported checkout. Removed obsolete direct-Gamma AdamW test with original test file backed up locally. Active tau-extension worker remained running.

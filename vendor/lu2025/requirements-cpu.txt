@@ -1,8 +1,0 @@
-jax
-flax
-optax
-numpy
-scipy
-matplotlib
-seaborn
-tqdm

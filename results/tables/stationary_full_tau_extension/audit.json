@@ -1,0 +1,7 @@
+{
+  "complete_pool_rows": 56,
+  "max_identity_error": 2.842170943040401e-14,
+  "unbiased": "R/(R-1); corrected E0 saved separately",
+  "selection_warning": "Unfinished/failed jobs are not assumed missing at random. Do not conclude absence of peaks from incomplete coverage.",
+  "pool_bootstrap": "No CI when B<4; B2 is descriptive only"
+}

@@ -1,1 +1,0 @@
-"""Preserved third-party sources."""
