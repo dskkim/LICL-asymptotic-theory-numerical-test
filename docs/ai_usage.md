@@ -109,3 +109,6 @@ Final theory-control hybrid certificate PASS: baselinegrad1.723e-5, perturbgrads
 ## 2026-11-17: bias-free KQV 32-job sweep and independent affine diagnosis
 
 Added sweep.py and report_sweep.py under experiments/theory_full_kqv_control, and diagnose_tau110.py under stationary_full_sweep_v4/scripts. Reused validated factor objective/conditional Hessian and existing cached contexts, preserving all previous source checkpoints. Added bounded per-phase optimization, independent perturbation certificates, complete-pool-only reports and source/hash checks. Small-input numerical tests actually run: literal forward/gradients, monotonic block solve, checkpoint roundtrip, HVP finite differences (2.69e-7), EQ=E0+E1. Full new sweep convergence remains to be measured; no claim of universal convergence or equivalence of factor-L2 and Gamma ridge.
+
+## 2026-11-17: user-approved additional four-hour recovery
+Added two isolated recover4h.py entrypoints for5 affine and8 bias-free unresolved models. Persisted per-model4h budget includes perturbation validation; source checkpoints and failed decisions preserved. No tolerance/model/data changes, no new tau/ensemble expansion. Syntax/source-exclusion/deadline checks executed; two independent low-priority workers observed. Runtime forecasts are successful-model extrapolations, not guarantees for unresolved models.
