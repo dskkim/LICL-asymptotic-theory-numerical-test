@@ -1,5 +1,5 @@
 {
-  "state": "authorized_pending_optimizer_validation",
+  "state": "authorized_but_short_optimizer_gate_not_passed",
   "ns": [
     360,
     450,
@@ -54,5 +54,7 @@
   "budget_clock": "active monotonic time excluding downtime; persisted ledger",
   "optimizer_gate": "No production adoption without validated transformed derivatives and unchanged stationarity certificate. Current short benchmark is not a proof of general speedup.",
   "launch_authorized_conditionally": true,
-  "launched": false
+  "launched": false,
+  "benchmark_results": "runs/stationary_full_sweep_v4/precondition_benchmark_20261118/results.json",
+  "gate_reason": "120s matched comparison: plain trust gradient0.5125; curvature-coordinate gradient2.1114. Neither certified; faster convergence unestablished. Existing40-model computation continues."
 }
