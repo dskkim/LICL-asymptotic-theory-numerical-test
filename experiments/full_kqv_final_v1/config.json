@@ -1,5 +1,5 @@
 {
-  "state": "authorized_but_short_optimizer_gate_not_passed",
+  "state": "launched",
   "ns": [
     360,
     450,
@@ -52,9 +52,15 @@
   "reuse": "Only matched dataset/evaluation hashes, same configuration and convergence certification; no replacement sampling",
   "schedule": "initial attempts for all independent jobs first, then checkpoint recovery for deferred jobs; no exclusion of failures from final ensembles",
   "budget_clock": "active monotonic time excluding downtime; persisted ledger",
-  "optimizer_gate": "No production adoption without validated transformed derivatives and unchanged stationarity certificate. Current short benchmark is not a proof of general speedup.",
-  "launch_authorized_conditionally": true,
-  "launched": false,
+  "optimizer_gate": "User explicitly authorizes established methods; unproven preconditioner not used",
+  "launch_authorized_conditionally": false,
+  "launched": true,
   "benchmark_results": "runs/stationary_full_sweep_v4/precondition_benchmark_20261118/results.json",
-  "gate_reason": "120s matched comparison: plain trust gradient0.5125; curvature-coordinate gradient2.1114. Neither certified; faster convergence unestablished. Existing40-model computation continues."
+  "first_pass_seconds": 1800,
+  "total_active_seconds_per_model": 14400,
+  "difficult_jobs": "deferred until all first-pass jobs attempted; then existing checkpoint L-BFGS/trust recovery",
+  "final_models_per_architecture": 704,
+  "launched_at": 1794977104.0440133,
+  "historical_gate_reason": "120s matched comparison: plain trust gradient0.5125; curvature-coordinate gradient2.1114. Neither certified; faster convergence unestablished. Existing40-model computation continues.",
+  "optimizer": "Established original solvers; no curvature preconditioner"
 }
