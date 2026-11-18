@@ -112,3 +112,7 @@ Added sweep.py and report_sweep.py under experiments/theory_full_kqv_control, an
 
 ## 2026-11-17: user-approved additional four-hour recovery
 Added two isolated recover4h.py entrypoints for5 affine and8 bias-free unresolved models. Persisted per-model4h budget includes perturbation validation; source checkpoints and failed decisions preserved. No tolerance/model/data changes, no new tau/ensemble expansion. Syntax/source-exclusion/deadline checks executed; two independent low-priority workers observed. Runtime forecasts are successful-model extrapolations, not guarantees for unresolved models.
+
+2026-11-18: Added remaining affine checkpoint curvature-only audit (finite-difference HVP passed, original SHA preserved). Prepared matched bias-free 40-model common subset; original forward/gradient validation, all40 dataset/evaluation hashes, syntax and deadline guard tested. Larger grid/B/R selection pending; no Gamma replacement or criteria change.
+
+2026-11-18 resume: checkpoint SHA verified; maintenance interval excluded once; active-time ledger and bounded local restart supervisor added. Original difficult affine checkpoint used for120s matched trust/preconditioned trust validation, no source overwrite. Final11tau B8R8 config prepared but conditionally gated, no launch.
