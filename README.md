@@ -2,6 +2,12 @@
 
 현재 연구는 **full K,Q,V linear attention**의 dataset-fluctuation error를 같은 데이터의 reduced Gamma-ridge 및 linear asymptotic theory와 비교합니다. Softmax 실험은 종료했으며 현재 checkout에서는 제외했습니다. 과거 commit과 로컬 원본은 보존합니다.
 
+## 최신 실행 구조 (2026-11-22 문서 갱신)
+
+현재 실행 관리자는 [full_kqv_final_v1](experiments/full_kqv_final_v1/README.md)입니다. Affine full KQV, bias-free theory-block full KQV, direct Gamma-ridge를 동일 데이터에서 비교합니다. 목표는 모델 종류별 11 tau × 8 pools × 8 datasets = 704개이며 완료 수와 구분합니다. 아래 32개 확장 설명은 이전 단계입니다.
+
+[저장 결과 안내와 스냅샷 검증](docs/publication_20261122.md) · [최신 coverage](results/tables/full_kqv_final_v1/coverage.csv) · [최신 IDG 그림](results/figures/full_kqv_final_v1/Figure_idg.png)
+
 ## 시작하기
 
 - [수업용 notebook: 모델·계산 흐름·결과 읽기](notebooks/01_full_linear_attention.ipynb)

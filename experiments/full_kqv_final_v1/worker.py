@@ -149,6 +149,10 @@ def main(model):
      s.LIMIT=s.JOB_LIMIT=float('inf');BUDGET=None
      if (out/'accepted.json').exists():continue
      if reuse(n,b,r):continue
+     hold=RUN/'tau_holds.json'
+     if model!='Gamma_ridge' and hold.exists() and n in read(hold).get('held_ns',[]):
+      save(out/'held_for_diagnosis.json',dict(n=n,reason='user requested other tau first; diagnose before release',updated=time.time()))
+      continue
      if recovery and (out/'recovery_finished.json').exists():continue
      if not recovery and (out/'first_pass.json').exists():continue
      status('running',job=key(n,b,r),phase='recovery' if recovery else 'first_pass')

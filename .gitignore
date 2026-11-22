@@ -145,3 +145,6 @@ mlruns/
 /docs/full_linear_last_three_answers_2026-11-11.md
 /results/figures/softmax*
 /results/tables/softmax*
+
+# Local notification routing, not a research artifact.
+/experiments/theory_full_kqv_control/notification_destination.json

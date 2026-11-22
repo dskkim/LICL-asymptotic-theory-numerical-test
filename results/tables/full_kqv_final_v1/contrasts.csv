@@ -1,0 +1,25 @@
+model,split,tau_high,tau_reference,B,difference,CI_low,CI_high,note
+affine_full,icl,0.5,0.7,8,-5.1389564425649175,-5.6307581566691685,-4.649716665837548,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,icl,1.0,0.7,8,34.505082733652145,32.56514206217599,36.183412392871034,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,icl,1.2,0.7,7,74.32597998579982,67.13015043997373,81.93612924966843,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,icl,1.2,1.4,4,66.41570572845316,60.047451376220295,73.78724465966238,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,idg,0.5,0.7,8,0.13249807687073417,0.09161493574566536,0.17223744796929646,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,idg,1.0,0.7,8,0.47181332481898886,0.4379724959012504,0.5061675763411715,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,idg,1.2,0.7,7,2.1433104856813654,2.0255632930296015,2.2706380013556977,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+affine_full,idg,1.2,1.4,4,2.023346166875184,1.922797811311042,2.1270245113476305,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,icl,0.5,0.7,8,-8.00552354702073,-8.572500857189906,-7.524244646297323,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,icl,1.0,0.7,8,81.21244160452517,76.00918369250122,86.55832805925269,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,icl,1.2,0.7,7,13.305702954268224,11.564311829686549,14.894628436590251,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,icl,1.2,1.4,4,11.244997727094006,10.562463474941456,11.675149655303208,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,idg,0.5,0.7,8,0.14142498964211703,0.11384583999633781,0.1672191765314509,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,idg,1.0,0.7,8,1.2181407465908394,1.1097019050263932,1.3173575500523362,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,idg,1.2,0.7,7,0.5824323548776251,0.5460186512908309,0.6128535430022581,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+theory_full,idg,1.2,1.4,4,0.6222068564735254,0.5933735746753909,0.6560047697103237,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,icl,0.5,0.7,8,-6.2193431348031805,-6.646168937110927,-5.871608729165934,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,icl,1.0,0.7,8,54.279073722246224,52.49800966206642,55.86556263154879,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,icl,1.2,0.7,7,24.461070591319867,23.335653550907253,25.765436322006014,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,icl,1.2,1.4,4,15.009257170962995,12.988360441631464,17.50620000931969,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,idg,0.5,0.7,8,0.04220595848362845,0.017179069190717558,0.06663608859360531,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,idg,1.0,0.7,8,0.6817769240364585,0.6336284727500743,0.7285316096658478,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,idg,1.2,0.7,7,0.022839129089566573,-0.004774270222862094,0.046288938173829335,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization
+Gamma_ridge,idg,1.2,1.4,4,0.27061737194250784,0.24191076815894935,0.30082542700526665,Prespecified paired-pool contrast; exploratory if coverage incomplete; not exact peak localization

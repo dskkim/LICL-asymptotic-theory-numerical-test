@@ -26,3 +26,6 @@ Commands:
 - .venv/Scripts/python.exe -B experiments/full_kqv_final_v1/report.py
 
 Run status: runs/full_kqv_final_v1/{affine_full,theory_full,Gamma_ridge}/status.json and supervisor_status.json. These override stale historical statuses. Hourly user-requested checks and ChatGPT result alerts remain enabled.
+
+## Tau 1.1 hold (2026-11-19)
+User requested unfinished n990 jobs in both full models be held until error diagnosis. tau_holds.json gates first attempts and recovery, preserves accepted results and budgets. Other tau continue. Do not automatically clear this hold.
