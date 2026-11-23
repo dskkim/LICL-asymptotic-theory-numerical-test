@@ -18,7 +18,7 @@ if __name__=='__main__':
   terminal=[]
   for m in restarts:
    p=RUN/m/'status.json';st=json.loads(p.read_text()) if p.exists() else {}
-   if st.get('state') in ['complete','needs_diagnosis','paused_by_user'] or m in blocked:terminal.append(m);continue
+   if st.get('state') in ['complete','finite_budget_complete','needs_diagnosis','paused_by_user'] or m in blocked:terminal.append(m);continue
    if alive(m):continue
    restarts[m]=[t for t in restarts[m] if time.time()-t<600]
    if len(restarts[m])>=3:blocked.add(m);continue

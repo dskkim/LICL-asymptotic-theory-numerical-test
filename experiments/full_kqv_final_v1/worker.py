@@ -125,6 +125,9 @@ def report():
 def main(model):
  global MODEL,BUDGET
  MODEL=model
+ if model=="affine_full" and (RUN/"tau11_finite_policy.json").exists():
+  import finite_tau11
+  return finite_tau11.run()
  if model=='affine_full':
   # Gamma worker is the only writer of ridge.npz; avoid cross-worker temporary-file races.
   def ridge_consumer(t,jd):
