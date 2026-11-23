@@ -1,0 +1,7 @@
+{
+  "passed": true,
+  "independent_method": "MP spectral quadrature incl. zero atom + Brent xi root",
+  "points": 65,
+  "max_absolute_difference": 4.4153125600132626e-11,
+  "vectorized_max_absolute_difference": 0.0
+}
