@@ -131,3 +131,9 @@ User-authorized tau=1.1 hold released after validation. Seven historical failure
 
 
 2026-11-23: Added diagnose_exhausted_affine.py and AFFINE_EXHAUSTED_DIAGNOSIS.md. Read-only original checkpoint hash verified; two isolated nominal120s optimizer probes and finite-difference HVP validation actually executed. Original budgets/accepted manifests unchanged; no convergence claimed. Resource caveat recorded in report and resource_note.json.
+
+
+## User-approved parallel continuation, 2026-11-23
+The user approved continuation from the original four-hour endpoint (round_006), not from the short diagnostic endpoints. continue_exhausted_affine.py runs on CPU2/BLAS1 at below-normal priority, with a separately recorded additional active-time cap of four hours including certificates. Production workers retain CPU4,5 and6,7. Thirty-minute trust-krylov and L-BFGS-B rounds alternate; latest saved factors survive restarts. Original budget and checkpoint are immutable. Pause sentinels are honored; unexpected exceptions are bounded at three. This extra worker is separate from supervise.py and is included in the existing hourly check.
+
+Status records gradient/1e-3 and iteration objective/prediction change ratios; iteration changes are not certificates. Independent two-perturbation objective1e-7 and ICL/IDG RMS1e-3, plus gradient1e-3, remain required. Strict RMS1e-5 remains separately recorded. Only certified results enter canonical and final acceptance manifests. Initial measured relative gradient0.652130846=652.13 times threshold. No assured convergence or duration claim.
