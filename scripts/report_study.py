@@ -17,7 +17,13 @@ def main():
  models=['affine_full','theory_full','Gamma_ridge'];rows=[];coverage=[];means=[];maxerr=0.
  for n in c['ns']:
   for model in models:
-   count=sum((run/model/f'n{n}_pool{b}_data{r}/accepted.json').exists() for b in range(c['B']) for r in range(c['R']));coverage.append(dict(n=n,tau=n/900,model=model,certified=count,target=c['B']*c['R']))
+   counts=dict(certified=0,uncertified=0,failed=0,pending=0)
+   for b in range(c['B']):
+    for r in range(c['R']):
+     job=run/model/f'n{n}_pool{b}_data{r}'
+     state='certified' if (job/'accepted.json').exists() else 'uncertified' if (job/'result.json').exists() else 'failed' if (job/'failure.json').exists() else 'pending'
+     counts[state]+=1
+   coverage.append(dict(n=n,tau=n/900,model=model,**counts,target=c['B']*c['R']))
    for b in range(c['B']):
     # All three architectures must have the same complete dataset ensemble.
     if not all((run/m/f'n{n}_pool{b}_data{r}/accepted.json').exists() for m in models for r in range(c['R'])):continue
@@ -42,15 +48,25 @@ def main():
  save_json(tab/'audit.json',dict(max_identity_error=maxerr,matched_pools_only=True,hashes_verified=True,has_complete_ensembles=bool(means)))
  taus=np.linspace(.25,1.45,1201);theory=curve_array(taus,c['lambda_theory'],c['gamma'],c['kappa'],c['sigma'])
  for sp in ['idg','icl']:
-  f,ax=plt.subplots(figsize=(9,5));ax.plot(taus,theory[sp+'_E1'],'k--',label='Asymptotic Gamma ridge')
+  f,(ax,covax)=plt.subplots(2,1,figsize=(10,9),gridspec_kw={'height_ratios':[3,2]});ax.plot(taus,theory[sp+'_E1'],'k--',label='Asymptotic Gamma ridge')
   for model in models:
-   rr=sorted([r for r in means if r['model']==model and r['split']==sp],key=lambda r:r['tau'])
+   rr=sorted([r for r in means if r['model']==model and r['split']==sp and r['B']==c['B']],key=lambda r:r['tau'])
    if not rr:continue
    ax.plot([r['tau'] for r in rr],[r['E1'] for r in rr],'o-',label=model)
    for r in rr:
     if r['CI_low'] is not None:ax.errorbar(r['tau'],r['E1'],yerr=[[max(0,r['E1']-r['CI_low'])],[max(0,r['CI_high']-r['E1'])]],color='.4',capsize=3)
-  ax.set(xlabel='tau',ylabel=f'{sp.upper()} E1 (R corrected)',title='ell=9810; matched certified ensembles only');ax.legend();ax.grid(alpha=.2);f.tight_layout()
+  ax.axvline(c['kappa'],color='.6',ls=':',lw=1);ax.axvline(1,color='.6',ls=':',lw=1)
+  ax.set(xlabel='tau',ylabel=f'{sp.upper()} E1 (R corrected)',title='ell=9810; matched certified ensembles only');ax.legend();ax.grid(alpha=.2)
+  covax.axis('off');cells=[]
+  for n in c['ns']:
+   cells.append([f'{n/900:.1f}']+['{certified}/{uncertified}/{failed}/{pending}'.format(**next(r for r in coverage if r['n']==n and r['model']==model)) for model in models])
+  table=covax.table(cellText=cells,colLabels=['tau','Affine KQV','Bias-free KQV','Gamma ridge'],loc='center',cellLoc='center');table.auto_set_font_size(False);table.set_fontsize(9);table.scale(1,1.1)
+  covax.set_title('Counts: certified / uncertified / error / pending or running (total 16)',fontsize=10,pad=9)
+  f.text(.5,.015,'Only matched B=4, R=4 certified ensembles plotted. Bars: 95% pool bootstrap CI (B=4; exploratory).\nE1 uses R/(R-1) correction. Incomplete/uncertified predictions excluded; raw decomposition saved separately.',ha='center',fontsize=9)
+  f.tight_layout(rect=[0,.06,1,1])
   for ext in ['png','pdf']:f.savefig(fig/f'{sp}_E1.{ext}',dpi=160)
   plt.close(f)
+ complete=[n for n in c['ns'] if all(r['certified']==r['target'] for r in coverage if r['n']==n)]
+ save_json(tab/'milestones.json',dict(completed_n=complete,completed_tau=[n/900 for n in complete],target_per_model=c['B']*c['R'],figure=str(fig/'idg_E1.png')))
  print(json.dumps(dict(certified={m:sum(r['certified'] for r in coverage if r['model']==m) for m in models},complete_pool_entries=len(rows),max_identity_error=maxerr)))
 if __name__=='__main__':main()
