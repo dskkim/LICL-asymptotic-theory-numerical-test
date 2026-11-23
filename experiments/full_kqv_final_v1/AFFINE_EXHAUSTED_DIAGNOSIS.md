@@ -1,0 +1,13 @@
+# Exhausted affine model diagnosis (2026-11-23)
+
+Model: tau=1.1, pool0, dataset2, init301. Original 4h recovery budget and checkpoints remain unchanged. This is a bounded diagnostic, not admission into the accepted ensemble.
+
+The old endpoint stopped at its time budget, not an SVD exception. Its relative gradient is 0.652130846 (652 times the 1e-3 criterion); the minimum recorded gradient in seven old rounds was 0.031471242 (31.5 times criterion). Train MSE is 1.75e-9 and the objective is dominated by factor L2. Prediction stability has not been established.
+
+At the same endpoint the conditionally minimized coordinate gradient norm is 6.11e-14 versus free-factor gradient norm 2.96e-6. The reduced conditional Hessian has min eigenvalue -3.56e-5 and max 12.77; a directional finite-difference HVP check decreases to relative error 2.23e-6. This indicates nonstationary, nonconvex factor optimization, not an inaccurate conditional linear solve. Negative curvature at a nonstationary point alone does not establish a saddle or identify the ultimate minimum.
+
+Each optimizer started from the same old endpoint, with unchanged objective and precision, for a nominal 120s. L-BFGS: objective reduction 0.001269%, relative gradient 0.76125; total prediction drift ICL 0.008439, IDG 0.001283. Trust-krylov: objective reduction 0.082586%, relative gradient 1.69077; drift ICL 0.136616, IDG 0.021923. These drifts compare each short run to its starting prediction, not an independent perturbation certificate. Neither method passes gradient criteria. Trust-region lowers objective about 65 times more over this brief comparison, but gradient and prediction changes do not support imminent convergence. Further progress is plausible; time-to-certification cannot be estimated reliably from these observations.
+
+Recommendation: if an additional bounded diagnostic is approved, retain the original endpoint as reference and try a longer trust-region escape followed by L-BFGS refinement, then require the original gradient/objective/two-perturbation prediction certificate. Do not extrapolate a guaranteed convergence time or relax thresholds. No further training was launched for this model.
+
+Resource isolation: diagnostic uses CPU2, BLAS1; production affine uses4,5 and theory6,7. A legacy import initially reset diagnostic affinity to6,7; this was detected and corrected during the first probe. Brief initial contention cannot be excluded; production was never stopped or modified. Script restores CPU2 after imports now. Timings are not a production-speed benchmark. Outputs and full diagnostic endpoints are isolated under runs/full_kqv_final_v1/affine_exhausted_diagnosis_20261123.

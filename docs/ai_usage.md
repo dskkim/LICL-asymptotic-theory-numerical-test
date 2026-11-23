@@ -128,3 +128,6 @@ All unheld jobs finished their attempts: affine 647/704, bias-free 679/704, ridg
 The block solver retains NumPy SVD normally and falls back to gesvd only on LinAlgError, checking finiteness and residual and logging each fallback. No ridge, objective, jitter, or certificate threshold changes. Diagnosis and validation scripts and JSON are named diagnose_svd.py / validate_svd.py and svd_diagnosis_20261123.json / svd_validation_20261123.json.
 
 User-authorized tau=1.1 hold released after validation. Seven historical failure and recovery-finished markers archived in runs/full_kqv_final_v1/20261123_svd_recovery; active budget files unchanged. Existing accepted results reused. Affine n990 pool0 dataset2 has already exhausted its prior approved 4h and remains excluded from automatic budget reset.
+
+
+2026-11-23: Added diagnose_exhausted_affine.py and AFFINE_EXHAUSTED_DIAGNOSIS.md. Read-only original checkpoint hash verified; two isolated nominal120s optimizer probes and finite-difference HVP validation actually executed. Original budgets/accepted manifests unchanged; no convergence claimed. Resource caveat recorded in report and resource_note.json.
