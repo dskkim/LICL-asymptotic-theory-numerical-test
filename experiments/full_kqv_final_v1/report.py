@@ -6,6 +6,12 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 TAB=ROOT/'results/tables/full_kqv_final_v1';FIG=ROOT/'results/figures/full_kqv_final_v1'
 MODELS=['affine_full','theory_full','Gamma_ridge']
+EXTENDED='--include-tau03' in sys.argv
+if EXTENDED:
+ CFG=dict(CFG,ns=[270]+CFG['ns']);TAB=TAB.parent/'full_kqv_tau03_combined';FIG=FIG.parent/'full_kqv_tau03_combined'
+def manifest(model,n,b,r):
+ base=ROOT/'runs/full_kqv_tau03_v1' if EXTENDED and n==270 else RUN
+ return base/model/key(n,b,r)/'accepted.json'
 def write(p,rows):
  if not rows:return
  p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_suffix('.tmp')
@@ -17,17 +23,17 @@ def main():
   TAB.mkdir(parents=True,exist_ok=True);FIG.mkdir(parents=True,exist_ok=True);rows=[];summary=[];coverage=[]
   for n in CFG['ns']:
    for model in MODELS:
-    count=sum((RUN/model/key(n,b,r)/'accepted.json').exists() for b in range(8) for r in range(8))
+    count=sum(manifest(model,n,b,r).exists() for b in range(8) for r in range(8))
     coverage.append(dict(n=n,tau=n/900,model=model,certified=count,target=64))
    R=0;pools=[]
    for candidate in [8,4]:
-    ps=[b for b in range(8) if all((RUN/m/key(n,b,r)/'accepted.json').exists() for m in MODELS for r in range(candidate))]
+    ps=[b for b in range(8) if all(manifest(m,n,b,r).exists() for m in MODELS for r in range(candidate))]
     if ps:R=candidate;pools=ps;break
    if not pools:continue
    for b in pools:
     ev={sp:s.data(n,b,sp=sp)[0] for sp in ['icl','idg']}
     for model in MODELS:
-     aa=[read(RUN/model/key(n,b,r)/'accepted.json') for r in range(R)]
+     aa=[read(manifest(model,n,b,r)) for r in range(R)]
      pp=[]
      for a in aa:
       with np.load(a['predictions']) as z:
@@ -69,12 +75,12 @@ def main():
      for r in ss:
       if np.isfinite(r['CI_low']):ax.vlines(r['tau'],r['CI_low'],r['CI_high'],color=col,alpha=.55)
       if not r['complete']:ax.scatter(r['tau'],r['E1'],facecolors='white',edgecolors=col,s=25,zorder=4)
-    tt=[r for r in theory if .4<=float(r['tau'])<=1.4]
+    tt=[r for r in theory if (.3 if EXTENDED else .4)<=float(r['tau'])<=1.4]
     ax.plot([float(r['tau']) for r in tt],[float(r[sp+'_E1']) for r in tt],'k--',label='asymptotic Gamma ridge')
     for x in [.5,1.]:ax.axvline(x,color='.6',ls=':')
-    ax.set(xlabel='tau=n/d^2',ylabel=f'{sp.upper()} E1 (R corrected)',xlim=(.38,1.42),title='Final matched full KQV study: target B=8, R=8');ax.legend(fontsize=9)
+    ax.set(xlabel='tau=n/d^2',ylabel=f'{sp.upper()} E1 (R corrected)',xlim=(.28 if EXTENDED else .38,1.42),title='Final matched full KQV study: target B=8, R=8');ax.legend(fontsize=9)
     fig.text(.5,.02,'Open markers: incomplete target. Complete within-pool ensembles only.\n95% pool bootstrap only for B>=4; factor L2 is not Gamma ridge.',ha='center',fontsize=9);fig.tight_layout(rect=(0,.07,1,1))
     for ext in ['png','pdf']:fig.savefig(FIG/f'Figure_{sp}.{ext}',dpi=170)
     plt.close(fig)
-  save(TAB/'audit.json',dict(updated=time.time(),max_identity_error=max([r['identity_error'] for r in rows],default=0),matched_pools_only=True,hashes_verified=True,full_target_complete=len(coverage)==33 and all(r['certified']==64 for r in coverage)))
+  save(TAB/'audit.json',dict(updated=time.time(),max_identity_error=max([r['identity_error'] for r in rows],default=0),matched_pools_only=True,hashes_verified=True,full_target_complete=len(coverage)==len(CFG['ns'])*3 and all(r['certified']==64 for r in coverage)))
 if __name__=='__main__':main()
