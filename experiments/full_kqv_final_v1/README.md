@@ -29,3 +29,11 @@ Run status: runs/full_kqv_final_v1/{affine_full,theory_full,Gamma_ridge}/status.
 
 ## Tau 1.1 hold (2026-11-19)
 User requested unfinished n990 jobs in both full models be held until error diagnosis. tau_holds.json gates first attempts and recovery, preserves accepted results and budgets. Other tau continue. Do not automatically clear this hold.
+
+
+### 2026-11-23 SVD recovery
+All unheld jobs finished their attempts: affine 647/704, bias-free 679/704, ridge 704/704 accepted. Seven bias-free failures were SVD nonconvergence; three reproduced on newest saved endpoints. All seven finite matrices solve with LAPACK gesvd; normalized normal residual <8.5e-15. Four successful NumPy solutions agree in predictions within 9.2e-15. Independent Cholesky ridge solutions agree within 1.8e-14. Actual Q/K block steps pass unchanged objective nonincrease tolerance. This validates the numerical solve, not convergence of the remaining models.
+
+The block solver retains NumPy SVD normally and falls back to gesvd only on LinAlgError, checking finiteness and residual and logging each fallback. No ridge, objective, jitter, or certificate threshold changes. Diagnosis and validation scripts and JSON are named diagnose_svd.py / validate_svd.py and svd_diagnosis_20261123.json / svd_validation_20261123.json.
+
+User-authorized tau=1.1 hold released after validation. Seven historical failure and recovery-finished markers archived in runs/full_kqv_final_v1/20261123_svd_recovery; active budget files unchanged. Existing accepted results reused. Affine n990 pool0 dataset2 has already exhausted its prior approved 4h and remains excluded from automatic budget reset.

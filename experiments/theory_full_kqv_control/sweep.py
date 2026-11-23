@@ -16,6 +16,24 @@ RUN=ROOT/'runs/theory_full_kqv_sweep_v1';NS=[450,630,900,1080];LAM=1e-6;C=3271/3
 p.RUN=RUN
 save=p.save;npz=p.npz;load=p.load
 
+def ridge_block_solve(F,y,a,on_fallback=None):
+ """Same ridge solution; alternate LAPACK driver only on SVD failure."""
+ if not np.isfinite(F).all() or not np.isfinite(y).all() or not np.isfinite(a) or a<=0:
+  raise ValueError('Nonfinite ridge input or nonpositive penalty')
+ try:
+  u,sv,vt=np.linalg.svd(F,full_matrices=False)
+ except np.linalg.LinAlgError as error:
+  from scipy.linalg import svd
+  u,sv,vt=svd(F,full_matrices=False,lapack_driver='gesvd')
+  w=vt.T@((sv/(sv*sv+a))*(u.T@y))
+  residual=float(np.linalg.norm(F.T@(F@w-y)+a*w)/max(np.linalg.norm(F.T@y),1e-30))
+  if not np.isfinite(w).all() or residual>=1e-8:
+   raise np.linalg.LinAlgError('Fallback ridge residual failed: '+str(residual))
+  if on_fallback:on_fallback(dict(driver='gesvd',reason=str(error),normal_residual=residual,shape=list(F.shape),time=time.time()))
+  return w
+ return vt.T@((sv/(sv*sv+a))*(u.T@y))
+
+
 def inputs(n,b,r):
  old=ROOT/'runs/full_linear_fig5a_main_v1';data=ROOT/'runs/stationary_full_sweep_v4/data'
  def read(name):
@@ -64,8 +82,9 @@ def fit(opt,x,ev,path,warm_seconds=120,blocks=100,trust_seconds=0):
  if warm_seconds:optimize('L-BFGS-B',warm_seconds)
  if trust_seconds:optimize('trust-krylov',trust_seconds)
  def solve(F):
-  u,sv,vt=np.linalg.svd(F,full_matrices=False)
-  return vt.T@((sv/(sv*sv+len(opt.y)*LAM/2))*(u.T@opt.y))
+  def log(rec):
+   with (RUN/path/'svd_fallbacks.jsonl').open('a') as f:f.write(json.dumps(rec)+'\n')
+  return ridge_block_solve(F,opt.y,len(opt.y)*LAM/2,log)
  for it in range(blocks):
   ob,_,Q,K,v,_=opt.evaluate(x);Qb,Kb,_=balance(Q,K,v);xb=np.r_[Qb.ravel(),Kb.ravel()]
   if opt.evaluate(xb)[0]<=ob:x=xb
