@@ -12,7 +12,7 @@ from flax import serialization
 ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from model import original,compress,predict,objective,decomposition
-from softmax_icl.data import sample_contexts
+from licl.data.contexts import sample_contexts
 
 def atomic(path,b):
  tmp=path.with_suffix(path.suffix+'.tmp');tmp.write_bytes(b);os.replace(tmp,path)

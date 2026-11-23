@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import cho_factor,cho_solve
 ROOT=Path(__file__).resolve().parents[3];sys.path.insert(0,str(ROOT/'src'))
-from softmax_icl.linear_probe import sufficient_data,theory
+from licl.data.sufficient import sufficient_data
+from licl.theory.asymptotic import theory
 D=30;ELL=3270;SIGMA=.3;LAM=3e-5;NS=[405,450,495,585,630,855,900,945]
 RUN=ROOT/'runs/ridge_statistics_stationarity_v3';OUT=ROOT/'results/tables/ridge_statistics_stationarity_v3';FIG=ROOT/'results/figures/ridge_statistics_stationarity_v3'
 def save(path,**kw):

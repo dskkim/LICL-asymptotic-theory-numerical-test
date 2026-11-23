@@ -7,6 +7,7 @@ import numpy as np
 from scipy.linalg import cho_factor,cho_solve
 from scipy.optimize import minimize
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'src'))
 RUN=ROOT/'runs/theory_full_kqv_control_v1';RUN.mkdir(parents=True,exist_ok=True)
 D=30;ELL=3270;LAM=1e-6
 
@@ -30,26 +31,9 @@ def fingerprint(arrays):
  for a in arrays:
   a=np.ascontiguousarray(a);h.update(str(a.shape).encode());h.update(str(a.dtype).encode());h.update(a.tobytes())
  return h.hexdigest()
-def predict(Q,K,v,G,q,c):return c*np.sum((q@Q@K.T)*np.einsum('nij,j->ni',G,v),axis=1)
-def full_grad(Q,K,v,G,q,y,c,lam):
- r=predict(Q,K,v,G,q,c)-y;n=len(y);left=q@Q;right=G@v
- gq=2*c/n*q.T@(r[:,None]*(right@K))+lam*Q
- gk=2*c/n*right.T@(r[:,None]*left)+lam*K
- F=c*np.einsum('nij,nj->ni',G,left@K.T)
- gv=2/n*F.T@r+lam*v
- obj=float(np.mean(r*r)+lam/2*(np.sum(Q*Q)+np.sum(K*K)+v@v))
- return obj,np.r_[gq.ravel(),gk.ravel(),gv]
-class ConditionalValue:
- def __init__(self,G,q,y,c,lam):self.G=G;self.q=q;self.y=y;self.c=c;self.lam=lam;self.m=q.shape[1];self.cache=None
- def evaluate(self,x):
-  if self.cache is not None and np.array_equal(x,self.cache[0]):return self.cache[1:]
-  m=self.m;Q=x[:m*m].reshape(m,m);K=x[m*m:].reshape(m,m)
-  F=self.c*np.einsum('nij,nj->ni',self.G,self.q@Q@K.T)
-  v=cho_solve(cho_factor(F.T@F+len(self.y)*self.lam/2*np.eye(m)),F.T@self.y)
-  obj,g=full_grad(Q,K,v,self.G,self.q,self.y,self.c,self.lam)
-  self.cache=(x.copy(),obj,g[:2*m*m],Q,K,v,g)
-  return self.cache[1:]
- def fun(self,x):a=self.evaluate(x);return a[0]/self.lam,a[1]/self.lam
+from licl.models.bias_free import predict
+from licl.models.bias_free import full_grad
+from licl.optimization.bias_free import ConditionalValue
 
 def validate():
  rng=np.random.default_rng(772);d=3;m=4;ell=5;N=6

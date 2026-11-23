@@ -1,6 +1,11 @@
 import unittest
 import numpy as np
-from softmax_icl.linear_probe import sufficient_data,features_from_tokens,ridge,theory
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
+from licl.data.sufficient import sufficient_data
+from licl.models.reduced import features_from_tokens,ridge
+from licl.theory.asymptotic import theory
 
 class LinearProbeTests(unittest.TestCase):
     def test_feature_contraction(self):

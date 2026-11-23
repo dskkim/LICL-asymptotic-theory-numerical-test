@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from main_support import atomic,save_json,fingerprint,uncertainty
-from softmax_icl.linear_probe import theory
+from licl.theory.asymptotic import theory
 
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--arm',required=True,choices=['no_decay','l2_1e6']);args=ap.parse_args();c=json.loads((EXP/f'configs/weak_{args.arm}.json').read_text());run=ROOT/'runs'/c['run_id']

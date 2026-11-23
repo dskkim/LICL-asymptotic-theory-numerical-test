@@ -79,7 +79,8 @@ def ridge(t,jd):
  path=jd/'ridge.npz'
  if path.exists():assert str(load(path)['train_hash'])==t.hash;return
  h=H(dict(G=t.G,q=t.q));a=t.n*CFG['lambda_theory']/CFG['d']
- g=h.T@cho_solve(cho_factor(h@h.T+a*np.eye(t.n)),t.y) if t.n<930 else cho_solve(cho_factor(h.T@h+a*np.eye(930)),h.T@t.y)
+ from licl.models.reduced import ridge_cholesky
+ g=ridge_cholesky(h,t.y,CFG['d'],CFG['lambda_theory'])
  residual=np.linalg.norm(h.T@(h@g-t.y)+a*g)/max(np.linalg.norm(h.T@t.y),1e-12);assert residual<1e-8
  pp={sp:H(dict(G=G,q=q))@g for sp,(G,q,y,hsh) in t.ev.items()}
  save_npz(path,Gamma=g,train_hash=t.hash,train_mse=np.mean((h@g-t.y)**2),normal_residual=residual,**pp,**{s+'_hash':t.ev[s][3] for s in t.ev})

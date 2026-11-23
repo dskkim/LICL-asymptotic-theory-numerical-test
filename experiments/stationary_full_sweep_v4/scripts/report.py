@@ -6,7 +6,7 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from softmax_icl.linear_probe import theory
+from licl.theory.asymptotic import theory
 TAB=ROOT/'results/tables/stationary_full_sweep_v4';FIG=ROOT/'results/figures/stationary_full_sweep_v4'
 
 def stamp(fig):

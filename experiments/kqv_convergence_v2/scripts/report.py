@@ -23,7 +23,7 @@ def decomposition(f,y):
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from softmax_icl.linear_probe import theory
+from licl.theory.asymptotic import theory
 OUT=ROOT/'results/tables/kqv_convergence_v2';FIG=ROOT/'results/figures/kqv_convergence_v2'
 OUT.mkdir(parents=True,exist_ok=True);FIG.mkdir(parents=True,exist_ok=True)
 def csvsave(name,rows):

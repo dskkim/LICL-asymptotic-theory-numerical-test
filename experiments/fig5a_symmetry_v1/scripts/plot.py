@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0,str(ROOT/'experiments/full_linear_fig5a/scripts'))
 from diagnose_reduced import H,load,writecsv
 from model import decomposition
-from softmax_icl.linear_probe import theory
+from licl.theory.asymptotic import theory
 OUT=ROOT/'results/tables/fig5a_symmetry_v1';FIG=ROOT/'results/figures/fig5a_symmetry_v1'
 
 def asymptotic(t):

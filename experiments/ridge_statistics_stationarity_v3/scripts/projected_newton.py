@@ -1,12 +1,7 @@
 """Stable exact Schur Hessian of conditional-factor objective."""
 from variable_projection import *
 
-def reduced_hessian(c,x):
- val,g,v,gg=c.evaluate(x);t=c.t;f,J=pred(v,t.G,t.q,True);_,_,_,RR=hessian(v,t.G,t.q,t.y,return_residual=True);u,s,vt=c.basis;JF=J[:,c.free];Z=u.T@JF;orth=JF-u@Z;a=2*s*s/t.n+LNN;RC=RR[np.ix_(c.c,c.free)];VR=vt@RC
- Xr=(RC-vt.T@VR)/LNN+vt.T@(VR/a[:,None]);Xd=vt.T@((2*s/t.n/a)[:,None]*Z)
- W=Z*np.sqrt(LNN/a)[:,None]
- H=2/t.n*(W.T@W+orth.T@orth)+LNN*np.eye(len(x))+RR[np.ix_(c.free,c.free)]-Xd.T@RC-RC.T@Xd-RC.T@Xr
- return (H+H.T)/2
+from licl.optimization.schur import reduced_hessian
 
 def validate():
  t=FullTask(630,0,0,'full');t.G=t.G[:12];t.q=t.q[:12];t.y=t.y[:12];t.n=12;c=Conditional(t);v,_=init_full();x=v[c.free];H=reduced_hessian(c,x);errs=[];rng=np.random.default_rng(938)

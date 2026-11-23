@@ -11,8 +11,8 @@ import matplotlib.pyplot as plt
 ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from main_support import fingerprint,uncertainty,save_npz,save_json
-from softmax_icl.data import sample_contexts
-from softmax_icl.linear_probe import theory
+from licl.data.contexts import sample_contexts
+from licl.theory.asymptotic import theory
 D=30;ELL=3270;LAM=3e-5
 BASE=ROOT/'runs/full_linear_fig5a_main_v1';L2=ROOT/'runs/full_linear_weak_l2_1e6_v1'
 OUT=ROOT/'results/tables/full_linear_reduced_diagnostic';FIG=ROOT/'results/figures/full_linear_reduced_diagnostic';RUN=ROOT/'runs/full_linear_reduced_diagnostic'
@@ -20,10 +20,8 @@ for p in [OUT,FIG,RUN]:p.mkdir(parents=True,exist_ok=True)
 def load(path):
  with np.load(path) as z:return {k:z[k] for k in z.files}
 def H(z):
- # Label of query is masked zero: cross moments and yy have no query contribution.
- g=z['G'].astype(float);q=z['q'].astype(float)
- v=np.column_stack((D*g[:,:D,D],g[:,D,D]))*((ELL+1)/ELL)
- return (q[:,:D,None]*v[:,None,:]).reshape(len(q),D*(D+1))
+ from licl.models.reduced import features_from_gram
+ return features_from_gram(z,D,ELL)
 def writecsv(path,rows):
  with path.open('w',newline='') as f:
   w=csv.DictWriter(f,fieldnames=rows[0]);w.writeheader();w.writerows(rows)
