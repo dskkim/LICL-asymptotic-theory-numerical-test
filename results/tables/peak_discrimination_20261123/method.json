@@ -1,0 +1,25 @@
+{
+  "selection_seed": 2026112301,
+  "bootstrap_seed": 2026112303,
+  "repeated_subsets": 5000,
+  "pool_bootstrap_draws": 4000,
+  "crossover_grid": [
+    0.4,
+    0.5,
+    0.6,
+    0.7
+  ],
+  "estimator": "Within-pool variance denominator R-1 then average over pools",
+  "paired_contrast": "Same selected pools and dataset identities across tau; bootstrap selected pools together",
+  "limitations": [
+    "Fixed observed bank; frequencies are not prospective experimental success probabilities.",
+    "Small-pool percentile bootstrap coverage is limited.",
+    "Three competitor contrasts are Bonferroni-adjusted exploratory intervals for the full-bank winner.",
+    "tau0.3 excluded: complete B8R8 bank unavailable.",
+    "History time sums recorded durations, excludes downtime/unlogged portions; not model budget ledger.",
+    "First history record is earliest saved variable-projection state, not raw random factors before conditional solve."
+  ],
+  "gradient_records": 4478,
+  "gradient_normalization_verified": true,
+  "training_changed": false
+}
