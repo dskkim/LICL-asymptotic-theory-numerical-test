@@ -168,3 +168,5 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-25: Added report_study --per-model to display each architecture complete certified B4/R4 tau independently, retaining default matched mode and separate outputs. Both modes executed; decomposition residual 2.84e-14, hashes checked, PNG visually inspected. No training changes.
 
 2026-11-25: Prepared authorized 6-tau B5/R5 extension, exact parent result reuse with SHA256, unchanged canonical optimizer, dynamic reporting and paired pool bootstrap. Preparation verified 96 accepted records per model; no complete R5 ensembles yet.
+
+2026-11-25: Authorized B6/R6 extension queued after B5/R5. Separate runner preserves the live parent; 150 reused +66 new per model. AST and incremental-grid counts verified; B6 training not yet started.
