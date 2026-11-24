@@ -16,7 +16,7 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--config',type=Path,default=ROOT/'configs/ell9810_b4r4.json');p.add_argument('--per-model',action='store_true',help='Show complete B/R ensembles independently for each architecture');a=p.parse_args();c=json.loads(a.config.read_text());run=ROOT/'runs'/c['run_id'];tab=ROOT/'results/tables'/c['run_id'];fig=ROOT/'results/figures'/c['run_id'];tab.mkdir(parents=True,exist_ok=True);fig.mkdir(parents=True,exist_ok=True)
  if a.per_model:
   tab=tab/'per_model';fig=fig/'per_model';tab.mkdir(exist_ok=True);fig.mkdir(exist_ok=True)
- models=['affine_full','theory_full','Gamma_ridge'];rows=[];coverage=[];means=[];maxerr=0.
+ models=c.get('models',['affine_full','theory_full','Gamma_ridge']);rows=[];coverage=[];means=[];maxerr=0.
  for n in c['ns']:
   for model in models:
    counts=dict(certified=0,uncertified=0,failed=0,pending=0)
@@ -44,7 +44,17 @@ def main():
     if not rr:continue
     ci=pool_bootstrap([r['E1_unbiased'] for r in rr]) if len(rr)>=4 else [None,None]
     means.append(dict(n=n,tau=n/900,model=model,split=sp,B=len(rr),R=c['R'],E1=float(np.mean([r['E1_unbiased'] for r in rr])),E1_raw=float(np.mean([r['E1'] for r in rr])),E0=float(np.mean([r['E0'] for r in rr])),E0_corrected=float(np.mean([r['E0_corrected'] for r in rr])),EQ=float(np.mean([r['EQ'] for r in rr])),train_mse=float(np.mean([r['train_mse'] for r in rr])),CI_low=ci[0],CI_high=ci[1]))
- for name,rr in [('coverage',coverage),('per_pool',rows),('summary',means)]:
+ # Bootstrap paired pool differences, never independent pointwise error bars.
+ contrasts=[]
+ for model in models:
+  for sp in ['idg','icl']:
+   for high,low in [(450,360),(450,540),(900,810),(900,990)]:
+    aa={r['pool']:r['E1_unbiased'] for r in rows if r['model']==model and r['split']==sp and r['n']==high}
+    bb={r['pool']:r['E1_unbiased'] for r in rows if r['model']==model and r['split']==sp and r['n']==low}
+    if len(aa)==len(bb)==c['B'] and aa.keys()==bb.keys():
+     dif=[aa[b]-bb[b] for b in sorted(aa)];ci=pool_bootstrap(dif)
+     contrasts.append(dict(model=model,split=sp,tau_a=high/900,tau_b=low/900,B=len(dif),R=c['R'],difference=float(np.mean(dif)),CI_low=ci[0],CI_high=ci[1],inference='paired pools; exploratory; no multiplicity adjustment'))
+ for name,rr in [('paired_contrasts',contrasts),('coverage',coverage),('per_pool',rows),('summary',means)]:
   if rr:
    with (tab/f'{name}.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames=rr[0]);w.writeheader();w.writerows(rr)
  save_json(tab/'audit.json',dict(max_identity_error=maxerr,matched_pools_only=not a.per_model,hashes_verified=True,has_complete_ensembles=bool(means)))
@@ -62,9 +72,9 @@ def main():
   covax.axis('off');cells=[]
   for n in c['ns']:
    cells.append([f'{n/900:.1f}']+['{certified}/{uncertified}/{failed}/{pending}'.format(**next(r for r in coverage if r['n']==n and r['model']==model)) for model in models])
-  table=covax.table(cellText=cells,colLabels=['tau','Affine KQV','Bias-free KQV','Gamma ridge'],loc='center',cellLoc='center');table.auto_set_font_size(False);table.set_fontsize(9);table.scale(1,1.1)
-  covax.set_title('Counts: certified / uncertified / error / pending or running (total 16)',fontsize=10,pad=9)
-  f.text(.5,.015,('Complete B=4, R=4 certified ensembles per model. Bars:' if a.per_model else 'Only matched B=4, R=4 certified ensembles plotted. Bars:')+' 95% pool bootstrap CI (B=4; exploratory).\nE1 uses R/(R-1) correction. Incomplete/uncertified predictions excluded; raw decomposition saved separately.',ha='center',fontsize=9)
+  table=covax.table(cellText=cells,colLabels=['tau']+[{'affine_full':'Affine KQV','theory_full':'Bias-free KQV','Gamma_ridge':'Gamma ridge'}[m] for m in models],loc='center',cellLoc='center');table.auto_set_font_size(False);table.set_fontsize(9);table.scale(1,1.1)
+  covax.set_title(f"Counts: certified / uncertified / error / pending or running (total {c['B']*c['R']})",fontsize=10,pad=9)
+  f.text(.5,.015,f"Complete certified B={c['B']}, R={c['R']} ensembles. Bars: 95% pool bootstrap CI (exploratory).\nE1 uses R/(R-1) correction. Incomplete/uncertified predictions excluded; raw decomposition saved separately.",ha='center',fontsize=9)
   f.tight_layout(rect=[0,.06,1,1])
   for ext in ['png','pdf']:f.savefig(fig/f'{sp}_E1.{ext}',dpi=160)
   plt.close(f)
