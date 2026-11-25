@@ -13,28 +13,35 @@ from licl.theory.vectorized import curve_array
 from licl.runtime.storage import save_json
 
 def main():
- p=argparse.ArgumentParser();p.add_argument('--config',type=Path,default=ROOT/'configs/ell9810_b4r4.json');p.add_argument('--per-model',action='store_true',help='Show complete B/R ensembles independently for each architecture');a=p.parse_args();c=json.loads(a.config.read_text());run=ROOT/'runs'/c['run_id'];tab=ROOT/'results/tables'/c['run_id'];fig=ROOT/'results/figures'/c['run_id'];tab.mkdir(parents=True,exist_ok=True);fig.mkdir(parents=True,exist_ok=True)
+ p=argparse.ArgumentParser();p.add_argument('--config',type=Path,default=ROOT/'configs/ell9810_b4r4.json');p.add_argument('--replacements',type=Path,help='Explicit user-approved dataset-slot mapping, applied to all architectures');p.add_argument('--per-model',action='store_true',help='Show complete B/R ensembles independently for each architecture');a=p.parse_args();c=json.loads(a.config.read_text());run=ROOT/'runs'/c['run_id'];tab=ROOT/'results/tables'/c['run_id'];fig=ROOT/'results/figures'/c['run_id'];tab.mkdir(parents=True,exist_ok=True);fig.mkdir(parents=True,exist_ok=True)
  if a.per_model:
   tab=tab/'per_model';fig=fig/'per_model';tab.mkdir(exist_ok=True);fig.mkdir(exist_ok=True)
+ mapping=json.loads(a.replacements.read_text()) if a.replacements else {}
+ if mapping:
+  tab=tab/'replacement';fig=fig/'replacement';tab.mkdir(exist_ok=True);fig.mkdir(exist_ok=True)
+  save_json(tab/'replacement_manifest.json',mapping)
+ def job_path(m,n,b,r):
+  key=f'n{n}_pool{b}_data{r}';entry=mapping.get(key)
+  return ROOT/entry['run']/m/entry['job'] if entry else run/m/key
  models=c.get('models',['affine_full','theory_full','Gamma_ridge']);rows=[];coverage=[];means=[];maxerr=0.
  for n in c['ns']:
   for model in models:
    counts=dict(certified=0,uncertified=0,failed=0,pending=0)
    for b in range(c['B']):
     for r in range(c['R']):
-     job=run/model/f'n{n}_pool{b}_data{r}'
+     job=job_path(model,n,b,r)
      state='certified' if (job/'accepted.json').exists() else 'uncertified' if (job/'result.json').exists() else 'failed' if (job/'failure.json').exists() else 'pending'
      counts[state]+=1
    coverage.append(dict(n=n,tau=n/900,model=model,**counts,target=c['B']*c['R']))
    for b in range(c['B']):
     # All three architectures must have the same complete dataset ensemble.
-    if not all((run/m/f'n{n}_pool{b}_data{r}/accepted.json').exists() for m in ([model] if a.per_model else models) for r in range(c['R'])):continue
+    if not all((job_path(m,n,b,r)/'accepted.json').exists() for m in ([model] if a.per_model else models) for r in range(c['R'])):continue
     for sp in ['idg','icl']:
      with np.load(run/'data'/f'eval_pool{b}_{sp}.npz') as e:y=e['y'].copy();eh=str(e['hash'])
      predictions=[];train=[]
      for r in range(c['R']):
-      jd=run/model/f'n{n}_pool{b}_data{r}';rec=json.loads((jd/'accepted.json').read_text());path=Path(rec['predictions']) if 'predictions' in rec else jd/'predictions.npz'
-      ref=json.loads((run/'Gamma_ridge'/f'n{n}_pool{b}_data{r}/accepted.json').read_text());assert rec['train_hash']==ref['train_hash']
+      jd=job_path(model,n,b,r);rec=json.loads((jd/'accepted.json').read_text());path=Path(rec['predictions']) if 'predictions' in rec else jd/'predictions.npz'
+      ref=json.loads((job_path('Gamma_ridge',n,b,r)/'accepted.json').read_text());assert rec['train_hash']==ref['train_hash']
       with np.load(path) as z:
        assert str(z['train_hash'])==rec['train_hash'];assert str(z[sp+'_hash'])==eh;predictions.append(z[sp].copy())
       train.append(rec['train_mse'])
@@ -68,7 +75,7 @@ def main():
    for r in rr:
     if r['CI_low'] is not None:ax.errorbar(r['tau'],r['E1'],yerr=[[max(0,r['E1']-r['CI_low'])],[max(0,r['CI_high']-r['E1'])]],color='.4',capsize=3)
   ax.axvline(c['kappa'],color='.6',ls=':',lw=1);ax.axvline(1,color='.6',ls=':',lw=1)
-  ax.set(xlabel='tau',ylabel=f'{sp.upper()} E1 (R corrected)',title='ell=9810; complete certified ensembles'+(' per model' if a.per_model else ' matched across models'));ax.legend();ax.grid(alpha=.2)
+  ax.set(xlabel='tau',ylabel=f'{sp.upper()} E1 (R corrected)',title='ell=9810; complete certified ensembles'+ ('; replacement sample' if mapping else '')+(' per model' if a.per_model else ' matched across models'));ax.legend();ax.grid(alpha=.2)
   covax.axis('off');cells=[]
   for n in c['ns']:
    cells.append([f'{n/900:.1f}']+['{certified}/{uncertified}/{failed}/{pending}'.format(**next(r for r in coverage if r['n']==n and r['model']==model)) for model in models])
