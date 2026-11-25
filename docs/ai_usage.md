@@ -170,3 +170,5 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-25: Prepared authorized 6-tau B5/R5 extension, exact parent result reuse with SHA256, unchanged canonical optimizer, dynamic reporting and paired pool bootstrap. Preparation verified 96 accepted records per model; no complete R5 ensembles yet.
 
 2026-11-25: Authorized B6/R6 extension queued after B5/R5. Separate runner preserves the live parent; 150 reused +66 new per model. AST and incremental-grid counts verified; B6 training not yet started.
+
+2026-11-25: Affine recovery ended after fit 30-cycle cap with 20 uncertified jobs and unused active budget. Added isolated checkpoint continuation wrapper; unchanged Study kernels, tolerances, 7200 seconds cap and original deadline. Preserves previous result/recovery records.
