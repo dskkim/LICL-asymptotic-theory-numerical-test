@@ -182,3 +182,5 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-26: User clarified replacement of discarded tau1.4 pool3/data1 with independently converged data4. Added explicit all-architecture mapping and separate replacement reports; original files preserved. Report verifies common train/eval hashes and EQ identity (2.84e-14). Bias-free counterpart trained separately with unchanged 7200s cap and criteria. Replacement is convergence-selected, not an unconditional original ensemble. Syntax compilation passed.
 
 2026-11-26: Updated E1 plot to break lines at incomplete tau instead of connecting across missing ensembles. Recomputed certified per-model replacement curves; raw identity residual 2.84e-14.
+
+2026-11-26: Combined certified E1 plot chooses largest complete ensemble per model/tau. B6R6 replaces B4R4 subsets at six expanded tau for theory_full/Gamma only; affine remains B4R4. Recomputed mean and 10000-draw pool bootstrap from per-pool E1; raw identity max4.26e-14; completeness/unique pools/source audits checked. Original outputs preserved; no training changes.
