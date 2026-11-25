@@ -172,3 +172,5 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-25: Authorized B6/R6 extension queued after B5/R5. Separate runner preserves the live parent; 150 reused +66 new per model. AST and incremental-grid counts verified; B6 training not yet started.
 
 2026-11-25: Affine recovery ended after fit 30-cycle cap with 20 uncertified jobs and unused active budget. Added isolated checkpoint continuation wrapper; unchanged Study kernels, tolerances, 7200 seconds cap and original deadline. Preserves previous result/recovery records.
+
+2026-11-25: User authorized extra budget for affine tau1.4 pool3/data1. Added isolated two-active-hour extension on CPU6/7; original 7200-second endpoint archived, cumulative budget override persisted separately; unchanged objective/optimizer/certification and original wall deadline. Other affine continuation unchanged.
