@@ -11,6 +11,8 @@ from licl.runtime.storage import save_json
 if __name__=='__main__':
  st=Study(ROOT,ROOT/'configs/ell9810_b4r4.json');out=st.run/'affine_full/n1260_pool3_data1';status=st.run/'tau14_extension_status.json'
  psutil.Process().cpu_affinity([6,7]);psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+ if (out/'discarded_by_user.json').exists():
+  print('User-discarded realization: no restart');sys.exit(0)
  with lock(out/'extension.lock',False):
   approval=out/'extra_budget_20261125.json'
   if not approval.exists():

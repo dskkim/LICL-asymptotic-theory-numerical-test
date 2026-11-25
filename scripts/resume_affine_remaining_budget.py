@@ -17,7 +17,7 @@ if __name__=='__main__':
    for b in range(4):
     for r in range(4):
      out=st.run/m/st.key(n,b,r)
-     if (out/'accepted.json').exists():continue
+     if (out/'accepted.json').exists() or (out/'discarded_by_user.json').exists():continue
      failures=0
      while not (out/'accepted.json').exists():
       if (st.run/'PAUSE_REQUESTED').exists():save_json(st.run/m/'status.json',dict(state='paused',updated=time.time()));sys.exit()

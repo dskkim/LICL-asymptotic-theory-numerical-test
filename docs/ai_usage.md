@@ -176,3 +176,5 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-25: User authorized extra budget for affine tau1.4 pool3/data1. Added isolated two-active-hour extension on CPU6/7; original 7200-second endpoint archived, cumulative budget override persisted separately; unchanged objective/optimizer/certification and original wall deadline. Other affine continuation unchanged.
 
 2026-11-25: Added single independent tau1.4 realization (pool3,data4) plus read-only frozen-checkpoint gradient/optimizer diagnosis. Original failed sample preserved and never replaced in E1. Existing workers unchanged.
+
+2026-11-25: User discarded stalled tau1.4 pool3/data1. Marked no-retry/no-ensemble, retained audit artifacts, added restart guards. Independent data4 remains separate; no replacement or renormalization of original ensemble.
