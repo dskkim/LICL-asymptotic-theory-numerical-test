@@ -72,7 +72,7 @@ def main():
    rr=sorted([r for r in means if r['model']==model and r['split']==sp and r['B']==c['B']],key=lambda r:r['tau'])
    if not rr:continue
    by_n={r['n']:r['E1'] for r in rr}
-  ax.plot([n/900 for n in c['ns']],[by_n.get(n,np.nan) for n in c['ns']],'o-',label=model)
+   ax.plot([n/900 for n in c['ns']],[by_n.get(n,np.nan) for n in c['ns']],'o-',label=model)
    for r in rr:
     if r['CI_low'] is not None:ax.errorbar(r['tau'],r['E1'],yerr=[[max(0,r['E1']-r['CI_low'])],[max(0,r['CI_high']-r['E1'])]],color='.4',capsize=3)
   ax.axvline(c['kappa'],color='.6',ls=':',lw=1);ax.axvline(1,color='.6',ls=':',lw=1)
