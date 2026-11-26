@@ -79,7 +79,7 @@ def main():
   ax.set(xlabel='tau',ylabel=f'{sp.upper()} E1 (R corrected)',title='ell=9810; complete certified ensembles'+ ('; replacement sample' if mapping else '')+(' per model' if a.per_model else ' matched across models'));ax.legend();ax.grid(alpha=.2)
   covax.axis('off');cells=[]
   for n in c['ns']:
-   cells.append([f'{n/900:.1f}']+['{certified}/{uncertified}/{failed}/{pending}'.format(**next(r for r in coverage if r['n']==n and r['model']==model)) for model in models])
+   cells.append([f'{n/900:.2f}']+['{certified}/{uncertified}/{failed}/{pending}'.format(**next(r for r in coverage if r['n']==n and r['model']==model)) for model in models])
   table=covax.table(cellText=cells,colLabels=['tau']+[{'affine_full':'Affine KQV','theory_full':'Bias-free KQV','Gamma_ridge':'Gamma ridge'}[m] for m in models],loc='center',cellLoc='center');table.auto_set_font_size(False);table.set_fontsize(9);table.scale(1,1.1)
   covax.set_title(f"Counts: certified / uncertified / error / pending or running (total {c['B']*c['R']})",fontsize=10,pad=9)
   f.text(.5,.015,f"Complete certified B={c['B']}, R={c['R']} ensembles. Bars: 95% pool bootstrap CI (exploratory).\nE1 uses R/(R-1) correction. Incomplete/uncertified predictions excluded; raw decomposition saved separately.",ha='center',fontsize=9)
