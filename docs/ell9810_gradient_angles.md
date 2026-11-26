@@ -1,0 +1,9 @@
+# Consecutive gradient angles: frozen-checkpoint diagnostic
+
+2026-11-26. Historical logs contain norms, not gradient vectors; no historical per-epoch angles can be recovered. This full-batch solver is indexed by optimizer callbacks, not minibatch epochs. Two completed +1h tau1.1 affine endpoints (pool0/data2 and pool1/data0) were copied with SHA256 provenance. Fresh L-BFGS-B and trust-krylov probes start at the same copied endpoint, <=60iterations/~40s each; current study is untouched.
+
+Measure acos(g_previous dot g_current / norm product), clipping cosine only for roundoff. Save full2911 and effective1950 gradients plus parameter vectors per callback in runs/ell9810_b4r4_v1/gradient_angles_v1. Zero parameter moves are omitted from angle statistics, drawn as gray vertical lines; zero gradient makes angle undefined. Plot/CSV excludes function-evaluation trial points: only initial point and callback iterates. Conditional Q/b recomputed as in original solver. Numerical noise may affect angles at very small gradients; these endpoints remain uncertified.
+
+Full-gradient medians: pool0/data2 L-BFGS48.44deg (60moves), trust89.985deg (11moves); pool1/data0 L-BFGS50.55deg (59moves), trust89.999deg (11moves). Fractions >90deg respectively3.3%,45.5%,5.1%,36.4%. Near90deg fractions are sensitive to tiny numerical deviations, not strong evidence of reversal. No claim of a limit cycle or fixed-point orbit; gradient direction rotation alone cannot establish such a claim, and nearly orthogonal gradients can also arise from well-functioning quadratic minimization. Fresh optimizer states and short durations preclude attribution to historical trajectories.
+
+Reproduce: python -B scripts/diagnose_gradient_angles.py. Figures and tables under results/{figures,tables}/ell9810_gradient_angles. Original code, criteria, active workers and checkpoints unchanged. Graph visually verified.
