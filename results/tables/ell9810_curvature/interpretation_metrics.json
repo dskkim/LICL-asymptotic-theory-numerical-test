@@ -1,0 +1,102 @@
+[
+  {
+    "job": "n990_pool1_data0",
+    "positive_10_90_ratio": 499.19475973920675,
+    "gradient_weighted_abs_eigen_quantiles": {
+      "0.1": 103131.51352715639,
+      "0.5": 4284546.395445439,
+      "0.9": 8204670.526142234
+    },
+    "probe": [
+      {
+        "method": "L-BFGS-B",
+        "iterations": 30,
+        "step_median": 4.709547909528827e-08,
+        "objective_change": -1.2371598240480113e-07,
+        "final_gradient": 0.2116909338064973
+      },
+      {
+        "method": "trust-krylov",
+        "iterations": 18,
+        "step_median": 2.510457600328032e-06,
+        "objective_change": -0.0009879966921088116,
+        "final_gradient": 15.716624318669034
+      }
+    ]
+  },
+  {
+    "job": "n990_pool1_data2",
+    "positive_10_90_ratio": 47486290.225910276,
+    "gradient_weighted_abs_eigen_quantiles": {
+      "0.1": 11864.455123383148,
+      "0.5": 116476.7140379025,
+      "0.9": 342192.7101145168
+    },
+    "probe": [
+      {
+        "method": "L-BFGS-B",
+        "iterations": 1,
+        "step_median": 7.236971320437246e-12,
+        "objective_change": -7.360045604302425e-16,
+        "final_gradient": 1.8724332348496426e-05
+      },
+      {
+        "method": "trust-krylov",
+        "iterations": 1,
+        "step_median": 0.0,
+        "objective_change": 0.0,
+        "final_gradient": 3.304590718341515e-06
+      }
+    ]
+  },
+  {
+    "job": "n1170_pool3_data2",
+    "positive_10_90_ratio": 1437781.5163329155,
+    "gradient_weighted_abs_eigen_quantiles": {
+      "0.1": 394051600.3210464,
+      "0.5": 1124717846.391986,
+      "0.9": 1218187922.866391
+    },
+    "probe": [
+      {
+        "method": "L-BFGS-B",
+        "iterations": 1,
+        "step_median": 0.0,
+        "objective_change": 0.0,
+        "final_gradient": 0.0067100858122015345
+      },
+      {
+        "method": "trust-krylov",
+        "iterations": 0,
+        "step_median": null,
+        "objective_change": 0,
+        "final_gradient": 0.0067100858122015345
+      }
+    ]
+  },
+  {
+    "job": "n1170_pool3_data1",
+    "positive_10_90_ratio": 24.284198826426863,
+    "gradient_weighted_abs_eigen_quantiles": {
+      "0.1": 26.414678769100433,
+      "0.5": 18340.906217207386,
+      "0.9": 1511123.3760858248
+    },
+    "probe": [
+      {
+        "method": "L-BFGS-B",
+        "iterations": 4,
+        "step_median": 2.9037691227654174e-13,
+        "objective_change": -1.2509741953520168e-14,
+        "final_gradient": 5.171663102253172e-07
+      },
+      {
+        "method": "trust-krylov",
+        "iterations": 1,
+        "step_median": 0.0,
+        "objective_change": 0.0,
+        "final_gradient": 4.822573206445602e-07
+      }
+    ]
+  }
+]
