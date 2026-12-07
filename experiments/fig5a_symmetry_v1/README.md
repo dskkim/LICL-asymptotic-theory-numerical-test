@@ -56,7 +56,7 @@ Every d x(d+1) Gamma is representable: set Q_x=I, s=1 and choose K^T=Gamma*diag(
 
 Direct original-model forward and parameter-Jacobian checks on small raw tokens pass in float64; max errors4.44e-16 and1.78e-15. No independently optimized Gamma replaces the factors.
 
-B uses the exact same saved training and evaluation contexts as the old d30,k15,ell3270,sigma.3 runs; hash checks for every model and pool. Objective `mean MSE+(3e-5/30)||Gamma(Q,K,V_y,r)||_F^2`; same convention as finite ridge. This is neither factor L2 nor AdamW decay.
+B uses the exact same saved training and evaluation contexts as the old d30,k15,ell3270,sigma.3 runs; hash checks for every model and pool. Objective `mean MSE+(3e-5/30)||W(Q,K,V_y,r)||_F^2`; same convention as finite ridge. This is neither factor L2 nor AdamW decay.
 
 Within the remaining budget, B uses full-batch float64 L-BFGS-B (max60s/model,10000iterations) for24 models:3tau x2pool x4datasets. It is an attainability/function-space diagnostic, NOT a one-variable ablation of architecture alone: optimizer AND objective differ from original AdamW. Every stop reason and objective gap to exact ridge is reported. Fixed initialization across datasets separates dataset variance from initialization variation.
 

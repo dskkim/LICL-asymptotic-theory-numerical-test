@@ -6,17 +6,17 @@ import sys,argparse,json,time,subprocess,traceback
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
 import numpy as np
 import psutil
-from licl.runtime.study import Study
+from licl.training.study import Study, normalize_model
 from licl.runtime.storage import save_json
 from licl.runtime.locking import lock
 
 def validate(st):
- from licl.data.compression import compress
- from licl.models.affine import pred,unpack_full
- from licl.models.bias_free import predict,full_grad
- from licl.optimization.bias_free import Curvature
- from licl.optimization.variable_projection import Conditional
- from licl.optimization.schur import reduced_hessian
+ from licl.training.data.compression import compress
+ from licl.model.affine import pred,unpack_full
+ from licl.model.bias_free import predict,full_grad
+ from licl.training.optimization.bias_free import Curvature
+ from licl.training.optimization.variable_projection import Conditional
+ from licl.training.optimization.schur import reduced_hessian
  c=st.c;rng=np.random.default_rng(20261124);Z=rng.normal(size=(2,c['ell']+1,31))*.1;Z[:,-1,-1]=0;G,q=compress(Z);v=st.init_affine()*.05
  Q,K,V,r,b=unpack_full(v);aug=np.concatenate([Z,np.ones((*Z.shape[:-1],1))],axis=-1)
  literal=np.einsum('nh,nlh,nlk,k->n',aug[:,-1]@Q,aug@K,aug@V,r)/np.sqrt(30)+b
@@ -34,7 +34,7 @@ def validate(st):
 
 def worker(st,model):
  gate=json.loads((st.run/'pilot_gate.json').read_text());assert gate['passed']
- cpus={'affine_full':[4,5],'theory_full':[6,7],'Gamma_ridge':[2,3]}[model];psutil.Process().cpu_affinity(cpus);psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+ cpus={'affine_full':[4,5],'theory_full':[6,7],'reduced_linear_attention':[2,3]}[model];psutil.Process().cpu_affinity(cpus);psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
  with lock(st.run/model/'worker.lock',False):
   for recovery in [False,True]:
    for n in [630,450,900,270,360,540,720,810,1080,1170,1260,990]:
@@ -58,7 +58,7 @@ def worker(st,model):
 
 def supervise(st):
  with lock(st.run/'supervisor.lock',False):
-  tries={m:[] for m in ['affine_full','theory_full','Gamma_ridge']};children={};logs=[]
+  tries={m:[] for m in ['affine_full','theory_full','reduced_linear_attention']};children={};logs=[]
   while True:
    if (st.run/'PAUSE_REQUESTED').exists():return
    all_done=True
@@ -82,7 +82,7 @@ def supervise(st):
    time.sleep(20)
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--config',type=Path,default=ROOT/'configs/ell9810_b4r4.json');ap.add_argument('--mode',choices=['pilot','pilot-model','worker','supervise'],default='pilot');ap.add_argument('--model',choices=['affine_full','theory_full','Gamma_ridge']);ap.add_argument('--start-if-pass',action='store_true');a=ap.parse_args();st=Study(ROOT,a.config)
+ ap=argparse.ArgumentParser();ap.add_argument('--config',type=Path,default=ROOT/'configs/ell9810_b4r4.json');ap.add_argument('--mode',choices=['pilot','pilot-model','worker','supervise'],default='pilot');ap.add_argument('--model',type=normalize_model,choices=['affine_full','theory_full','reduced_linear_attention']);ap.add_argument('--start-if-pass',action='store_true');a=ap.parse_args();st=Study(ROOT,a.config)
  if a.mode=='worker':worker(st,a.model);return
  if a.mode=='supervise':supervise(st);return
  if a.mode=='pilot-model':

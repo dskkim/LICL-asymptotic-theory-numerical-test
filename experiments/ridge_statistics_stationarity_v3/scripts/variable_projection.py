@@ -3,7 +3,7 @@ from stationary_newton import *
 from scipy.linalg import svd
 from scipy.optimize import minimize
 
-from licl.optimization.variable_projection import Conditional as _Conditional
+from licl.training.optimization.variable_projection import Conditional as _Conditional
 class Conditional(_Conditional):
  def __init__(self,t,fast=False):super().__init__(t,fast=fast,scale=C,lam=LNN)
 

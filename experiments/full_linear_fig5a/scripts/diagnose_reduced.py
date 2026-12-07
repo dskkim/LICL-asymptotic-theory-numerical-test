@@ -11,8 +11,8 @@ import matplotlib.pyplot as plt
 ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from main_support import fingerprint,uncertainty,save_npz,save_json
-from licl.data.contexts import sample_contexts
-from licl.theory.asymptotic import theory
+from licl.training.data.contexts import sample_contexts
+from licl.analysis.theory.asymptotic import theory
 D=30;ELL=3270;LAM=3e-5
 BASE=ROOT/'runs/full_linear_fig5a_main_v1';L2=ROOT/'runs/full_linear_weak_l2_1e6_v1'
 OUT=ROOT/'results/tables/full_linear_reduced_diagnostic';FIG=ROOT/'results/figures/full_linear_reduced_diagnostic';RUN=ROOT/'runs/full_linear_reduced_diagnostic'
@@ -20,7 +20,7 @@ for p in [OUT,FIG,RUN]:p.mkdir(parents=True,exist_ok=True)
 def load(path):
  with np.load(path) as z:return {k:z[k] for k in z.files}
 def H(z):
- from licl.models.reduced import features_from_gram
+ from licl.model.reduced_linear_attention import features_from_gram
  return features_from_gram(z,D,ELL)
 def writecsv(path,rows):
  with path.open('w',newline='') as f:
@@ -106,7 +106,7 @@ def main():
      drift.append(rec)
  writecsv(OUT/'prediction_drift.csv',drift)
  writecsv(OUT/'per_pool.csv',rows);writecsv(OUT/'ensemble.csv',agg);writecsv(OUT/'model_diagnostics.csv',models);writecsv(OUT/'ridge_solve_audit.csv',audit);writecsv(OUT/'theory.csv',th)
- save_json(OUT/'validation.json',dict(matched_datasets=24,checkpoints_per_full_model=7,max_identity_residual=max(abs(x['EQ']-x['E0']-x['E1']) for x in rows),max_normal_equation_relative_residual=max(x['normal_equation_relative_residual'] for x in audit),cached_vs_direct_H_max_abs=feature_diff,official_solver='Unmodified learn_Gamma_fast_NEW executed with injected exact H moments on 6 cases; primal/dual also agree',official_sha256=hashlib.sha256((EXP/'vendor/theory_common.py').read_bytes()).hexdigest(),ridge_convention='MSE + lambda/d ||Gamma||_F^2, lambda=3e-5; solve HtH+n*lambda/d I',theory_training_note='Derived cavity residual relation, not quoted directly from Eq4.5',data_note='Gaussian pools as existing full model; official sampling wrappers normalize task norms and sometimes balance repeats, deliberately not reused'))
+ save_json(OUT/'validation.json',dict(matched_datasets=24,checkpoints_per_full_model=7,max_identity_residual=max(abs(x['EQ']-x['E0']-x['E1']) for x in rows),max_normal_equation_relative_residual=max(x['normal_equation_relative_residual'] for x in audit),cached_vs_direct_H_max_abs=feature_diff,official_solver='Unmodified learn_Gamma_fast_NEW executed with injected exact H moments on 6 cases; primal/dual also agree',official_sha256=hashlib.sha256((EXP/'vendor/theory_common.py').read_bytes()).hexdigest(),ridge_convention='MSE + lambda/d ||W||_F^2, lambda=3e-5; solve HtH+n*lambda/d I',theory_training_note='Derived cavity residual relation, not quoted directly from Eq4.5',data_note='Gaussian pools as existing full model; official sampling wrappers normalize task norms and sometimes balance repeats, deliberately not reused'))
  for sp in ['idg','icl']:
   f,axs=plt.subplots(1,2,figsize=(11,4),layout='constrained')
   for method,cp in [('baseline',1100000),('l2_1e6',1100000),('reduced_ridge',0)]:

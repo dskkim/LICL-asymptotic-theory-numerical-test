@@ -6,7 +6,7 @@ Matched single dataset n630,pool0,data0. Original pilot and trust checkpoints ar
 
 Simultaneous Q->QO and K->KO for orthogonal O preserves QK^T, predictions and factor-L2. Rotational gauge directions make the Hessian degenerate at a stationary solution. Away from stationarity the Hessian-vector product need not be zero along the tangent. General inverse factor rescaling preserves the predictor but not the L2 objective.
 
-With M=QK^T=U diag(s) W^T, SVD balanced Q,K minimize their sum of squared norms at fixed M. Simultaneous M->aM, v->v/a preserves prediction. Minimize 2a*sum(s)+||v||^2/a^2 at a=(||v||^2/sum(s))^(1/3). This is an exact factor-space descent step for the SAME loss, not fitting Gamma ridge. Re-optimize conditional v afterward. Verify tensor equality and nonincreasing norm; original tensor error1.83e-15.
+With M=QK^T=U diag(s) W^T, SVD balanced Q,K minimize their sum of squared norms at fixed M. Simultaneous M->aM, v->v/a preserves prediction. Minimize 2a*sum(s)+||v||^2/a^2 at a=(||v||^2/sum(s))^(1/3). This is an exact factor-space descent step for the SAME loss, not fitting RLA. Re-optimize conditional v afterward. Verify tensor equality and nonincreasing norm; original tensor error1.83e-15.
 
 At saved trust endpoint Q,K,v norms were all11.74916; balancing reduced sum of squares by only3.4e-11. Factor norm imbalance was not the major issue.
 

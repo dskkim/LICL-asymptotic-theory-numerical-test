@@ -10,7 +10,7 @@ NEW=ROOT/'runs/ridge_statistics_stationarity_v3/B';NEW.mkdir(parents=True,exist_
 arch.RUN=NEW
 
 def hessian(v,G,q,y,return_residual=False):
- from licl.optimization.affine_hessian import hessian as impl
+ from licl.training.optimization.affine_hessian import hessian as impl
  return impl(v,G,q,y,return_residual,scale=C,lam=LNN)
 
 def validate():

@@ -1,4 +1,4 @@
-"""Exact conditional ridge updates of actual Q,K,V,readout blocks; never Gamma."""
+"""Exact conditional ridge updates of actual Q,K,V,readout blocks; never the RLA matrix."""
 from architecture import *
 from scipy.linalg import svd
 

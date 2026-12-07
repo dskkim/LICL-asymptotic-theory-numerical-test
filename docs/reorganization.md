@@ -1,4 +1,4 @@
-# 프로젝트 정리 및 코드 지도 (2026-11-24)
+# 프로젝트 정리 및 코드 지도 (2026-12-07)
 
 ## 계산 흐름
 
@@ -6,9 +6,9 @@
 flowchart TD
  A[실험 설정과 pool/dataset seed] --> B[data: 실제 context 생성 및 캐시]
  B --> C[data: tokens를 G와 q로 압축]
- C --> D[models/affine.py: affine full KQV]
- C --> E[models/bias_free.py: bias-free full KQV]
- C --> F[models/reduced.py: H와 direct ridge]
+ C --> D[model/affine.py: affine full KQV]
+ C --> E[model/bias_free.py: bias-free full KQV]
+ C --> F[model/reduced_linear_attention.py: H와 direct ridge]
  D --> G[optimization: 조건부 해와 Schur 곡률]
  E --> H[optimization: value 조건부 해와 HVP]
  G --> I[기존 실행 어댑터: L-BFGS-B / trust-region]
@@ -23,11 +23,11 @@ flowchart TD
 
 ## 읽는 순서와 실제 파일
 
-1. `src/licl/data/contexts.py`: 입력 x, task w, noisy label과 query masking. `compression.py`: 실제 token에서 G,q. `cache.py`: 고정 seed, data hash와 공통 평가 context 재사용.
-2. `src/licl/models/affine.py`: affine K,Q,V, readout/bias의 forward 및 Jacobian. `bias_free.py`: 이론 블록의 forward/gradient. `reduced.py`: H 정의와 SVD/Cholesky ridge 해.
-3. `src/licl/optimization/variable_projection.py`: 조건부 Q/bias SVD 해. `affine_hessian.py`: residual curvature를 포함한 Hessian. `schur.py`: 조건부 해를 제거한 정확한 곡률. `bias_free.py`: value 조건부 해와 HVP. `ridge_block.py`: SVD 실패 시 gesvd fallback 및 residual 검증.
-4. `src/licl/evaluation/ensemble.py`: raw E1과 R/(R-1) 보정, 대응 E0 보정, pool bootstrap. 서로 다른 pool의 모델을 하나의 ensemble로 섞지 않습니다.
-5. `src/licl/theory/asymptotic.py`: 기존 검증된 xi 및 E0/E1 식. `search.py`: 이론 curve의 local maxima와 후보 조합을 반환하며 full 모델 학습을 실행하지 않습니다.
+1. `src/licl/training/data/contexts.py`: 입력 x, task w, noisy label과 query masking. `compression.py`: 실제 token에서 G,q. `cache.py`: 고정 seed, data hash와 공통 평가 context 재사용.
+2. `src/licl/model/affine.py`: affine K,Q,V, readout/bias의 forward 및 Jacobian. `bias_free.py`: 이론 블록의 forward/gradient. `reduced_linear_attention.py`: H 정의와 SVD/Cholesky ridge 해.
+3. `src/licl/training/optimization/variable_projection.py`: 조건부 Q/bias SVD 해. `affine_hessian.py`: residual curvature를 포함한 Hessian. `schur.py`: 조건부 해를 제거한 정확한 곡률. `bias_free.py`: value 조건부 해와 HVP. `ridge_block.py`: SVD 실패 시 gesvd fallback 및 residual 검증.
+4. `src/licl/analysis/evaluation/ensemble.py`: raw E1과 R/(R-1) 보정, 대응 E0 보정, pool bootstrap. 서로 다른 pool의 모델을 하나의 ensemble로 섞지 않습니다.
+5. `src/licl/analysis/theory/asymptotic.py`: 기존 검증된 xi 및 E0/E1 식. `search.py`: 이론 curve의 local maxima와 후보 조합을 반환하며 full 모델 학습을 실행하지 않습니다.
 6. `src/licl/runtime`: 원자적 파일 저장, Windows 단일 writer lock, downtime을 제외한 active budget.
 
 ## 과거 파일에서 옮겨온 위치
@@ -35,13 +35,13 @@ flowchart TD
 | 이전 핵심 | 현재 구현 |
 |---|---|
 | softmax_icl/data.py | licl/data/contexts.py |
-| softmax_icl/linear_probe.py | licl/theory/asymptotic.py, models/reduced.py, data/sufficient.py |
+| softmax_icl/linear_probe.py | licl/theory/asymptotic.py, model/reduced_linear_attention.py, data/sufficient.py |
 | full_linear_fig5a/src/model.py compress/decomposition | licl/data/compression.py, evaluation/ensemble.py |
 | full_linear_fig5a/src/main_support.py cache/storage | licl/data/cache.py, runtime/storage.py |
-| kqv_convergence_v2/scripts/architecture.py pred | licl/models/affine.py |
+| kqv_convergence_v2/scripts/architecture.py pred | licl/model/affine.py |
 | ridge_statistics_stationarity_v3/scripts/variable_projection.py | licl/optimization/variable_projection.py |
 | stationary_newton.py / projected_newton.py curvature | licl/optimization/affine_hessian.py / schur.py |
-| theory_full_kqv_control/pilot.py / trust.py | licl/models/bias_free.py / optimization/bias_free.py |
+| theory_full_kqv_control/pilot.py / trust.py | licl/model/bias_free.py / optimization/bias_free.py |
 | theory_full_kqv_control/sweep.py ridge_block_solve | licl/optimization/ridge_block.py |
 | full_kqv_final_v1/common.py budget/lock | licl/runtime/budget.py / locking.py |
 
@@ -53,7 +53,7 @@ Softmax 전용 training/model/평가 파일, 과거 smoke notebook, retired 실�
 
 최상위 폴더 이름은 변경하지 않았습니다. Checkpoint metadata의 절대 경로를 유지합니다. 숫자 접미사의 experiments/runs 폴더는 역사적 run ID이므로 유지합니다. `src/softmax_icl`의 호환 파일은 소수만 남으며 새 코드의 진입점이 아닙니다.
 
-## 검증과 한계
+## 2026-11-24 검증과 한계
 
 - 실제 checkpoint의 4개 학습 사례에서 forward/Jacobian/gradient/full Hessian/Schur Hessian/조건부 해/bias-free HVP와 이론 curve 비교: 저장된 기존 값과 최대 절대차 0.
 - 9개 단위 테스트: ridge normal equation, explicit feature contraction, Gaussian 충분통계 moments, pool 분해, SVD fallback, cache/hash, 예산 복구, 파일 lock, checkpoint 재개.

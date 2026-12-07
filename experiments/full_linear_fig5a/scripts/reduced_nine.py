@@ -1,4 +1,4 @@
-"""Nine-point matched-context reduced ridge; no full-model training."""
+"""Nine-point matched-context reduced linear attention; no full-model training."""
 import os
 os.environ['OPENBLAS_NUM_THREADS']='2';os.environ['OMP_NUM_THREADS']='2'
 import json,time,csv

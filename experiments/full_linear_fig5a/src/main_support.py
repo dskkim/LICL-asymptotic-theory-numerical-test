@@ -2,15 +2,15 @@
 import os,time,json,hashlib,io
 from pathlib import Path
 import numpy as np
-from licl.data.contexts import sample_contexts
+from licl.training.data.contexts import sample_contexts
 from model import compress,decomposition
 
 from licl.runtime.storage import atomic
 from licl.runtime.storage import save_json
 from licl.runtime.storage import save_npz
 from licl.runtime.storage import fingerprint
-from licl.data.cache import generate
-from licl.data.cache import cached_data
+from licl.training.data.cache import generate
+from licl.training.data.cache import cached_data
 
 def stage_jobs(c,stage):
  if stage in [1,2]:return [(n,b,r) for n in c['main_n'] for b in range(c['base_pools']) for r in range(c['base_R'])]

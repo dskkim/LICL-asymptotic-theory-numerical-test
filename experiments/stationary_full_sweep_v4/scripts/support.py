@@ -79,7 +79,7 @@ def ridge(t,jd):
  path=jd/'ridge.npz'
  if path.exists():assert str(load(path)['train_hash'])==t.hash;return
  h=H(dict(G=t.G,q=t.q));a=t.n*CFG['lambda_theory']/CFG['d']
- from licl.models.reduced import ridge_cholesky
+ from licl.model.reduced_linear_attention import ridge_cholesky
  g=ridge_cholesky(h,t.y,CFG['d'],CFG['lambda_theory'])
  residual=np.linalg.norm(h.T@(h@g-t.y)+a*g)/max(np.linalg.norm(h.T@t.y),1e-12);assert residual<1e-8
  pp={sp:H(dict(G=G,q=q))@g for sp,(G,q,y,hsh) in t.ev.items()}

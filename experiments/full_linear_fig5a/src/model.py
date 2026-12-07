@@ -13,7 +13,7 @@ from transformerold import TransformerConfig
 def original(d):
     return TransformerConfig(pos_emb=False,n_hidden=d,n_layers=1,n_mlp_layers=0,pure_linear_self_att=True).to_model()
 
-from licl.data.compression import compress
+from licl.training.data.compression import compress
 
 def predict(p,G,q,length):
     a=p['LinearSelfAttentionBlock_0']
@@ -28,6 +28,6 @@ def squared_norm(p):return sum(jnp.sum(x*x) for x in jax.tree_util.tree_leaves(p
 def objective(p,G,q,y,length,lam=0.):
     return jnp.mean((predict(p,G,q,length)-y)**2)+lam/2*squared_norm(p)
 
-from licl.evaluation.ensemble import decomposition
+from licl.analysis.evaluation.ensemble import decomposition
 
-from licl.evaluation.ensemble import pooled_decomposition
+from licl.analysis.evaluation.ensemble import pooled_decomposition

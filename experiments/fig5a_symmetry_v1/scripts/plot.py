@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0,str(ROOT/'experiments/full_linear_fig5a/scripts'))
 from diagnose_reduced import H,load,writecsv
 from model import decomposition
-from licl.theory.asymptotic import theory
+from licl.analysis.theory.asymptotic import theory
 OUT=ROOT/'results/tables/fig5a_symmetry_v1';FIG=ROOT/'results/figures/fig5a_symmetry_v1'
 
 def asymptotic(t):
@@ -65,11 +65,11 @@ def main():
   for b in range(2):
    for sp in ['icl','idg']:
     z=load(base/f'eval_pool{b}_{sp}.npz');y=z['y'];eh=str(z['hash'])
-    for method in ['unconstrained_AdamW','unconstrained_factorL2','constrained_GammaRidge','reduced_ridge']:
+    for method in ['unconstrained_AdamW','unconstrained_factorL2','constrained_RLA','reduced_ridge']:
      ff=[];tr=[];dist=[]
      for r in range(4):
       name=f'n{n}_pool{b}_data{r}';dh=str(load(base/name/'data.npz')['hash'])
-      if method=='constrained_GammaRidge':
+      if method=='constrained_RLA':
        p=load(RUN/('B_'+name)/'result.npz');assert str(p[sp+'_hash'])==eh and str(p['train_hash'])==dh;tr.append(next(x['train_mse'] for x in br if x['n']==n and x['pool']==b and x['dataset']==r))
       elif method=='reduced_ridge':p=load(ridge/(name+'.npz'));assert str(p['train_hash'])==dh;tr.append(float(p['train_mse']))
       else:
@@ -85,9 +85,9 @@ def main():
  writecsv(OUT/'B_summary.csv',summary)
  writecsv(OUT/'B_theory.csv',[dict(tau=float(t),**theory(float(t),3e-5,gamma=.01,kappa=.5,sigma=.3)) for t in np.linspace(.35,1.1,300)])
  for sp,name in [('idg','Figure_B'),('icl','Figure_B_ICL')]:
-  f,ax=plt.subplots(figsize=(8,5),layout='constrained');tt=np.linspace(.35,1.1,300);key=sp+'_E1';ax.plot(tt,[theory(float(t),3e-5,gamma=.01,kappa=.5,sigma=.3)[key] for t in tt],'k-',lw=1,label='Asymptotic Gamma ridge, lambda=3e-5')
+  f,ax=plt.subplots(figsize=(8,5),layout='constrained');tt=np.linspace(.35,1.1,300);key=sp+'_E1';ax.plot(tt,[theory(float(t),3e-5,gamma=.01,kappa=.5,sigma=.3)[key] for t in tt],'k-',lw=1,label='Asymptotic reduced linear attention, lambda=3e-5')
   for method in sorted(set(r['method'] for r in pr)):
-   rr=[r for r in summary if r['method']==method and r['split']==sp];labels={'constrained_GammaRidge':'Constrained KQV: Gamma ridge 3e-5 (bounded fit)','reduced_ridge':'Direct Gamma ridge 3e-5','unconstrained_AdamW':'Full KQV: AdamW decay1e-4, 1.1M','unconstrained_factorL2':'Full KQV: factor L2=1e-6, 1.1M'};line=ax.plot([r['tau'] for r in rr],[r['E1_unbiased'] for r in rr],'o-',label=labels[method])[0]
+   rr=[r for r in summary if r['method']==method and r['split']==sp];labels={'constrained_RLA':'Constrained KQV: reduced linear attention 3e-5 (bounded fit)','reduced_ridge':'Direct reduced linear attention 3e-5','unconstrained_AdamW':'Full KQV: AdamW decay1e-4, 1.1M','unconstrained_factorL2':'Full KQV: factor L2=1e-6, 1.1M'};line=ax.plot([r['tau'] for r in rr],[r['E1_unbiased'] for r in rr],'o-',label=labels[method])[0]
    for b in range(2):
     pp=[r for r in pr if r['method']==method and r['split']==sp and r['pool']==b];ax.plot([r['tau'] for r in pp],[r['E1_unbiased'] for r in pp],':',alpha=.35,color=line.get_color())
   ax.axvline(.5,color='gray',ls=':');ax.axvline(1,color='gray',ls=':');ax.set(xlabel=r'$\tau$',ylabel=f'{sp.upper()} fluctuation E1 (R/(R-1) corrected)',title='B=2 pools, R=4 datasets; thin dotted = individual pools');ax.grid(alpha=.2);ax.legend(fontsize=8);savefig(f,name)

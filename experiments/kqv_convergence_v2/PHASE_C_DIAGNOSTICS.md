@@ -1,6 +1,6 @@
 # Phase C: matched factor-L2 optimization diagnostics
 
-The original affine full architecture and the H-only `both` mask are retrained from the same original seed301 (with the relevant coordinates set to zero), same n630,pool0,dataset0, same actual evaluation contexts, float64 and full-batch objective MSE + (1e-6/2) sum(theta**2). Initialization coordinates are shared; the initial functions differ after masking. These are actual factor updates, not independent Gamma regression. Neither objective is the Phase B Gamma ridge objective.
+The original affine full architecture and the H-only `both` mask are retrained from the same original seed301 (with the relevant coordinates set to zero), same n630,pool0,dataset0, same actual evaluation contexts, float64 and full-batch objective MSE + (1e-6/2) sum(theta**2). Initialization coordinates are shared; the initial functions differ after masking. These are actual factor updates, not independent Gamma regression. Neither objective is the Phase B RLA objective.
 
 ## Verified architecture algebra
 
@@ -19,7 +19,7 @@ All trajectories and their checkpoints are preserved. Original AdamW/L2 and soft
 
 ## Interpretation limits
 
-The single-dataset pilot cannot estimate dataset fluctuation E1. Small training MSE does not establish stationary weak-L2 optimization: prediction drift and the gradient relative to lambda_NN||theta|| are monitored. A solver success flag alone is insufficient. A converged factor-L2 solution, if obtained, would still have no demonstrated global-optimum certificate, unlike the quadratic Gamma-ridge reference.
+The single-dataset pilot cannot estimate dataset fluctuation E1. Small training MSE does not establish stationary weak-L2 optimization: prediction drift and the gradient relative to lambda_NN||theta|| are monitored. A solver success flag alone is insufficient. A converged factor-L2 solution, if obtained, would still have no demonstrated global-optimum certificate, unlike the quadratic RLA reference.
 
 No C ensemble was expanded from these unconverged trajectories. We cannot yet attribute the historical full-model E1 discrepancy predominantly to extra features, symmetry, or regularization. Frozen ablations remain suggestive function decompositions, not matched converged retraining experiments. Optional d-scaling is deferred because it would not remove this central optimization confound.
 

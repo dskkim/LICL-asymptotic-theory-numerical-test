@@ -18,7 +18,7 @@ OUT=ROOT/'results/tables/peak_discrimination_20261123';OUT.mkdir(exist_ok=True)
 FIG=ROOT/'results/figures/peak_discrimination_20261123';FIG.mkdir(exist_ok=True)
 bank=np.load(SRC/'pairwise_prediction_distances.npz');sel=np.load(SRC/'selection_indices.npz')
 orders=sel['pool_order'];ds=sel['dataset_order'];T=len(orders)
-models=['affine_full','theory_full','Gamma_ridge'];names=['Affine full KQV','Bias-free full KQV','Reduced Gamma ridge'];ns=[360,450,540,630];taus=np.array(ns)/900
+models=['affine_full','theory_full','reduced_linear_attention'];names=['Affine full KQV','Bias-free full KQV','Reduced linear attention'];ns=[360,450,540,630];taus=np.array(ns)/900
 sizes=[(8,8),(6,6),(6,4),(4,6),(4,4)];rows=[];freq=[];base_summary=[]
 fig,axes=plt.subplots(1,3,figsize=(13,4.5))
 for model,name,ax in zip(models,names,axes):

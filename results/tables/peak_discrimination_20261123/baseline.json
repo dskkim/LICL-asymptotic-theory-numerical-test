@@ -20,7 +20,7 @@
     ]
   },
   {
-    "model": "Gamma_ridge",
+    "model": "reduced_linear_attention",
     "peak_tau": 0.5,
     "means": [
       0.5013916956737894,

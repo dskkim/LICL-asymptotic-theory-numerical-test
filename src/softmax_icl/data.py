@@ -1,1 +1,1 @@
-from licl.data.contexts import *
+from licl.training.data.contexts import *

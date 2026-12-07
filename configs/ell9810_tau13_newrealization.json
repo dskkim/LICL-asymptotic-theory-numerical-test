@@ -44,7 +44,7 @@
   "models": [
     "affine_full",
     "theory_full",
-    "Gamma_ridge"
+    "reduced_linear_attention"
   ],
   "diagnostic_only": true,
   "parent_run": "ell9810_b4r4_v1",

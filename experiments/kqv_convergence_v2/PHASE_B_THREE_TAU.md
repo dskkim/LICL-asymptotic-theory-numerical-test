@@ -1,6 +1,6 @@
 # Phase B: three-tau validation, completed
 
-All24 actual constrained KQV fits (3tau x2 task pools x4 independent datasets) passed gap<1e-8, relative Gamma error<1e-5 and both relative prediction RMS errors<1e-5. All use the preserved data and common per-pool evaluation contexts, fixed original initialization301, and the exact Gamma ridge objective. No factors were initialized from the ridge optimum.
+All24 actual constrained KQV fits (3tau x2 task pools x4 independent datasets) passed gap<1e-8, relative Gamma error<1e-5 and both relative prediction RMS errors<1e-5. All use the preserved data and common per-pool evaluation contexts, fixed original initialization301, and the exact RLA objective. No factors were initialized from the ridge optimum.
 
 | tau | KQV E1_IDG | direct E1_IDG | KQV E1_ICL | direct E1_ICL | KQV train MSE |
 |---|---:|---:|---:|---:|---:|

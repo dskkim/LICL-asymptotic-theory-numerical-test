@@ -1,4 +1,4 @@
-"""Bounded optimization diagnostic: Gamma=A@B, same H and effective ridge.
+"""Bounded optimization diagnostic: W=A@B, same H and effective ridge.
 This is NOT the original full KQV model. No E1 inference from these six fits.
 """
 import os
@@ -54,14 +54,14 @@ def main():
    save_npz(f,A=a,B=z,Gamma=p.reshape(D,D+1),ridge_Gamma=exact.reshape(D,D+1));save_json(meta,rec);summary.append(rec);print(n,seed,rec['iterations'],rec['relative_objective_gap'],rec['gamma_relative_error'],reason,flush=True)
  writecsv(OUT/'fits.csv',summary)
  if history:writecsv(OUT/'history.csv',history)
- save_json(OUT/'validation.json',dict(directional_gradient_relative_error=tests,identity_factor_represents_exact_ridge=True,models=len(summary),total_seconds=time.monotonic()-global_start,method='Full-batch float64 L-BFGS-B on Gamma=A@B, exact effective-Gamma ridge; not same optimizer or architecture as original full model. Max90s/fit,600s total. No ensemble E1 estimate.'))
+ save_json(OUT/'validation.json',dict(directional_gradient_relative_error=tests,identity_factor_represents_exact_ridge=True,models=len(summary),total_seconds=time.monotonic()-global_start,method='Full-batch float64 L-BFGS-B on W=A@B, exact effective-reduced linear attention; not same optimizer or architecture as original full model. Max90s/fit,600s total. No ensemble E1 estimate.'))
  if history:
   f,ax=plt.subplots(figsize=(8,5),layout='constrained')
   for n in [450,630,900]:
    for seed in [301,302]:
     rr=[r for r in history if r['n']==n and r['seed']==seed]
     ax.semilogy([r['iteration'] for r in rr],[r['objective_gap'] for r in rr],label=f'tau={n/900}, init={seed}')
-  ax.set(xlabel='L-BFGS iterations',ylabel='Objective gap to exact ridge',title='Controlled factorization: same H and effective-Gamma ridge');ax.grid(alpha=.2);ax.legend(fontsize=8)
+  ax.set(xlabel='L-BFGS iterations',ylabel='Objective gap to exact ridge',title='Controlled factorization: same H and effective-reduced linear attention');ax.grid(alpha=.2);ax.legend(fontsize=8)
   for ext in ['png','pdf']:f.savefig(FIG/('objective_gap.'+ext),dpi=150)
   plt.close(f)
  save_json(RUN/'status.json',dict(state='complete',models=len(summary),note='Complete bounded diagnostic, not a convergence guarantee.'))

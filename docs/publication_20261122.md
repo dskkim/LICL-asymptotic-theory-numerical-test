@@ -12,13 +12,13 @@ This update publishes existing source and saved reports; no worker, optimizer, r
 
 ## Result scope
 
-- results/{tables,figures}/full_kqv_final_v1: current saved matched report, incomplete full-model coverage. Consult coverage.csv rather than inferring completion from curves. Gamma_ridge_full_* and Gamma_ridge_complete are the separate completed 704-dataset B8/R8 ridge reference.
+- results/{tables,figures}/full_kqv_final_v1: current saved matched report, incomplete full-model coverage. Consult coverage.csv rather than inferring completion from curves. reduced_linear_attention_full_* and reduced_linear_attention_complete are the separate completed 704-dataset B8/R8 ridge reference.
 - full_kqv_matched_v2 and theory_full_kqv_sweep_v1: historical matched/pilot-ensemble reports, not the final target.
 - stationary_full_tau_extension: historical affine range extension, with incomplete coverage and available-endpoint precision audit. Do not interpret refinement checks as full reoptimization of every model.
 
 Reports are existing on-disk snapshots, not regenerated during publication; live local files may subsequently advance. File hashes and independent CSV decomposition checks are recorded in publication_20261122_manifest.json. The manifest does not constitute rerunning training or independently recertifying every checkpoint.
 
-Raw EQ=E0+E1 uses denominator R. Plotted E1 is R/(R-1) corrected where labeled; corrected E0 is separate. Bootstrap intervals/paired contrasts must be interpreted with their coverage and multiplicity notes. Factor L2 is not Gamma ridge. Stationarity is local, not proof of a global optimum. Evaluation sets have prior calibration use and are not untouched holdouts.
+Raw EQ=E0+E1 uses denominator R. Plotted E1 is R/(R-1) corrected where labeled; corrected E0 is separate. Bootstrap intervals/paired contrasts must be interpreted with their coverage and multiplicity notes. Factor L2 is not RLA. Stationarity is local, not proof of a global optimum. Evaluation sets have prior calibration use and are not untouched holdouts.
 
 ## Excluded
 

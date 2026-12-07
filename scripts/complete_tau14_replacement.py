@@ -4,7 +4,7 @@ for k in ['OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS']:os.environ
 from pathlib import Path
 import sys,json,time,subprocess
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
-from licl.runtime.study import Study
+from licl.training.study import Study
 from licl.runtime.locking import lock
 from licl.runtime.storage import save_json
 import psutil

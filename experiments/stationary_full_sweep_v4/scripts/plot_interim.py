@@ -11,12 +11,12 @@ def read(name):
 a=read('summary.csv');p=read('per_pool.csv');theory=read('theory.csv')
 fig,axes=plt.subplots(1,2,figsize=(12,4.8))
 for ax,sp in zip(axes,['idg','icl']):
- for model,color,label in [('full','tab:blue','Full KQV: factor L2 = 1e-6'),('ridge','tab:orange','Matched Gamma ridge = 3e-5')]:
+ for model,color,label in [('full','tab:blue','Full KQV: factor L2 = 1e-6'),('ridge','tab:orange','Matched reduced linear attention = 3e-5')]:
   rows=sorted([r for r in a if r['split']==sp and r['model']==model and r['R']=='4'],key=lambda r:float(r['tau']))
   ax.plot([float(r['tau']) for r in rows],[float(r['E1']) for r in rows],'o-',color=color,label=label)
   rr=[r for r in p if r['split']==sp and r['model']==model and r['R']=='4']
   ax.scatter([float(r['tau']) for r in rr],[float(r['E1_unbiased']) for r in rr],s=12,color=color,alpha=.35)
- ax.plot([float(r['tau']) for r in theory],[float(r[sp+'_E1']) for r in theory],'k--',label='Asymptotic Gamma ridge')
+ ax.plot([float(r['tau']) for r in theory],[float(r[sp+'_E1']) for r in theory],'k--',label='Asymptotic reduced linear attention')
  for x in [.5,1.]:ax.axvline(x,color='.6',ls=':',lw=1)
  ax.axvspan(1.025,1.075,color='gray',alpha=.13)
  ax.text(1.05,.98,'Incomplete\nR < 4',transform=ax.get_xaxis_transform(),ha='center',va='top',fontsize=9)

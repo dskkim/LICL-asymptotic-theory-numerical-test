@@ -5,7 +5,7 @@ from pathlib import Path
 import sys,json,time,shutil,hashlib,argparse,subprocess,traceback
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
 import psutil
-from licl.runtime.study import Study
+from licl.training.study import Study
 from licl.runtime.storage import save_json
 from licl.runtime.locking import lock
 CONFIG=ROOT/'configs/ell9810_peak_b6r6.json'
@@ -47,7 +47,7 @@ def worker(st):
    for n in st.c['ns']:
     for b in range(6):
      for r in range(6):
-      for m in ['Gamma_ridge','theory_full']:
+      for m in ['reduced_linear_attention','theory_full']:
        out=st.run/m/st.key(n,b,r)
        if (out/'accepted.json').exists():continue
        if (st.run/'PAUSE_REQUESTED').exists():st.write_status('paused');return

@@ -23,7 +23,7 @@
       "idg_RMS_vs_Gamma": 0.4775332237462222
     },
     {
-      "model": "Gamma_ridge",
+      "model": "reduced_linear_attention",
       "train_mse": 2.0637335325533322e-06,
       "icl_MSE": 6.365685891176945,
       "idg_MSE": 0.4724728600560993,

@@ -7,7 +7,7 @@ def adam(t,seed,maxsteps=128000):
  jd=RUN/f'A_adam_seed{seed}';jd.mkdir(parents=True,exist_ok=True)
  if (jd/'status.json').exists() and json.loads((jd/'status.json').read_text()).get('reason') in ['converged','diagnostic_budget']:return
  v=jnp.array(initial(seed));tx=optax.adam(1e-4);o=tx.init(v);R,target=jnp.array(t.R),jnp.array(t.target)
- def loss(v):r=R@gamma_jax(v)-target;return r@r
+ def loss(v):r=R@rla_weights_jax(v)-target;return r@r
  @jax.jit
  def chunk(v,o):
   def step(c,_):
@@ -43,8 +43,8 @@ def lbfgs(t,seed,maxiter=20000):
 def diagnostics(t):
  v=initial();q,k,vv,r=unpack(v);j=jacobian(v);jr=t.R@j;es=np.linalg.eigvalsh(t.M);js=np.linalg.eigvalsh(jr@jr.T)
  scaled=v.copy();scaled[:900]*=100;scaled[900:1830]/=100;scaled[1830:1860]*=10;scaled[1860:]/=10
- np.testing.assert_allclose(gamma(v),gamma(scaled),rtol=1e-12,atol=1e-12)
- save_json(RUN/'conditioning.json',dict(effective_Hessian_condition=float(es[-1]/es[0]),effective_M_min=float(es[0]),effective_M_max=float(es[-1]),nonzero_Gauss_Newton_spectrum_min=float(js[0]),nonzero_Gauss_Newton_spectrum_max=float(js[-1]),nonzero_Gauss_Newton_condition=float(js[-1]/js[0]) if js[0]>0 else None,factor_parameter_count=NF,effective_dimension=P,stationary_factor_Hessian_nullity_at_least=NF-P,Q_condition=float(np.linalg.cond(q)),K_condition=float(np.linalg.cond(k)),scale_gauge_max_prediction_parameter_difference=float(np.max(abs(gamma(v)-gamma(scaled)))),original_initialization_metrics=t.metrics(v,0,0.),scaled_equivalent_initialization_metrics=t.metrics(scaled,0,0.),old_LBFGS_stop='All24 stopped at clock limit, not a reported line-search failure. New continuous analytic L-BFGS records its solver return reason.'))
+ np.testing.assert_allclose(rla_weights(v),rla_weights(scaled),rtol=1e-12,atol=1e-12)
+ save_json(RUN/'conditioning.json',dict(effective_Hessian_condition=float(es[-1]/es[0]),effective_M_min=float(es[0]),effective_M_max=float(es[-1]),nonzero_Gauss_Newton_spectrum_min=float(js[0]),nonzero_Gauss_Newton_spectrum_max=float(js[-1]),nonzero_Gauss_Newton_condition=float(js[-1]/js[0]) if js[0]>0 else None,factor_parameter_count=NF,effective_dimension=P,stationary_factor_Hessian_nullity_at_least=NF-P,Q_condition=float(np.linalg.cond(q)),K_condition=float(np.linalg.cond(k)),scale_gauge_max_prediction_parameter_difference=float(np.max(abs(rla_weights(v)-rla_weights(scaled)))),original_initialization_metrics=t.metrics(v,0,0.),scaled_equivalent_initialization_metrics=t.metrics(scaled,0,0.),old_LBFGS_stop='All24 stopped at clock limit, not a reported line-search failure. New continuous analytic L-BFGS records its solver return reason.'))
 if __name__=='__main__':
  RUN.mkdir(parents=True,exist_ok=True);t=Task();diagnostics(t)
  for seed in [301,302]:adam(t,seed)

@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from model import original,compress,decomposition
 from scalar_model import predict,objective
-from licl.data.contexts import sample_contexts
+from licl.training.data.contexts import sample_contexts
 
 def atomic(path,b):
  tmp=path.with_suffix(path.suffix+'.tmp');tmp.write_bytes(b)

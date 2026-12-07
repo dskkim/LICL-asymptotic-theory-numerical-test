@@ -8,7 +8,7 @@ from common import *
 import psutil
 ORIGINAL=RUN;EXT=ROOT/'runs/full_kqv_tau03_v1';w.RUN=EXT
 s.CFG=dict(s.CFG,cpus=[6,7])
-MODELS=['Gamma_ridge','theory_full','affine_full']
+MODELS=['reduced_linear_attention','theory_full','affine_full']
 def status(state,**kw):save(EXT/'status.json',dict(state=state,pid=os.getpid(),updated=time.time(),counts={m:len(list((EXT/m).glob('n*/accepted.json'))) for m in MODELS},target_per_model=64,**kw))
 oldcheck=s.checktime
 def check():
@@ -28,14 +28,14 @@ def main():
     for r in range(8):
      n=270
      for m in MODELS:
-      if recovery and m=='Gamma_ridge':continue
+      if recovery and m=='reduced_linear_attention':continue
       w.MODEL=m;w.BUDGET=None;s.LIMIT=s.JOB_LIMIT=float('inf');out=w.output(n,b,r);out.mkdir(parents=True,exist_ok=True)
       if (EXT/'PAUSE_REQUESTED').exists() or (ORIGINAL/'PAUSE_REQUESTED').exists():status('paused_by_user');return
       if (out/'accepted.json').exists() or w.reuse(n,b,r):continue
       marker='recovery_finished.json' if recovery else 'first_pass.json'
       if (out/marker).exists():continue
       status('running',model=m,job=key(n,b,r),phase='recovery' if recovery else 'first_pass')
-      if m=='Gamma_ridge':
+      if m=='reduced_linear_attention':
        try:
         jd=w.canonical(n,b,r);jd.mkdir(parents=True,exist_ok=True);s.ridge(s.Task(n,b,r,'full'),jd);w.reuse(n,b,r)
        except Exception:save(out/'failure.json',dict(traceback=traceback.format_exc(),updated=time.time()))

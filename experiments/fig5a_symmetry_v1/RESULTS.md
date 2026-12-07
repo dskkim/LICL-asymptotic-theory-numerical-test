@@ -53,9 +53,9 @@ Ridge optimum에 대한 relative objective gap의 중앙값은 tau=.5/.7/1에서
 
 1. **Fig.5A:** 세 대표점에서 interpolation 부근의 total ICL peak 모양은 정성적으로 재현했다. 논문 수준의 정량 재현·정확한 peak 위치/높이는 아직 확인하지 못했다.
 2. **Dimension 증가:** d40→80에서 이론과의 차이가 감소한다는 증거는 없다. 같은64k와 동일한 세 지점으로 비교했으며 d80은1 run, peak 부근 학습량 의존성이 크다.
-3. **Symmetry constraint:** 동일 H_Z 함수공간 및 Gamma-ridge objective를 원래 factors로 정확히 구현했다. Ridge 예측과의 거리는 줄었지만 E1 개선은 비일관적이다. 미수렴 때문에 최적해 수준의 비교는 보류한다.
+3. **Symmetry constraint:** 동일 H_Z 함수공간 및 RLA objective를 원래 factors로 정확히 구현했다. Ridge 예측과의 거리는 줄었지만 E1 개선은 비일관적이다. 미수렴 때문에 최적해 수준의 비교는 보류한다.
 4. **원인 구분:** 단순 구현·정규화 오류는 동등성 및 공식 이론 대조로 배제했다. 기존 finite ridge의 상대적 이론 일치와 이번 결과를 함께 보면 finite-size만으로 모든 차이를 설명했다고 할 수 없다. 추가 자유도와 objective 차이는 남아 있고, 이번 B의 optimization error도 명백히 크다. 이 세 원인의 기여를 현재 실험 하나로 분리하지 않는다.
-5. **가장 유용한 다음 계산:** tau=.7의 한 고정 dataset에서 동일 constrained KQV·동일 초기화·동일 Gamma-ridge objective를 full-batch Adam(weight_decay=0)으로 학습해 현재 L-BFGS와 비교한다. Direct ridge에 대한 objective gap과 prediction 차이를 기준으로 optimizer 수렴을 먼저 검증한 뒤 ensemble로 확대한다. 새 실험은 이번 작업에서 시작하지 않았다.
+5. **가장 유용한 다음 계산:** tau=.7의 한 고정 dataset에서 동일 constrained KQV·동일 초기화·동일 RLA objective를 full-batch Adam(weight_decay=0)으로 학습해 현재 L-BFGS와 비교한다. Direct ridge에 대한 objective gap과 prediction 차이를 기준으로 optimizer 수렴을 먼저 검증한 뒤 ensemble로 확대한다. 새 실험은 이번 작업에서 시작하지 않았다.
 
 ## 산출물 및 시간 제한
 

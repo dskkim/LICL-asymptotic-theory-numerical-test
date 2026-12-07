@@ -32,7 +32,7 @@ def canonical(n,b,r):
 def output(n,b,r):return RUN/MODEL/key(n,b,r)
 def reuse(n,b,r):
  jd=canonical(n,b,r);out=output(n,b,r)
- if MODEL=='Gamma_ridge':
+ if MODEL=='reduced_linear_attention':
   path=jd/'ridge.npz'
   if not path.exists():return False
   with np.load(path) as z:assert float(z['normal_residual'])<1e-8
@@ -129,23 +129,23 @@ def main(model):
   import finite_tau11
   return finite_tau11.run()
  if model=='affine_full':
-  # Gamma worker is the only writer of ridge.npz; avoid cross-worker temporary-file races.
+  # RLA worker is the only writer of ridge.npz; avoid cross-worker temporary-file races.
   def ridge_consumer(t,jd):
    path=jd/'ridge.npz'
    while not path.exists():
     checked()
-    fail=RUN/'Gamma_ridge'/key(t.n,t.b,t.r)/'failure.json'
+    fail=RUN/'reduced_linear_attention'/key(t.n,t.b,t.r)/'failure.json'
     if fail.exists():raise RuntimeError('Direct ridge preparation failed; keep full job deferred')
     time.sleep(.5)
    z=s.load(path);assert str(z['train_hash'])==t.hash and float(z['normal_residual'])<1e-8
   s.ridge=ridge_consumer
- cpus={'affine_full':[4,5],'theory_full':[6,7],'Gamma_ridge':[2,3]}[model]
+ cpus={'affine_full':[4,5],'theory_full':[6,7],'reduced_linear_attention':[2,3]}[model]
  psutil.Process().cpu_affinity(cpus);psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
  with lock(RUN/model/'worker.lock',False):
   # Original canonical run lock avoids overlap with earlier workers.
   original=sw.RUN/'worker.lock' if model=='theory_full' else s.RUN/('worker.lock' if model=='affine_full' else 'ridge_final.lock')
   with lock(original,False):
-   for recovery in ([False] if model=='Gamma_ridge' else [False,True]):
+   for recovery in ([False] if model=='reduced_linear_attention' else [False,True]):
     for n,b,r in jobs():
      out=output(n,b,r);out.mkdir(parents=True,exist_ok=True)
      if (RUN/'PAUSE_REQUESTED').exists():status('paused_by_user');return
@@ -153,13 +153,13 @@ def main(model):
      if (out/'accepted.json').exists():continue
      if reuse(n,b,r):continue
      hold=RUN/'tau_holds.json'
-     if model!='Gamma_ridge' and hold.exists() and n in read(hold).get('held_ns',[]):
+     if model!='reduced_linear_attention' and hold.exists() and n in read(hold).get('held_ns',[]):
       save(out/'held_for_diagnosis.json',dict(n=n,reason='user requested other tau first; diagnose before release',updated=time.time()))
       continue
      if recovery and (out/'recovery_finished.json').exists():continue
      if not recovery and (out/'first_pass.json').exists():continue
      status('running',job=key(n,b,r),phase='recovery' if recovery else 'first_pass')
-     if model=='Gamma_ridge':
+     if model=='reduced_linear_attention':
       try:
        jd=canonical(n,b,r);jd.mkdir(parents=True,exist_ok=True);s.ridge(s.Task(n,b,r,'full'),jd);reuse(n,b,r)
       except Exception:save(out/'failure.json',dict(traceback=traceback.format_exc()))
@@ -190,7 +190,7 @@ def main(model):
    status('complete' if accepted==704 else 'needs_diagnosis',accepted=accepted,total=704)
    report()
 if __name__=='__main__':
- parser=argparse.ArgumentParser();parser.add_argument('--model',required=True,choices=['affine_full','theory_full','Gamma_ridge']);args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('--model',required=True,choices=['affine_full','theory_full','reduced_linear_attention']);args=parser.parse_args()
  try:main(args.model)
  except Exception:
   save(RUN/args.model/'fatal_error.json',dict(traceback=traceback.format_exc(),updated=time.time()));raise

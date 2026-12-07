@@ -18,7 +18,7 @@ Full 모델은 tau0.5/0.7/1.0에서 수치적 stationary 및 예측 안정성 �
 
 |모델|IDG E1|ICL E1|
 |---|---:|---:|
-|Gamma ridge, lambda=3e-5|0.486814|7.005809|
+|RLA, lambda=3e-5|0.486814|7.005809|
 |H-only factor-L2|0.526493|9.729145|
 |Value-input 허용, no bias|0.521270|9.579157|
 |Affine 허용, V_x=0|0.521031|6.947233|
@@ -41,4 +41,4 @@ EQ=E0+E1 최대오차8.88e-16, 성분 공분산 합과E1 차이6.22e-15.32개 �
 3. 이후 stationary full 모델의 tau sweep으로 두 peak의 존재/위치를 검증한다. 현재 tau0.7 구조 비교만으로 full 모델의 double peak를 주장하지 않는다.
 4. Reduced ridge와 asymptotic curve의 정량 차이는 finite-d/k 검증 과제로 남는다.
 
-새 정기 예약은 만들지 않았다. 기존72개 constrained Gamma-ridge 학습, 모든 원본/기존checkpoint/Git 이력은 보존했다. GitHub push는 하지 않았다.
+새 정기 예약은 만들지 않았다. 기존72개 constrained RLA 학습, 모든 원본/기존checkpoint/Git 이력은 보존했다. GitHub push는 하지 않았다.

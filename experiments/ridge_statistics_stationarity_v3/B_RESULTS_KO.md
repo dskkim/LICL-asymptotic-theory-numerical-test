@@ -2,7 +2,7 @@
 
 ## 판정 범위
 
-기존 constrained Gamma-ridge의 72개 학습은 반복하지 않았다. 이번에는 **factor-L2** 목적함수 `mean MSE + (1e-6/2) sum(theta_active**2)`를 원래 full K,Q,V 및 masked 모델에 적용했다. Gamma-ridge 계수3e-5와 같은 정규화라고 가정하지 않는다. 모든 계산은 float64, weight decay0이며 조건부 선형해(SVD)와 L-BFGS-B, 필요한 경우 정확한 residual-curvature Schur Newton 보정을 사용했다. Q를 조건부로 풀더라도 나머지 K,V,readout는 실제 factor 변수이며 자유 Gamma로 대체하지 않았다.
+기존 constrained Gamma-ridge의 72개 학습은 반복하지 않았다. 이번에는 **factor-L2** 목적함수 `mean MSE + (1e-6/2) sum(theta_active**2)`를 원래 full K,Q,V 및 masked 모델에 적용했다. RLA 계수3e-5와 같은 정규화라고 가정하지 않는다. 모든 계산은 float64, weight decay0이며 조건부 선형해(SVD)와 L-BFGS-B, 필요한 경우 정확한 residual-curvature Schur Newton 보정을 사용했다. Q를 조건부로 풀더라도 나머지 K,V,readout는 실제 factor 변수이며 자유 Gamma로 대체하지 않았다.
 
 ## 확보한 해
 

@@ -1,6 +1,6 @@
 # Ridge peak statistics and full-KQV stationarity (v3)
 
-Authorized follow-up,2026-11-12 KST. Existing kqv_convergence_v272 constrained Gamma-ridge fits are not repeated. No new automation. Original datasets/checkpoints/commits and active softmax experiment are preserved. Local commits only; no remote push.
+Authorized follow-up,2026-11-12 KST. Existing kqv_convergence_v272 constrained RLA fits are not repeated. No new automation. Original datasets/checkpoints/commits and active softmax experiment are preserved. Local commits only; no remote push.
 
 ## Goal A — Data, model, objective
 
@@ -30,7 +30,7 @@ Pointwise95% percentile intervals are plotted. Eight IDG contrasts are predeclar
 
 ## Goal B — Actual factor-space Newton extension
 
-Reuse the original affine K,Q,V,readout architecture and exact cached n630,pool0,dataset0. Objective mean MSE+(1e-6/2)sum(active factors²), float64. Same convention applies to H-only masks. It is not Gamma ridge or AdamW decay.
+Reuse the original affine K,Q,V,readout architecture and exact cached n630,pool0,dataset0. Objective mean MSE+(1e-6/2)sum(active factors²), float64. Same convention applies to H-only masks. It is not RLA or AdamW decay.
 
 Gauss–Newton neglects the residual-weighted second derivative of the multilinear predictor. In a weak-penalty interpolating regime, this term can be comparable to the entire curvature along data-Jacobian null directions. v3 implements the exact analytic Hessian, validates Hessian-vector products against independent JAX autodiff, diagonally scales the system, shifts negative/near-zero eigenvalues, limits step size and performs Armijo backtracking on the original objective. It still updates actual factor coordinates.
 
@@ -64,4 +64,4 @@ See B_METHODS.md and B_RESULTS_KO.md. All factors use float64 with mean MSE + (1
 Each pool queue holds an OS lock, skips completed jobs, resumes saved factors, and stops at an unconverged model. Optimizer curvature history is rebuilt on resume. The architecture report requires matched complete datasets across every mask, checks hashes, and separately stores finite-R decomposition and R/(R-1) correction. B=2 pool lines are descriptive, not reliable population confidence intervals. No new automation was created.
 
 
-After both pools finish, also run report_gamma_reference.py, audit_architecture_factors.py, report_historical_reference.py and summarize_architecture.py from this scripts directory. The complete report requires32 accepted masks/datasets; failed certificates and pre-refinement checkpoints remain in their run subfolders. source hashes and package versions are in results/tables/ridge_statistics_stationarity_v3/provenance_BC.json.
+After both pools finish, also run report_rla_reference.py, audit_architecture_factors.py, report_historical_reference.py and summarize_architecture.py from this scripts directory. The complete report requires32 accepted masks/datasets; failed certificates and pre-refinement checkpoints remain in their run subfolders. source hashes and package versions are in results/tables/ridge_statistics_stationarity_v3/provenance_BC.json.

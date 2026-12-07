@@ -1,6 +1,6 @@
 # Tau 1.1 finite-budget completion (2026-11-24)
 
-The user authorized completion without requiring the existing stationarity certificate. Only affine tau=1.1 changes. Bias-free and Gamma-ridge results remain unchanged. No new parameter sweep.
+The user authorized completion without requiring the existing stationarity certificate. Only affine tau=1.1 changes. Bias-free and RLA results remain unchanged. No new parameter sweep.
 
 Saved histories of pool2/data0..3 and pool3/data0 show no universal plateau: 30–60-minute flat regions can resume changing. Two certified examples required about 120 and 187 active minutes including preparation/certification. Thus two hours is a pragmatic finite-training budget, NOT an empirically guaranteed convergence time.
 

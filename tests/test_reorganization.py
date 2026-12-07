@@ -2,11 +2,11 @@ import os,sys,tempfile,pathlib,unittest,json
 os.environ['OPENBLAS_NUM_THREADS']='1'
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'src'))
 import numpy as np
-from licl.models.reduced import ridge,ridge_cholesky,features_from_tokens,features_from_gram
-from licl.data.compression import compress
-from licl.data.cache import cached_data
-from licl.evaluation.ensemble import decomposition,pool_bootstrap
-from licl.optimization.ridge_block import ridge_block_solve
+from licl.model.reduced_linear_attention import ridge,ridge_cholesky,features_from_tokens,features_from_gram
+from licl.training.data.compression import compress
+from licl.training.data.cache import cached_data
+from licl.analysis.evaluation.ensemble import decomposition,pool_bootstrap
+from licl.training.optimization.ridge_block import ridge_block_solve
 from licl.runtime.storage import save_npz
 from licl.runtime.budget import ActiveBudget
 from licl.runtime.locking import lock
@@ -38,7 +38,7 @@ class ReorganizationTests(unittest.TestCase):
      with lock(p/'lock',False):pass
  def test_checkpoint_resume(self):
   from scipy.optimize import minimize
-  from licl.optimization.bias_free import Curvature
+  from licl.training.optimization.bias_free import Curvature
   rng=np.random.default_rng(5);Z=rng.normal(size=(8,4,4));G=Z@Z.transpose(0,2,1)/4;q=rng.normal(size=(8,4));y=rng.normal(size=8);x=rng.normal(size=32)*.1
   opt=Curvature(G,q,y,1.1,.01)
   a=minimize(opt.fun,x,jac=True,method='L-BFGS-B',options=dict(maxiter=3))

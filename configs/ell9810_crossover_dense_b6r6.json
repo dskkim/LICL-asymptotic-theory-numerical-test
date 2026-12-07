@@ -39,7 +39,7 @@
   "models": [
     "affine_full",
     "theory_full",
-    "Gamma_ridge"
+    "reduced_linear_attention"
   ],
   "memory_min_available_gib": 6
 }

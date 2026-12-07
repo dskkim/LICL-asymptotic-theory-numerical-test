@@ -13,8 +13,8 @@ def components(p,z):
  def aug(name):return np.vstack([att[name]['kernel'],att[name]['bias']]).astype(float)
  Q,K,V=[aug(s) for s in ['query','key','value']];T=Q@K.T;v=V@np.asarray(p['Dense_0']['kernel'],float).ravel();bias=float(np.asarray(p['Dense_0']['bias']).ravel()[0]);q=z['q'].astype(float);G=z['G'].astype(float)
  full=N/S*np.einsum('bi,bi->b',q@T,np.einsum('bij,j->bi',G,v))+bias
- gamma=np.column_stack(((T[:D,:D]*v[D]+np.outer(T[:D,D],v[:D]))/D,T[:D,D]*v[D]))*(ELL/S)
- reduced=H(z)@gamma.ravel()
+ rla_weights=np.column_stack(((T[:D,:D]*v[D]+np.outer(T[:D,D],v[:D]))/D,T[:D,D]*v[D]))*(ELL/S)
+ reduced=H(z)@rla_weights.ravel()
  selfpart=np.sum((q@T)*q,axis=1)*(q@v)/S
  gd=G-np.einsum('bi,bj->bij',q,q)/N
  xx=N/S*np.einsum('bi,bi->b',q[:,:D]@T[:D,:D],np.einsum('bij,j->bi',gd[:,:D,:D],v[:D]))
@@ -24,7 +24,7 @@ def components(p,z):
  biaspart=full-selfpart-no_bias_demo
  parts=np.array([reduced,xx,selfpart,biaspart]);np.testing.assert_allclose(parts.sum(0),full,rtol=1e-10,atol=1e-10)
  self_no_bias=np.sum((q[:,:D]@T[:D,:D])*q[:,:D],axis=1)*(q[:,:D]@v[:D])/S
- return full,parts,gamma,self_no_bias
+ return full,parts,rla_weights,self_no_bias
 
 def main():
  for p in [OUT,FIG]:p.mkdir(parents=True,exist_ok=True)
@@ -35,8 +35,8 @@ def main():
     contexts={sp:load(run/f'eval_pool{b}_{sp}.npz') for sp in ['icl','idg']};allparts={sp:[] for sp in contexts};self_zero={sp:[] for sp in contexts}
     for r in range(4):
      jd=run/f'n{n}_pool{b}_data{r}';state=msgpack_restore((jd/'latest.msgpack').read_bytes());assert int(state['step'])==1100000;p=state['params'];saved=load(jd/'pred_1100000.npz');train=load(jd/'data.npz')
-     ft,pt,gamma,_=components(p,train);ridge=load(ROOT/f'runs/full_linear_reduced_diagnostic/n{n}_pool{b}_data{r}.npz')['Gamma'];y=train['y'].astype(float);hh=H(train)
-     gm=gamma.ravel();pr=ridge.ravel();de=gm-pr;gap=np.mean((hh@de)**2)+LAM/D*(de@de)
+     ft,pt,rla_weights,_=components(p,train);ridge=load(ROOT/f'runs/full_linear_reduced_diagnostic/n{n}_pool{b}_data{r}.npz')['Gamma'];y=train['y'].astype(float);hh=H(train)
+     gm=rla_weights.ravel();pr=ridge.ravel();de=gm-pr;gap=np.mean((hh@de)**2)+LAM/D*(de@de)
      modelrows.append(dict(method=method,tau=n/900,pool=b,dataset=r,train_full=float(np.mean((ft-y)**2)),train_reduced_component=float(np.mean((pt[0]-y)**2)),extracted_gamma_relative_distance=float(np.linalg.norm(de)/np.linalg.norm(pr)),extracted_gamma_ridge_objective_gap=float(gap)))
      for sp,z in contexts.items():
       assert str(z['hash'])==str(saved[sp+'_hash']);full,parts,_,self0=components(p,z);difference=float(np.max(abs(full-saved[sp])));worst=max(worst,difference);np.testing.assert_allclose(full,saved[sp],rtol=2e-4,atol=5e-4);allparts[sp].append(parts);self_zero[sp].append(self0)

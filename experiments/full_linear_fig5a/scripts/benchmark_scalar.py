@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[3];EXP=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(EXP/'src'),str(ROOT/'src')]
 from model import original,compress,predict as gram_predict,objective as gram_objective
 from scalar_model import predict,objective
-from licl.data.contexts import sample_contexts
+from licl.training.data.contexts import sample_contexts
 
 def main():
  report={'equivalence':[],'timing':[],'devices':[str(d) for d in jax.devices()]}

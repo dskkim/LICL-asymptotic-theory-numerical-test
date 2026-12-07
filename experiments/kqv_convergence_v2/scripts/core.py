@@ -1,4 +1,4 @@
-"""Exact constrained K,Q,V factors, same cached H and Gamma ridge as v1.
+"""Exact constrained K,Q,V factors, same cached H and reduced linear attention as v1.
 No direct optimum is used in initialization or optimizer updates.
 """
 import os,sys,json,time,csv,hashlib
@@ -21,9 +21,9 @@ RUN=ROOT/'runs/kqv_convergence_v2'
 def unpack(v):return v[:900].reshape(30,30),v[900:1830].reshape(31,30),v[1830:1860],v[1860:]
 def initial(seed=301):
  p=original(D).init(jax.random.key(seed),jnp.zeros((1,2,31),dtype=jnp.float32))['params'];a=p['LinearSelfAttentionBlock_0'];return np.r_[np.asarray(a['query']['kernel'][:D]).ravel(),np.asarray(a['key']['kernel']).ravel(),np.asarray(a['value']['kernel'][-1]),np.asarray(p['Dense_0']['kernel']).ravel()].astype(float)
-def gamma(v):
+def rla_weights(v):
  q,k,vv,r=unpack(v);return (ELL/np.sqrt(D)*(vv@r)*(q@k.T)/np.r_[np.full(D,D),1]).ravel()
-def gamma_jax(v):
+def rla_weights_jax(v):
  q=v[:900].reshape(30,30);k=v[900:1830].reshape(31,30);return (ELL/jnp.sqrt(D)*(v[1830:1860]@v[1860:])*(q@k.T)/jnp.array([D]*D+[1])).ravel()
 def jacobian(v):
  q,k,vv,r=unpack(v);cc=ELL/np.sqrt(D);ss=vv@r;sc=1/np.r_[np.full(D,D),1];j=np.zeros((P,NF))
@@ -49,17 +49,17 @@ class Task:
   for sp in ['icl','idg']:
    z=load(base/f'eval_pool{pool}_{sp}.npz');assert str(z['hash'])==fingerprint(tuple(z[k] for k in ['G','q','y']));hh=H(z);self.ev[sp]=(hh,z['y'].astype(float),hh@self.ref,str(z['hash']))
  def fun(self,v):
-  p=gamma(v);res=self.R@p-self.target;g=2*self.R.T@res
+  p=rla_weights(v);res=self.R@p-self.target;g=2*self.R.T@res
   return float(res@res),pullback(v,g)
  def metrics(self,v,iteration,seconds):
-  p=gamma(v);de=p-self.ref;gap=float(de@self.M@de);g=2*(self.M@p-self.b);fg=pullback(v,g);norms={}
+  p=rla_weights(v);de=p-self.ref;gap=float(de@self.M@de);g=2*(self.M@p-self.b);fg=pullback(v,g);norms={}
   for name,a,gg in zip(['Q','K','V_y','readout'],unpack(v),unpack(fg)):norms[name+'_norm']=float(np.linalg.norm(a));norms[name+'_gradient_norm']=float(np.linalg.norm(gg))
   rec=dict(iteration=int(iteration),seconds=float(seconds),objective=float(np.mean((self.h@p-self.y)**2)+LAM/D*(p@p)),objective_star=self.star,epsilon_scale=self.eps_scale,relative_objective_gap=gap/max(abs(self.star),self.eps_scale),gamma_relative_error=float(np.linalg.norm(de)/np.linalg.norm(self.ref)),effective_gradient_norm=float(np.linalg.norm(g)),factor_gradient_norm=float(np.linalg.norm(fg)),train_mse=float(np.mean((self.h@p-self.y)**2)),**norms)
   for sp,(hh,y,ref,_) in self.ev.items():rec[sp+'_prediction_RMS']=float(np.sqrt(np.mean((hh@de)**2)));rec[sp+'_prediction_relative_RMS']=rec[sp+'_prediction_RMS']/max(np.sqrt(np.mean(ref**2)),np.sqrt(np.mean(y**2)),1e-12)
   return rec
  def passed(self,r):return bool(r['relative_objective_gap']<1e-8 and r['gamma_relative_error']<1e-5 and max(r['icl_prediction_relative_RMS'],r['idg_prediction_relative_RMS'])<1e-5)
  def save(self,jd,v,hist,reason,**extra):
-  jd.mkdir(parents=True,exist_ok=True);p=gamma(v);save_npz(jd/'latest.npz',parameters=v,Gamma=p,**extra);save_json(jd/'history.json',hist)
+  jd.mkdir(parents=True,exist_ok=True);p=rla_weights(v);save_npz(jd/'latest.npz',parameters=v,Gamma=p,**extra);save_json(jd/'history.json',hist)
   save_json(jd/'status.json',dict(reason=reason,converged=self.passed(hist[-1]),train_hash=self.hash,n=self.n,pool=self.pool,dataset=self.dataset,**hist[-1]))
   if reason!='running':save_npz(jd/'predictions.npz',icl=self.ev['icl'][0]@p,idg=self.ev['idg'][0]@p,train_hash=self.hash,icl_hash=self.ev['icl'][3],idg_hash=self.ev['idg'][3])
 
@@ -73,13 +73,13 @@ def lm(task,seed,jd,maxiter=500):
  if not hist:hist=[task.metrics(v,0,0.)]
  accepted=0;rejected=0;reason='iteration_safeguard'
  for it in range(first+1,maxiter+1):
-  p=gamma(v);res=task.R@p-task.target;j=jacobian(v);jr=task.R@j;gram=jr@jr.T;diag=float(np.max(np.diag(gram)))
+  p=rla_weights(v);res=task.R@p-task.target;j=jacobian(v);jr=task.R@j;gram=jr@jr.T;diag=float(np.max(np.diag(gram)))
   if mu is None:mu=1e-3*diag
   accepted_now=False
   for trial in range(30):
    try:u=cho_solve(cho_factor(gram+mu*np.eye(P)),res)
    except np.linalg.LinAlgError:mu=max(mu*10,1e-10*diag);continue
-   delta=-jr.T@u;candidate=v+delta;newres=task.R@gamma(candidate)-task.target;pred=float(res@res-np.linalg.norm(res+jr@delta)**2);actual=float(res@res-newres@newres);rho=actual/pred if pred>0 else -1.
+   delta=-jr.T@u;candidate=v+delta;newres=task.R@rla_weights(candidate)-task.target;pred=float(res@res-np.linalg.norm(res+jr@delta)**2);actual=float(res@res-newres@newres);rho=actual/pred if pred>0 else -1.
    if actual>0 and rho>1e-4 and np.all(np.isfinite(candidate)):
     v=candidate;mu*=max(1/3,1-(2*rho-1)**3);mu=max(mu,1e-30);nu=2.;accepted+=1;accepted_now=True;break
    mu*=nu;nu=min(nu*2,1e8);rejected+=1
@@ -90,7 +90,7 @@ def lm(task,seed,jd,maxiter=500):
  task.save(jd,v,hist,reason,mu=mu,nu=nu);print('FINISH',jd.name,reason,hist[-1],flush=True);return json.loads((jd/'status.json').read_text())
 
 if __name__=='__main__':
- RUN.mkdir(parents=True,exist_ok=True);task=Task();v=initial();j=jacobian(v);jj=np.asarray(jax.jacfwd(gamma_jax)(jnp.array(v)));np.testing.assert_allclose(j,jj,rtol=1e-11,atol=1e-10);val,g=task.fun(v)
- ga=np.asarray(jax.grad(lambda z:jnp.sum((jnp.array(task.R)@gamma_jax(z)-jnp.array(task.target))**2))(jnp.array(v)));np.testing.assert_allclose(g,ga,rtol=1e-9,atol=1e-8)
+ RUN.mkdir(parents=True,exist_ok=True);task=Task();v=initial();j=jacobian(v);jj=np.asarray(jax.jacfwd(rla_weights_jax)(jnp.array(v)));np.testing.assert_allclose(j,jj,rtol=1e-11,atol=1e-10);val,g=task.fun(v)
+ ga=np.asarray(jax.grad(lambda z:jnp.sum((jnp.array(task.R)@rla_weights_jax(z)-jnp.array(task.target))**2))(jnp.array(v)));np.testing.assert_allclose(g,ga,rtol=1e-9,atol=1e-8)
  save_json(RUN/'validation.json',dict(jacobian_max_error=float(np.max(abs(j-jj))),gradient_relative_error=float(np.linalg.norm(g-ga)/np.linalg.norm(ga)),reference_not_used_in_updates=True))
  lm(task,301,RUN/'A_lm_seed301')

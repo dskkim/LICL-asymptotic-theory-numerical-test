@@ -6,7 +6,7 @@ from scipy.integrate import quad
 from scipy.optimize import brentq,minimize_scalar
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'src'))
-from licl.theory.asymptotic import theory
+from licl.analysis.theory.asymptotic import theory
 
 def independent(tau):
  a=2.;low=(1-np.sqrt(a))**2;high=(1+np.sqrt(a))**2

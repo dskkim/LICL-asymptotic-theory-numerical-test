@@ -2,7 +2,7 @@
 
 ## 실행 범위와 결론
 새 full-model 학습, lambda_NN sweep은 하지 않았다. AdamW baseline 72개1.1M 결과와 L2 24개1.1M 결과를 보존했다. Baseline 확대는 사용자 요청에 따라 중단 상태다.
-동일한24개 데이터셋과 pool별 공통4096개 ICL/IDG contexts로 reduced Gamma ridge를 직접 풀었다. IDG에서는 이론의 세 지점 순서를 재현하고 tau=1 값이 근접한다. 다만 전체 곡선/두 국소peak 검증은 아직 아니다. Full 모델의 두 정규화 조건은1.1M에서도 비슷하며, 예측/분산의 학습 시간 의존성이 남아 있다.
+동일한24개 데이터셋과 pool별 공통4096개 ICL/IDG contexts로 Reduced linear attention ridge를 직접 풀었다. IDG에서는 이론의 세 지점 순서를 재현하고 tau=1 값이 근접한다. 다만 전체 곡선/두 국소peak 검증은 아직 아니다. Full 모델의 두 정규화 조건은1.1M에서도 비슷하며, 예측/분산의 학습 시간 의존성이 남아 있다.
 
 ## 정의와 독립 검증
 Landau_LICL_260905.pdf p3 Eq2.3/2.6:

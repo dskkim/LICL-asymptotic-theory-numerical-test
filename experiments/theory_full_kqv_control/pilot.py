@@ -1,4 +1,4 @@
-"""Bias-free Eq.(3)-(4) full KQV pilot; no Gamma optimum in training."""
+"""Bias-free Eq.(3)-(4) full KQV pilot; no RLA optimum in training."""
 import os
 os.environ['OPENBLAS_NUM_THREADS']='1';os.environ['OMP_NUM_THREADS']='1'
 import time,json,sys,hashlib
@@ -31,9 +31,9 @@ def fingerprint(arrays):
  for a in arrays:
   a=np.ascontiguousarray(a);h.update(str(a.shape).encode());h.update(str(a.dtype).encode());h.update(a.tobytes())
  return h.hexdigest()
-from licl.models.bias_free import predict
-from licl.models.bias_free import full_grad
-from licl.optimization.bias_free import ConditionalValue
+from licl.model.bias_free import predict
+from licl.model.bias_free import full_grad
+from licl.training.optimization.bias_free import ConditionalValue
 
 def validate():
  rng=np.random.default_rng(772);d=3;m=4;ell=5;N=6
@@ -104,7 +104,7 @@ def main():
  assert str(full['train_hash'])==str(ridge['train_hash'])==str(z['hash'])
  for sp in ev:assert str(full[sp+'_hash'])==str(ridge[sp+'_hash'])==str(ev[sp]['hash'])
  rows=[]
- for name,pr,train in [('theory_block',base,history[-1]['train_mse']),('affine_full',full,old['train_mse']),('Gamma_ridge',ridge,float(ridge['train_mse']))]:
+ for name,pr,train in [('theory_block',base,history[-1]['train_mse']),('affine_full',full,old['train_mse']),('reduced_linear_attention',ridge,float(ridge['train_mse']))]:
   rows.append(dict(model=name,train_mse=train,**{sp+'_MSE':float(np.mean((pr[sp]-ev[sp]['y'])**2)) for sp in ev},**{sp+'_RMS_vs_Gamma':float(np.sqrt(np.mean((pr[sp]-ridge[sp])**2))) for sp in ev}))
  save('result.json',dict(certified=passed,reason=reason,checks=checks,elapsed_seconds=time.monotonic()-start,optimizer_iterations=steps,seconds_per_iteration=(history[-1]['seconds']/max(steps,1)),comparison=rows,note='Single dataset: E1 unavailable. Same factor L2 coefficient does not match effective regularization across scaling/parameterization. No convergence claim from small MSE alone.'))
  save('status.json',dict(state='pilot_complete',certified=passed,pid=os.getpid(),updated=time.time()))

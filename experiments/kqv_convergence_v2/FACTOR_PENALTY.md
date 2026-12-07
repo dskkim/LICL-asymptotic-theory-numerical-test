@@ -1,4 +1,4 @@
-# Why factor L2 is not Gamma ridge (constrained model)
+# Why factor L2 is not RLA (constrained model)
 
 This is an algebraic consequence of this model, not a new physical peak result.
 Let c=ell/sqrt(d), D=diag(d,...,d,1), s=v_y^T r, and A=Gamma D/c. The exact constrained model has A=s Q_x K^T. Consider explicit L2 on the four trainable factors:
@@ -19,10 +19,10 @@ The numerical SVD construction in penalty_identity.py uses random matrices only 
 
 At the existing direct-ridge solutions, averaging over2 pools x4 datasets, lambda_NN=1e-6 gives the following ratios. These are theoretical minimum factor penalties at the same fixed Gamma, not measured penalties of arbitrary unbalanced trained factors:
 
-| tau | P_factor_min / P_Gamma_ridge | gradient norm ratio | gradient cosine |
+| tau | P_factor_min / P_reduced_linear_attention | gradient norm ratio | gradient cosine |
 |---|---:|---:|---:|
 |0.5|0.04854|0.01452|0.8364|
 |0.7|0.01638|0.00523|0.7820|
 |1.0|0.00317|0.00112|0.7082|
 
-Different magnitudes and directions make a single numerical lambda mapping insufficient. This does not establish which discrepancy dominates the original unconstrained full model. penalty_at_same_Gamma.csv preserves per-dataset values and singular-value checks. No coefficient sweep was performed.
+Different magnitudes and directions make a single numerical lambda mapping insufficient. This does not establish which discrepancy dominates the original unconstrained full model. penalty_at_same_RLA.csv preserves per-dataset values and singular-value checks. No coefficient sweep was performed.

@@ -1,7 +1,7 @@
 # Peak uncertainty extension — 2026-11-25
 
 Authorized six tau: 0.4, 0.5, 0.6, 0.9, 1.0, 1.1; B=5, R=5.
-Only bias-free full KQV and direct Gamma ridge. Affine recovery continues unchanged.
+Only bias-free full KQV and direct RLA. Affine recovery continues unchanged.
 Per model: 96 existing certified results reused, 54 new results; target 150.
 Each tau adds datasets r4 in pools b0..3 and r0..4 in new pool b4.
 Parent results and evaluation contexts are copied with byte SHA256 verification.

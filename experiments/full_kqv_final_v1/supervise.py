@@ -12,7 +12,7 @@ def alive(model):
  return False
 if __name__=='__main__':
  RUN.mkdir(parents=True,exist_ok=True);f=open(RUN/'supervisor.lock','a+b');f.seek(0);f.write(b'0');f.flush();f.seek(0);msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
- restarts={m:[] for m in ['affine_full','theory_full','Gamma_ridge']};blocked=set()
+ restarts={m:[] for m in ['affine_full','theory_full','reduced_linear_attention']};blocked=set()
  while True:
   if (RUN/'PAUSE_REQUESTED').exists():save(dict(state='paused_by_user',updated=time.time()));break
   terminal=[]

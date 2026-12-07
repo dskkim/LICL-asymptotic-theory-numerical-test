@@ -23,7 +23,7 @@ def decomposition(f,y):
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from licl.theory.asymptotic import theory
+from licl.analysis.theory.asymptotic import theory
 OUT=ROOT/'results/tables/kqv_convergence_v2';FIG=ROOT/'results/figures/kqv_convergence_v2'
 OUT.mkdir(parents=True,exist_ok=True);FIG.mkdir(parents=True,exist_ok=True)
 def csvsave(name,rows):
@@ -43,7 +43,7 @@ def figure1():
   for tol in [1e-3,1e-4,1e-5,1e-8]:
    hit=next((h for h in hist if h['relative_objective_gap']<tol),None)
    thresholds.append(dict(method=label,gap_threshold=tol,reached=hit is not None,iteration=hit['iteration'] if hit else '',seconds=hit['seconds'] if hit else '',gamma_relative_error=hit['gamma_relative_error'] if hit else '',idg_prediction_RMS=hit['idg_prediction_RMS'] if hit else ''))
- axs[-1].legend(fontsize=7);fig.suptitle('Same constrained KQV, Gamma ridge objective, float64; n=630');fig.tight_layout()
+ axs[-1].legend(fontsize=7);fig.suptitle('Same constrained KQV, reduced linear attention objective, float64; n=630');fig.tight_layout()
  for ext in ['png','pdf']:fig.savefig(FIG/f'figure1_optimization.{ext}',dpi=180)
  plt.close(fig)
  # Histories differ in solver-specific fields; final common metrics only.
@@ -78,7 +78,7 @@ def ensemble():
  csvsave('ensemble.csv',rows);csvsave('convergence_by_dataset.csv',checks)
  grid=np.linspace(.2,1.1,600);theory_rows=[dict(tau=float(t),**theory(t,LAM,gamma=.01,kappa=.5,sigma=.3)) for t in grid];csvsave('theory_curve.csv',theory_rows)
  for sp in ['idg','icl']:
-  fig,ax=plt.subplots(figsize=(8,5));ax.plot(grid,[r[sp+'_E1'] for r in theory_rows],'k-',label='Asymptotic Gamma ridge, lambda=3e-5')
+  fig,ax=plt.subplots(figsize=(8,5));ax.plot(grid,[r[sp+'_E1'] for r in theory_rows],'k-',label='Asymptotic reduced linear attention, lambda=3e-5')
   for model,marker,color in [('constrained_KQV','o','tab:blue'),('direct_ridge','x','tab:orange')]:
    ns=sorted({r['n'] for r in rows if r['model']==model});xx=[];yy=[];err=[]
    for n in ns:

@@ -25,7 +25,7 @@ def main():
  norm0=float(np.sum(Q*Q)+np.sum(K*K)+v@v);norm1=float(np.sum(Qb*Qb)+np.sum(Kb*Kb)+vb@vb)
  assert terr<1e-10 and norm1<=norm0*(1+1e-12)
  rng=np.random.default_rng(55);A=rng.normal(size=Q.shape);A=(A-A.T)/2;dx=np.r_[(Q@A).ravel(),(K@A).ravel()]
- save('balance_validation.json',dict(source_sha256=hashlib.sha256(initial.read_bytes()).hexdigest(),tensor_relative_error=terr,norm_before=norm0,norm_after=norm1,Q_norm=float(np.linalg.norm(Q)),K_norm=float(np.linalg.norm(K)),v_norm=float(np.linalg.norm(v)),gauge_HVP_relative=float(np.linalg.norm(o.hp(x,dx))/max(np.linalg.norm(dx),1e-15)),note='Simultaneous orthogonal Q,K rotation leaves predictions and factor penalty invariant. HVP need not vanish away from stationarity. SVD balancing plus positive scalar balancing preserves predictor and decreases factor penalty; no Gamma ridge solution used.'))
+ save('balance_validation.json',dict(source_sha256=hashlib.sha256(initial.read_bytes()).hexdigest(),tensor_relative_error=terr,norm_before=norm0,norm_after=norm1,Q_norm=float(np.linalg.norm(Q)),K_norm=float(np.linalg.norm(K)),v_norm=float(np.linalg.norm(v)),gauge_HVP_relative=float(np.linalg.norm(o.hp(x,dx))/max(np.linalg.norm(dx),1e-15)),note='Simultaneous orthogonal Q,K rotation leaves predictions and factor penalty invariant. HVP need not vanish away from stationarity. SVD balancing plus positive scalar balancing preserves predictor and decreases factor penalty; no reduced linear attention solution used.'))
  def fit(start,name,maxiter=12):
   opt=Curvature(G,q,y,c,LAM);xx=start.copy();st=time.monotonic();hist=[]
   for it in range(maxiter+1):
@@ -67,7 +67,7 @@ def main():
  for ar in [af,ri]:
   assert str(ar['train_hash'])==cfg['train_hash']
   for sp in ev:assert str(ar[sp+'_hash'])==cfg['eval_hashes'][sp]
- for name,pred,mse in [('theory_block_scaled',pp,rec['train_mse']),('affine_full',af,a['train_mse']),('Gamma_ridge',ri,float(ri['train_mse']))]:rows.append(dict(model=name,train_mse=mse,**{sp+'_MSE':float(np.mean((pred[sp]-ev[sp]['y'])**2)) for sp in ev}))
+ for name,pred,mse in [('theory_block_scaled',pp,rec['train_mse']),('affine_full',af,a['train_mse']),('reduced_linear_attention',ri,float(ri['train_mse']))]:rows.append(dict(model=name,train_mse=mse,**{sp+'_MSE':float(np.mean((pred[sp]-ev[sp]['y'])**2)) for sp in ev}))
  save('result.json',dict(certified=passed,strict_pass=passed and all(max(r['icl_RMS'],r['idg_RMS'])<1e-5 for r in checks),final_diagnostics=rec,checks=checks,elapsed_seconds=time.monotonic()-st,comparison=rows))
  save('status.json',dict(state='complete',certified=passed,pid=os.getpid(),updated=time.time()))
 if __name__=='__main__':

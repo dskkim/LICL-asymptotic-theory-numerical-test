@@ -49,7 +49,7 @@ Historical AdamW에는 decoupled decay가 있고 L2 run에는 explicit factor pe
 
 ## 6. Softmax attention 해석의 시사점
 
-Constrained linear KQV가 theory benchmark를 재현한다는 검증 기반은 확보됐다. 하지만 원래 full model 또는 softmax에서 peak가 다르거나 안 보인다는 사실만으로 reduced theory를 반증할 수 없다. 목적함수, 추가 함수 성분, 수렴, finite-size 및 ensemble 불확실성을 함께 확인해야 한다. Gamma ridge lambda를 factor-L2 또는 AdamW decay에 동일 수치로 옮기는 근거는 없다.
+Constrained linear KQV가 theory benchmark를 재현한다는 검증 기반은 확보됐다. 하지만 원래 full model 또는 softmax에서 peak가 다르거나 안 보인다는 사실만으로 reduced theory를 반증할 수 없다. 목적함수, 추가 함수 성분, 수렴, finite-size 및 ensemble 불확실성을 함께 확인해야 한다. RLA lambda를 factor-L2 또는 AdamW decay에 동일 수치로 옮기는 근거는 없다.
 
 ## 후속 우선순위와 보존 상태
 

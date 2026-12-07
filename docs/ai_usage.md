@@ -33,7 +33,7 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 
 2026-11-11: Implemented matched-context reduced ridge diagnostic (24 direct solves; no new full training). Independently checked upstream n*lambda/d normalization, primal/dual solutions, cache-vs-token H, dataset/test hashes, and ensemble decomposition; aggregated all seven full-model checkpoints and prediction drift. Results and limitations in experiments/full_linear_fig5a/REDUCED_DIAGNOSTIC.md.
 
-2026-11-11 follow-up: reused72 datasets for9-point reduced ridge; checked hashes/residual/ensemble identity. Ran6 bounded restricted AB factor fits with effective-Gamma ridge, independent directional gradients and exact-optimum checks. Original full-model learning was not resumed. Outputs and limitations in FOLLOWUP_NINE_AND_FACTOR.md.
+2026-11-11 follow-up: reused72 datasets for9-point reduced ridge; checked hashes/residual/ensemble identity. Ran6 bounded restricted AB factor fits with effective-RLA, independent directional gradients and exact-optimum checks. Original full-model learning was not resumed. Outputs and limitations in FOLLOWUP_NINE_AND_FACTOR.md.
 
 2026-11-11: Same-objective/init float64 full-batch Adam vs existing L-BFGS, six bounded fits completed128k; independent gradient check passed. Exact frozen-checkpoint H/xx/self/bias decomposition on48 models, covariance bookkeeping and direct token/all-bias-zero tests passed. No original full-model retraining. Details in OPTIMIZER_AND_ABLATION.md.
 
@@ -42,7 +42,7 @@ Codex implemented exact Gram/scalar-readout reassociation with all2911 original 
 Prepared isolated experiments/fig5a_symmetry_v1 code and source audit. Verified original-vs-associative forward, gradient and 10-step training for d40/d80. Derived the constrained original-factor Gamma mapping and checked direct original forward/Jacobian and constructive representability. Actual benchmark/outputs and remaining limitations are recorded in that experiment README and RESULTS. No original source or prior checkpoint modified. No new automation or hyperparameter search.
 
 
-2026-11-12: kqv_convergence_v2 completed72 constrained Gamma-ridge fits (no repeat in v3). ridge_statistics_stationarity_v3 adds16-pool/R8 direct-ridge statistics, exact Gaussian population moments, independent token and fitted-model MC checks, primal/dual residual checks, joint pool bootstrap and simultaneous contrasts. Full-model exact-Hessian and conditional-Q optimizer diagnostics are isolated; no architecture ensemble is claimed converged before validation. Original sources/checkpoints preserved; no new automation.
+2026-11-12: kqv_convergence_v2 completed72 constrained RLA fits (no repeat in v3). ridge_statistics_stationarity_v3 adds16-pool/R8 direct-ridge statistics, exact Gaussian population moments, independent token and fitted-model MC checks, primal/dual residual checks, joint pool bootstrap and simultaneous contrasts. Full-model exact-Hessian and conditional-Q optimizer diagnostics are isolated; no architecture ensemble is claimed converged before validation. Original sources/checkpoints preserved; no new automation.
 
 
 ## 2026-11-12: v3 stationary-factor diagnostics
@@ -59,7 +59,7 @@ Read-only checkpoint/process inspection confirmed no worker. Backed up deadline/
 
 ## 2026-11-12 — Stationary full-KQV long sweep v4
 
-Prepared an isolated adapter/finite queue around unchanged v3 SVD variable-projection and conditional curvature solvers, fixed explicit factor-L2 1e-6, paired direct Gamma-ridge, hash-checked reuse, absolute compute deadline, pool-level reports and milestone-only Git publishing. Existing untracked conversation/intermediate results excluded. Independently checked adapter outputs/objective/gradients against v3; verified eight reused tau0.7 endpoints reproduce old per-pool EQ/E0/E1/MSE exactly; actual five-to-ten-iteration checkpoint continuation and duplicate-worker rejection passed. New-seed pilots and actual-context generation benchmark are recorded under the new run. Main expansion is conditional on completed pilot and measured cost; no peak-based tuning. Old results/checkpoints and current softmax worker preserved.
+Prepared an isolated adapter/finite queue around unchanged v3 SVD variable-projection and conditional curvature solvers, fixed explicit factor-L2 1e-6, paired direct RLA, hash-checked reuse, absolute compute deadline, pool-level reports and milestone-only Git publishing. Existing untracked conversation/intermediate results excluded. Independently checked adapter outputs/objective/gradients against v3; verified eight reused tau0.7 endpoints reproduce old per-pool EQ/E0/E1/MSE exactly; actual five-to-ten-iteration checkpoint continuation and duplicate-worker rejection passed. New-seed pilots and actual-context generation benchmark are recorded under the new run. Main expansion is conditional on completed pilot and measured cost; no peak-based tuning. Old results/checkpoints and current softmax worker preserved.
 
 2026-11-15: Added bounded recover_20261115.py. User authorized continuation after deadline. Single n945/p0/d0/seed301 recovery only, one hour fixed deadline, Newton100 checkpoint backed up, max500 iterations, unchanged objective and stationarity tolerances. Syntax checked; numerical result pending. No main sweep restart.
 
@@ -108,7 +108,7 @@ Final theory-control hybrid certificate PASS: baselinegrad1.723e-5, perturbgrads
 
 ## 2026-11-17: bias-free KQV 32-job sweep and independent affine diagnosis
 
-Added sweep.py and report_sweep.py under experiments/theory_full_kqv_control, and diagnose_tau110.py under stationary_full_sweep_v4/scripts. Reused validated factor objective/conditional Hessian and existing cached contexts, preserving all previous source checkpoints. Added bounded per-phase optimization, independent perturbation certificates, complete-pool-only reports and source/hash checks. Small-input numerical tests actually run: literal forward/gradients, monotonic block solve, checkpoint roundtrip, HVP finite differences (2.69e-7), EQ=E0+E1. Full new sweep convergence remains to be measured; no claim of universal convergence or equivalence of factor-L2 and Gamma ridge.
+Added sweep.py and report_sweep.py under experiments/theory_full_kqv_control, and diagnose_tau110.py under stationary_full_sweep_v4/scripts. Reused validated factor objective/conditional Hessian and existing cached contexts, preserving all previous source checkpoints. Added bounded per-phase optimization, independent perturbation certificates, complete-pool-only reports and source/hash checks. Small-input numerical tests actually run: literal forward/gradients, monotonic block solve, checkpoint roundtrip, HVP finite differences (2.69e-7), EQ=E0+E1. Full new sweep convergence remains to be measured; no claim of universal convergence or equivalence of factor-L2 and RLA.
 
 ## 2026-11-17: user-approved additional four-hour recovery
 Added two isolated recover4h.py entrypoints for5 affine and8 bias-free unresolved models. Persisted per-model4h budget includes perturbation validation; source checkpoints and failed decisions preserved. No tolerance/model/data changes, no new tau/ensemble expansion. Syntax/source-exclusion/deadline checks executed; two independent low-priority workers observed. Runtime forecasts are successful-model extrapolations, not guarantees for unresolved models.
@@ -163,7 +163,7 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 
 2026-11-24: Theory-only parameter search at fixed d30/kappa.5/sigma.3. 574 ell/lambda combinations, local-peak refinement, vectorized reference checked against scalar and independent MP quadrature (65 points, max absolute4.42e-11). IDG/ICL PNG/PDF and CSV saved. No full training restarted; B4/R4 cost discussion distinguishes training from shared evaluation contexts.
 
-2026-11-24: User authorized ell9810/lambda_theory2e-5/B4R4 three-model study conditional on a short pilot. Added isolated configurable runtime, new-ell token/gradient checks, matched-ensemble report, active-time budget including certification, and passing-pilot launch gate. Prior runs/checkpoints remain paused and preserved. Factor L2 stays1e-6; no equality to Gamma ridge asserted. Existing hourly monitor retargeted, no new automation. See docs/ell9810_study.md and run environment/pilot manifests.
+2026-11-24: User authorized ell9810/lambda_theory2e-5/B4R4 three-model study conditional on a short pilot. Added isolated configurable runtime, new-ell token/gradient checks, matched-ensemble report, active-time budget including certification, and passing-pilot launch gate. Prior runs/checkpoints remain paused and preserved. Factor L2 stays1e-6; no equality to RLA asserted. Existing hourly monitor retargeted, no new automation. See docs/ell9810_study.md and run environment/pilot manifests.
 `n2026-11-24: Per user request, hourly monitoring now reports each newly completed three-model B4/R4 tau once. Report plots only fully matched B4/R4 certified ensembles with 95% pool-bootstrap bars and a coverage table separating uncertified/error/pending. Added milestones.json; delivered notifications tracked separately. Ran report successfully and visually checked PNG layout. Training code and criteria unchanged.
 2026-11-25: Added report_study --per-model to display each architecture complete certified B4/R4 tau independently, retaining default matched mode and separate outputs. Both modes executed; decomposition residual 2.84e-14, hashes checked, PNG visually inspected. No training changes.
 
@@ -196,3 +196,22 @@ User authorized short isolated diagnosis. diagnose_trajectory.py used a copied a
 2026-11-26: Measured successive full/effective gradient angles on frozen copies of two completed affine endpoints; short L-BFGS/trust probes, vectors retained. Historical vectors unavailable, no reconstruction claimed. Zero moves omitted and marked. PNG/PDF and CSV saved and visually checked; active study unchanged.
 2026-11-26: Prepared fixed six-model +2h queued continuation with20min sampled-gradient/loss windows and frozen-peers/rolling B4R4 E1 diagnostics, raw decomposition verified. Snapshot checks and synthetic known-variance test passed; original criteria/kernel unchanged. Original tau1.3 replaced model excluded. Queue launched behind existing +1h worker.
 2026-11-27: User-authorized second +2h per remaining uncertified model; isolated v2 script and artifact paths, original v1 preserved, convergence unchanged; AST verified.
+
+## 2026-11-27: same-checkpoint optimizer comparison
+- Added scripts/compare_fullbatch_adam.py and scripts/compare_adam_prediction_windows.py; isolated outputs runs/ell9810_b4r4_v1/adam_comparison_v1.
+- Frozen n990_pool1_data0 from twohour_dynamics_v2/before; SHA256 and dataset/evaluation hashes in manifest.json. Production checkpoints and budgets untouched.
+- Full float64 Adam: all 2911 factors, full-batch MSE + 1e-6/2 squared factor norm; lr1e-4, beta=(.9,.999), eps1e-8, zero decoupled decay, no clipping. Moment states start at zero.
+- Existing comparator: canonical variable projection plus alternating L-BFGS-B/trust-krylov, same effective full initialization/objective. This compares training procedures including variable projection, not optimizer alone.
+- Analytic full gradient matched canonical Conditional gradient; independent directional finite difference checked at 1e-7 (1e-5 was too large at this checkpoint).
+- 120 seconds per arm including monitoring, single-thread BLAS, CPU2/3 below-normal priority. Repeated existing arm from original frozen start to add prediction-window diagnostics; first run retained separately. No certification tolerance changed; short probes do not establish stationary solutions or ensemble E1 convergence.
+
+## 2026-12-07 — Reduced linear attention (RLA) 구조 정리
+
+- 사용자 요청에 따라 모델 정의를 src/licl/model, 표본 생성과 최적화를 src/licl/training, 평가·그래프·이론 코드를 src/licl/analysis로 분리했다. 기존 실행 진입점과 저장된 설정 및 배열 키의 호환성을 유지했다.
+- 기존 체크포인트를 이용한 분석만 수행했다. 단위 테스트 11개와 Fig. 5A 모델 테스트 3개 통과. 이전 이론 곡선, κ 비교 complete.csv, 상대 곡률 valley.csv와 각각 SHA-256 일치. 기존 ℓ=9810 설정 18개를 로드했다. 장기 학습을 다시 실행하지 않았다.
+- 변경 전 로컬 백업은 tmp/reorg_dec07에 두었다. 원본 외부 코드 및 과거 실험 기록의 표기는 보존했다.
+
+- κ 비교 그림과 pool별 요약의 출력 경로를 results/figures 및 results/tables로 변경하고 docs/presentations를 준비했다.
+
+- 2026-12-07 수업 제출용 README와 pool별 측정값에서 IDG 평균 및 신뢰구간을 재계산하는 scripts/reproduce_idg.py 작성.
+  Git 인덱스만 추출한 별도 폴더에서 기존 Python 환경으로 11개 구간 검산, PNG SHA-256 일치 및 단위 테스트 11개 통과를 확인했다.

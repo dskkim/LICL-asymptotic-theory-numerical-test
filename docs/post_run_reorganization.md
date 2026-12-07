@@ -16,11 +16,11 @@
 - 프로젝트 최상위 경로 변경은 기존 absolute checkpoint 경로를 깨뜨릴 수 있으므로 별도 호환성 검증 전 하지 않는다.
 
 ## 목표 구조 (의존성 확인 후 확정)
-- src/licl/theory/: xi/ridge normalization, asymptotic E0/E1/EQ, 두 peak 후보 탐색에 재사용할 함수.
-- src/licl/data/: 공통 pool/dataset/evaluation contexts, 충분통계, seed와 hash.
-- src/licl/models/: affine full KQV, bias/readout 없는 theory-full KQV, direct Gamma ridge.
-- src/licl/optimization/: conditional ridge/SVD fallback, variable projection, Hessian/trust-region/L-BFGS, 수렴 및 교란 인증.
-- src/licl/evaluation/: pool 내부 decomposition, R 보정, pool bootstrap/paired contrasts, plotting.
+- src/licl/analysis/theory/: xi/ridge normalization, asymptotic E0/E1/EQ, 두 peak 후보 탐색에 재사용할 함수.
+- src/licl/training/data/: 공통 pool/dataset/evaluation contexts, 충분통계, seed와 hash.
+- src/licl/model/: affine full KQV, bias/readout 없는 theory-full KQV, direct RLA.
+- src/licl/training/optimization/: conditional ridge/SVD fallback, variable projection, Hessian/trust-region/L-BFGS, 수렴 및 교란 인증.
+- src/licl/analysis/evaluation/: pool 내부 decomposition, R 보정, pool bootstrap/paired contrasts, plotting.
 - src/licl/runtime/: checkpoint, 재개, active-time budget, 단일 작성자 lock, 어려운 모델 후순위 처리.
 - scripts/: theory parameter exploration, train/sweep, report 등 명시적 CLI. import가 학습/파일쓰기/CPU 설정을 실행하지 않게 한다.
 - configs/: 모델/데이터/수렴/실행 설정. experiments/: 재현 가능한 과거 실행 설정·설명만 남기고 핵심 코드 중복 제거.

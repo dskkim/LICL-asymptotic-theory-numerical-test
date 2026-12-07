@@ -57,7 +57,7 @@ Two model certificates initially failed: pool0/dataset2/no_bias and pool1/datase
 ```powershell
 .venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_stationarity.py
 .venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_architecture.py
-.venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_gamma_reference.py
+.venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_rla_reference.py
 .venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/report_historical_reference.py
 .venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/audit_architecture_factors.py
 .venv/Scripts/python.exe -B experiments/ridge_statistics_stationarity_v3/scripts/summarize_architecture.py

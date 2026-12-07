@@ -3,7 +3,7 @@
 2026-11-25 user requested original training left intact and a new realization.
 Run ell9810_tau14_newrealization_v1 computes exactly n1260/pool3/dataset4.
 Same pool, original initialization301, independent training dataset seed2256004,
-byte-identical parent evaluation contexts. Affine KQV plus direct Gamma ridge.
+byte-identical parent evaluation contexts. Affine KQV plus direct RLA.
 This is one diagnostic realization, not a substitute for the unconverged dataset1,
 and is not included in the original B4R4 or B6 ensemble curves. No E1 from one model.
 Convergence criteria and 7200 active seconds cap unchanged, original wall deadline.

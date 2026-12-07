@@ -6,7 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 psutil.Process().cpu_affinity([0,1]);psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
 OUT=ROOT/'results/tables/ensemble_subsampling_20261123';FIG=ROOT/'results/figures/ensemble_subsampling_20261123';OUT.mkdir(exist_ok=True);FIG.mkdir(exist_ok=True)
-MODELS=['affine_full','theory_full','Gamma_ridge'];SIZES=[(6,6),(6,4),(4,6),(4,4)];T=5000
+MODELS=['affine_full','theory_full','reduced_linear_attention'];SIZES=[(6,6),(6,4),(4,6),(4,4)];T=5000
 rng=np.random.default_rng(2026112301)
 # Trial zero is the displayed random draw. Nested selections ensure fair paired comparisons.
 orders=np.argsort(rng.random((T,8)),axis=1);ds=np.argsort(rng.random((T,8,8)),axis=2)
@@ -55,7 +55,7 @@ for name,data in [('curves.csv',rows),('sensitivity.csv',sensitivity)]:
   w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
 np.savez_compressed(OUT/'pairwise_prediction_distances.npz',**{f'{m}_{n}_{sp}':v for (m,n,sp),v in bank.items()})
 save(OUT/'method.json',dict(seed=2026112301,repeats=T,missing=missing,estimator='Within-pool variance with denominator R-1, averaged across pools; raw finite-R E1=(R-1)/R times plotted value',errorbars='95 percent bootstrap of selected pools, 4000 draws; not new independent-run uncertainty',sensitivity='Without-replacement repeated subsets of fixed observed B8R8 bank; not a confidence interval or guaranteed future experiment uncertainty',paired='Same nested pool/dataset selections across models and tau; selection independent of predictions',validation='Pair-distance formula independently agrees with direct variance at R8 and R4 for every pool/split',training='None; input checkpoints unchanged'))
-colors=['#0072B2','#D55E00','#009E73','#CC79A7'];names={'affine_full':'Affine full KQV','theory_full':'Bias-free full KQV','Gamma_ridge':'Reduced Gamma ridge'}
+colors=['#0072B2','#D55E00','#009E73','#CC79A7'];names={'affine_full':'Affine full KQV','theory_full':'Bias-free full KQV','reduced_linear_attention':'Reduced linear attention'}
 for sp in ['idg','icl']:
  fig,axes=plt.subplots(3,4,figsize=(16,10),sharex=True,sharey='row')
  for i,m in enumerate(MODELS):

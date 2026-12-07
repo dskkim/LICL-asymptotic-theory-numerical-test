@@ -6,7 +6,7 @@ import csv
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from licl.theory.asymptotic import theory
+from licl.analysis.theory.asymptotic import theory
 TAB=ROOT/'results/tables/stationary_full_sweep_v4';FIG=ROOT/'results/figures/stationary_full_sweep_v4'
 
 def stamp(fig):
@@ -86,9 +86,9 @@ def report():
      vals=[r['E1_unbiased'] for r in rows if r['model']==model and r['split']==sp and r['R']==R and r['n']==x['n']]
      ax.scatter([x['tau']]*len(vals),vals,s=10,alpha=.25,color='grey')
      if np.isfinite(x['CI_low']):ax.vlines(x['tau'],x['CI_low'],x['CI_high'])
-  grid=np.linspace(.4,max(1.1,max(CFG['ns'])/900),500);ax.plot(grid,[theory(x,CFG['lambda_theory'],CFG['gamma'],.5,CFG['sigma'])[sp+'_E1'] for x in grid],'k--',label='Asymptotic Gamma ridge')
+  grid=np.linspace(.4,max(1.1,max(CFG['ns'])/900),500);ax.plot(grid,[theory(x,CFG['lambda_theory'],CFG['gamma'],.5,CFG['sigma'])[sp+'_E1'] for x in grid],'k--',label='Asymptotic reduced linear attention')
   # Theory values follow the existing validated function convention.
-  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d^2',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; Gamma ridge=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
+  ax.axvline(.5,color='grey',ls=':');ax.axvline(1,color='grey',ls=':');ax.set(xlabel='tau = n/d^2',ylabel=f'E1 {sp.upper()} (R corrected)',title='Full factor L2=1e-6; reduced linear attention=3e-5\nOnly complete pool ensembles; partial coverage is provisional');ax.legend(fontsize=8);stamp(fig)
   for ext in ['png','pdf']:fig.savefig(FIG/f'Figure_{sp}.{ext}',dpi=160)
   plt.close(fig)
  fig,axs=plt.subplots(1,2,figsize=(10,4))

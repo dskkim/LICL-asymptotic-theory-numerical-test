@@ -5,7 +5,7 @@ from pathlib import Path
 import sys,json,time,shutil,traceback
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
 import psutil
-from licl.runtime.study import Study
+from licl.training.study import Study
 from licl.runtime.locking import lock
 from licl.runtime.storage import save_json
 if __name__=='__main__':

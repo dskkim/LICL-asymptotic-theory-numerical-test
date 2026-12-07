@@ -1,4 +1,4 @@
-"""Matched, resumable 32-model bias-free full KQV study; no Gamma fit in training."""
+"""Matched, resumable 32-model bias-free full KQV study; no RLA fit in training."""
 import os
 for k in ['OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS']:os.environ[k]='1'
 import sys,json,time,hashlib,traceback,msvcrt,shutil
@@ -16,7 +16,7 @@ RUN=ROOT/'runs/theory_full_kqv_sweep_v1';NS=[450,630,900,1080];LAM=1e-6;C=3271/3
 p.RUN=RUN
 save=p.save;npz=p.npz;load=p.load
 
-from licl.optimization.ridge_block import ridge_block_solve
+from licl.training.optimization.ridge_block import ridge_block_solve
 
 
 def inputs(n,b,r):

@@ -22,4 +22,4 @@ The initial checkpoint writer hit a NumPy boolean serialization error exactly wh
 
 Q1 is positively answered for the tested dataset and initializations. This is an optimization implementation result. Equality with direct ridge at a global optimum is guaranteed by the established function space and objective, and is not a new fluctuation phenomenon. Phase B tests this across datasets before interpreting E1.
 
-Full architecture retraining uses a different but internally matched factor-L2 objective and is reported separately. FACTOR_PENALTY.md derives why that penalty is not Gamma ridge. No claims about unconstrained full-model convergence follow from Phase A alone.
+Full architecture retraining uses a different but internally matched factor-L2 objective and is reported separately. FACTOR_PENALTY.md derives why that penalty is not RLA. No claims about unconstrained full-model convergence follow from Phase A alone.

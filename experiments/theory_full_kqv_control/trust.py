@@ -3,7 +3,7 @@ from pilot import *
 import pilot as p
 from scipy.linalg import cho_factor,cho_solve
 BASE=RUN;OUT=BASE/'trust_v1'
-from licl.optimization.bias_free import Curvature
+from licl.training.optimization.bias_free import Curvature
 
 def main():
  import psutil,shutil
@@ -55,7 +55,7 @@ def main():
  for pr in [full,ridge]:
   assert str(pr['train_hash'])==str(z['hash'])
   for sp in ev:assert str(pr[sp+'_hash'])==str(ev[sp]['hash'])
- for name,pr,mse in [('theory_block_trust',pp,rec['train_mse']),('affine_full',full,old['train_mse']),('Gamma_ridge',ridge,float(ridge['train_mse']))]:
+ for name,pr,mse in [('theory_block_trust',pp,rec['train_mse']),('affine_full',full,old['train_mse']),('reduced_linear_attention',ridge,float(ridge['train_mse']))]:
   rows.append(dict(model=name,train_mse=mse,**{sp+'_MSE':float(np.mean((pr[sp]-ev[sp]['y'])**2)) for sp in ev},**{sp+'_RMS_vs_Gamma':float(np.sqrt(np.mean((pr[sp]-ridge[sp])**2))) for sp in ev}))
  save('result.json',dict(certified=passed,strict_pass=passed and all(max(a['icl_RMS'],a['idg_RMS'])<1e-5 for a in checks),checks=checks,final_diagnostics=rec,comparison=rows,elapsed_seconds=time.monotonic()-start,source_sha256=hashlib.sha256(saved.read_bytes()).hexdigest(),train_hash=cfg['train_hash'],eval_hashes=cfg['eval_hashes']))
  save('status.json',dict(state='complete',certified=passed,pid=os.getpid(),updated=time.time()))

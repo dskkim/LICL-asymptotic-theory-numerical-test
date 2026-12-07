@@ -32,7 +32,7 @@ def main():
   FIG.mkdir(parents=True,exist_ok=True);fig,ax=plt.subplots(figsize=(8,5))
   for v in vals:ax.plot(np.array(NS)/900,v,color='tab:blue',alpha=.13,lw=.7)
   ax.errorbar(np.array(NS)/900,mean,yerr=[mean-lo,hi-mean],fmt='o-',capsize=3,label=f'Direct ridge B={B}, R={R}; pool-bootstrap 95% CI')
-  grid=np.linspace(.35,1.1,500);ax.plot(grid,[theory(t,LAM,.01,.5,.3)[sp+'_E1'] for t in grid],'k-',label='Asymptotic Gamma ridge')
+  grid=np.linspace(.35,1.1,500);ax.plot(grid,[theory(t,LAM,.01,.5,.3)[sp+'_E1'] for t in grid],'k-',label='Asymptotic reduced linear attention')
   for t in [.5,1]:ax.axvline(t,color='grey',ls=':',lw=1)
   ax.set(xlabel='tau = n/d^2',ylabel=f'E1 {sp.upper()} (R/(R-1) corrected)',title='Exact population evaluation; pointwise pool-cluster bootstrap intervals');ax.legend(fontsize=8);ax.grid(alpha=.2);fig.tight_layout()
   for ext in ['png','pdf']:fig.savefig(FIG/f'A_{sp}.{ext}',dpi=180)

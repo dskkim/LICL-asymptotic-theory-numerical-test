@@ -40,7 +40,7 @@ Largest common-IDG-context prediction RMS discrepancy from direct ridge is4.04e-
 ## Interpretation and next branch
 1. Data/normalization are unlikely to explain the main mismatch: same-data reduced ridge recovers the expected two-hump sample-mean shape.
 2. Factorization alone does not necessarily prevent reaching the ridge solution when H and effective-Gamma penalty are fixed. This is an existence/optimization check for the restricted AB model.
-3. This does NOT establish that the original full model's only issue is Adam optimization. The original full model has additional affine and context-moment terms, factor-level regularization/decay rather than effective-Gamma ridge, float32, and stochastic Adam. Those changes remain confounded.
+3. This does NOT establish that the original full model's only issue is Adam optimization. The original full model has additional affine and context-moment terms, factor-level regularization/decay rather than effective-RLA, float32, and stochastic Adam. Those changes remain confounded.
 4. A next small matched-objective optimizer comparison (Adam vs full-batch solver on AB with same initialization) would isolate optimizer-budget effects. A later explicit ablation of original full features/biases would isolate hypothesis-class differences. Neither has been launched; no automatic expansion is queued.
 5. If stronger statistical evidence for the two reduced peaks is needed, expand reduced-only ensembles/pools around .45,.5,.55,.7,.95,1,1.05 before spending days on full models. Current results already support a cautious classroom statement, not precise critical-point estimation.
 

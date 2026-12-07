@@ -4,7 +4,7 @@
 
 Entry point: `.venv/Scripts/python.exe -B -u experiments/stationary_full_sweep_v4/scripts/compare_continue.py`.
 
-The iteration500 full-parameter checkpoint is copied unchanged into `runs/stationary_full_sweep_v4/optimizer_compare_20261115/initial_iteration500.npz`. Float64, same actual contexts, factor-L2 1e-6, original conditional SVD objective. Whole objective and derivatives are divided by lambda_NN as in the existing code; the minimizer is unchanged. No Gamma-ridge substitution.
+The iteration500 full-parameter checkpoint is copied unchanged into `runs/stationary_full_sweep_v4/optimizer_compare_20261115/initial_iteration500.npz`. Float64, same actual contexts, factor-L2 1e-6, original conditional SVD objective. Whole objective and derivatives are divided by lambda_NN as in the existing code; the minimizer is unchanged. No RLA substitution.
 
 Three fixed random Hessian-vector directions are compared to central differences of the analytic conditional gradient at three step sizes (1e-3,5e-4,2.5e-4). At least one step size per direction must have relative error below1e-4 before optimization starts. Evidence and checkpoint SHA256 are saved. This is a local diagnostic, not a proof for every subsequent parameter value.
 

@@ -1,6 +1,6 @@
 # B6/R6 peak extension (2026-11-25)
 
-Same six tau (.4,.5,.6,.9,1,1.1), bias-free KQV and Gamma ridge only.
+Same six tau (.4,.5,.6,.9,1,1.1), bias-free KQV and RLA only.
 Each model reuses 150 certified B5/R5 endpoints and adds 66 (11 per tau).
 The five existing pools each gain dataset r5; pool b5 gains six datasets.
 All scientific settings, convergence thresholds, seed conventions and evaluation M

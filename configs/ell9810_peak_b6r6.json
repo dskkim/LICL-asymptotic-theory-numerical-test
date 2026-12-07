@@ -42,6 +42,6 @@
   "parent_run": "ell9810_peak_b5r5_v1",
   "models": [
     "theory_full",
-    "Gamma_ridge"
+    "reduced_linear_attention"
   ]
 }

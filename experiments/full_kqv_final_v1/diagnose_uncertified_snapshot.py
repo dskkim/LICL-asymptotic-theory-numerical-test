@@ -13,7 +13,7 @@ rows=[];vals=[];oldvals=[];snap={};ncert=0
 for b in range(8):
  pp=[];op=[]
  for d in range(8):
-  key=f'n990_pool{b}_data{d}';ap=RUN/'affine_full'/key/'accepted.json';ref=json.loads((RUN/'Gamma_ridge'/key/'accepted.json').read_text());cert=ap.exists()
+  key=f'n990_pool{b}_data{d}';ap=RUN/'affine_full'/key/'accepted.json';ref=json.loads((RUN/'reduced_linear_attention'/key/'accepted.json').read_text());cert=ap.exists()
   if cert:
    a=json.loads(ap.read_text());p=Path(a['predictions']);ncert+=1
   else:
@@ -38,7 +38,7 @@ with (OUT/'sources.csv').open('w',newline='') as f:w=csv.DictWriter(f,fieldnames
 np.savez_compressed(OUT/'idg_prediction_snapshot.npz',**snap);(OUT/'summary.json').write_text(json.dumps(summary,indent=2))
 with (OUT/'per_pool.csv').open('w',newline='') as f:w=csv.writer(f);w.writerow(['pool','E1_latest','E1_old_endpoint']);w.writerows(zip(range(8),vals,oldvals))
 curves=list(csv.DictReader((ROOT/'results/tables/ensemble_subsampling_20261123/curves.csv').open()));ext=list(csv.DictReader((ROOT/'results/tables/full_kqv_tau03_combined/summary.csv').open()))
-fig,ax=plt.subplots(figsize=(10,6));names={'affine_full':'Affine: certified B8/R8','theory_full':'Bias-free: certified B8/R8','Gamma_ridge':'Reduced ridge B8/R8'}
+fig,ax=plt.subplots(figsize=(10,6));names={'affine_full':'Affine: certified B8/R8','theory_full':'Bias-free: certified B8/R8','reduced_linear_attention':'reduced linear attention B8/R8'}
 for model,col in zip(names,['#d97706','#2563eb','#238b45']):
  ss=[r for r in curves if r['model']==model and r['split']=='idg' and r['B']=='8' and r['R']=='8'];ss+= [r for r in ext if r['model']==model and r['split']=='idg' and float(r['tau'])==.3]
  by={round(float(r['tau']),3):r for r in ss};xx=np.arange(3,15)/10;yy=[float(by[round(x,3)]['E1']) if round(x,3) in by else np.nan for x in xx]

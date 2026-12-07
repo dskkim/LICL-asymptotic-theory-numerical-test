@@ -8,6 +8,9 @@ SRC=s.RUN/'recovery4h_20261117/n990_pool0_data2_seed301/round_006/latest.npz'
 proc=psutil.Process();proc.cpu_affinity([2]);proc.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
 s.cs.certify=old.dual_certificate
 budget=None;phase=None;last_status=0
+def deadline():
+ p=OUT/'deadline.json'
+ return read(p)['deadline_epoch'] if p.exists() else float('inf')
 base_check=s.checktime
 
 def status(state,**kw):
@@ -28,6 +31,7 @@ def status(state,**kw):
 
 def check():
  global last_status
+ if time.time()>=deadline():raise s.Deadline('user absolute deadline')
  if (RUN/'PAUSE_REQUESTED').exists() or (OUT/'PAUSE_REQUESTED').exists():raise s.Deadline('user pause')
  try:budget.check()
  except Exhausted:raise s.Deadline('additional active budget')
@@ -40,13 +44,15 @@ def main():
  global budget,phase
  OUT.mkdir(exist_ok=True)
  with lock(OUT/'worker.lock',False):
-  budget=ActiveBudget(OUT/'budget.json',14400)
+  prior=read(OUT/'budget.json').get('active_seconds_used',0) if (OUT/'budget.json').exists() else 0
+  cap=prior+max(0,deadline()-time.time()) if (OUT/'deadline.json').exists() else 14400
+  budget=ActiveBudget(OUT/'budget.json',cap)
   try:
    if (OUT/'complete.json').exists():return
    if not (OUT/'source.json').exists():
     save(OUT/'source.json',dict(source=str(SRC),sha256=hashlib.sha256(SRC.read_bytes()).hexdigest(),original_budget_seconds=14400,additional_cap_seconds=14400,authorization='2026-11-23 user requested parallel continuation',criteria=dict(gradient=1e-3,objective=1e-7,prediction=1e-3,strict_prediction=1e-5)))
    s.LIMIT=s.JOB_LIMIT=float('inf');t=s.Task(990,0,2,'full');errors=0
-   while budget.used()<budget.cap-5:
+   while budget.used()<budget.cap-5 and time.time()<deadline():
     if (RUN/'PAUSE_REQUESTED').exists() or (OUT/'PAUSE_REQUESTED').exists():status('paused_by_user');return
     paths=list(OUT.glob('round_*/latest.npz'));src=max(paths,key=lambda p:p.stat().st_mtime) if paths else SRC
     number=len(list(OUT.glob('round_*')));phase=OUT/f'round_{number:03d}'

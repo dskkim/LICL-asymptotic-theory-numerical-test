@@ -13,7 +13,7 @@ Existing checkpoint versions are retained. The index lists currently accepted en
 - H_only_active_mask reproduces architecture.py mask_for('both'): V input-x rows, Q/K/V biases and output bias are zero. It identifies the implemented H-only constraint, not an assertion that each raw coordinate has a unique counterpart in Gamma theory. Query label row is observationally inactive because its input is zero.
 - Matched direct-ridge Gamma, predictions, data hashes/source paths, acceptance/convergence metadata and configuration when available. Original data files and initialization caches remain in their existing locations; source paths/hashes preserve linkage.
 
-Do not compare signed parameter means as a definitive measure. Factor rescaling/rotations can change raw magnitudes without changing the prediction. Raw factors, composite coefficients and retained contexts permit later norm and prediction-contribution/covariance analyses. No preferred statistic or equivalence between factor L2 and Gamma ridge is imposed here.
+Do not compare signed parameter means as a definitive measure. Factor rescaling/rotations can change raw magnitudes without changing the prediction. Raw factors, composite coefficients and retained contexts permit later norm and prediction-contribution/covariance analyses. No preferred statistic or equivalence between factor L2 and RLA is imposed here.
 
 All accepted jobs are exported, including pilot jobs outside the 56-model stage. Export count is not stage completion count. In-progress/failed checkpoints remain untouched at their original locations and are not labeled accepted by this exporter.
 

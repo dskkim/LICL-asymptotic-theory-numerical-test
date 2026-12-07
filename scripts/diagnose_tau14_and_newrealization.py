@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
 import numpy as np
 import psutil
 from scipy.optimize import minimize
-from licl.runtime.study import Study
+from licl.training.study import Study
 from licl.runtime.storage import save_json,save_npz
 from licl.runtime.locking import lock
 if __name__=='__main__':

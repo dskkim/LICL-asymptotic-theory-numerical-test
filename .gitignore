@@ -148,3 +148,5 @@ mlruns/
 
 # Local notification routing, not a research artifact.
 /experiments/theory_full_kqv_control/notification_destination.json
+
+/results/task_diversity/reproduced.*

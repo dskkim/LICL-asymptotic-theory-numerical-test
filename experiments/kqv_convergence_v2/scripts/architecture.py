@@ -12,11 +12,11 @@ def init_full(seed=301):
  p=original(D).init(jax.random.key(seed),jnp.zeros((1,2,31),dtype=jnp.float32))['params'];a=p['LinearSelfAttentionBlock_0'];parts=[np.concatenate([np.asarray(a[n]['kernel']),np.asarray(a[n]['bias'])[None]]).ravel() for n in ['query','key','value']]
  v=np.r_[*parts,np.asarray(p['Dense_0']['kernel']).ravel(),np.asarray(p['Dense_0']['bias'])].astype(float);save_npz(cache,parameters=v,parameter_hash=fingerprint([v]),seed=seed,model_d=D);return v,p
 
-from licl.models.affine import unpack_full
-from licl.models.affine import mask_for
+from licl.model.affine import unpack_full
+from licl.model.affine import mask_for
 
 def pred(v,G,q,jac=False):
- from licl.models.affine import pred as impl
+ from licl.model.affine import pred as impl
  return impl(v,G,q,jac,scale=C)
 
 class FullTask:

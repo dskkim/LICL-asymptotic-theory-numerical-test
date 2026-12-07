@@ -16,7 +16,7 @@ Conditional exact31-dimensional ridge solve for V's last row; optimize actual Q,
 
 Small-input forward comparison to literal paper block and full/conditional directional derivative tests are in validate(). Positive factor-L2 makes inactive factor rows' exact zero solution legitimate. Initial3000 iteration pilot archived; continuation capped240sec, 30000iterations. Checkpoint resume uses saved x. Certificate runs only when relative gradient<1e-3, with two seeded relative1e-3 perturbations, <=90sec each. Require both perturbed gradients<1e-3, relative objective change<1e-7 and ICL/IDG RMS<1e-3; no threshold relaxation. If initial gradient fails, no certification claim.
 
-Checkpoint and output: runs/theory_full_kqv_control_v1 (not Git). latest.npz contains Q,K,V, predictions and train hash; config.json has evaluation hashes. result.json compares single-dataset train/ICL/IDG MSE to accepted affine full and same-data Gamma ridge. One dataset cannot estimate E1. No ensemble expansion authorized.
+Checkpoint and output: runs/theory_full_kqv_control_v1 (not Git). latest.npz contains Q,K,V, predictions and train hash; config.json has evaluation hashes. result.json compares single-dataset train/ICL/IDG MSE to accepted affine full and same-data RLA. One dataset cannot estimate E1. No ensemble expansion authorized.
 
 Run from project root: `.venv/Scripts/python.exe -B -u experiments/theory_full_kqv_control/pilot.py`. Existing checkpoint resumes; archive results before a deliberate repeat. Graphs and compact results are exported with report.py.
 
