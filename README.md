@@ -4,11 +4,28 @@
 
 Reduced linear attention의 in-context learning 점근 이론이 예측하는 crossover 및 interpolation threshold에서의 일반화 오차 극댓값을 유한한 hyperparameter 값에서 검증한다. Reduced linear attention과 KQV 행렬을 학습 변수로 갖는 두 full linear attention 모델을 학습시켜 결과를 비교하고 분석한다.
 
+발표 자료는 `docs/`에 추가할 예정이다.
+
+## 목차
+
+- [핵심 그림](#main-figure)
+- [실행 환경과 그림 재현](#setup)
+- [학습 표본과 공통 평가 context 생성](#samples)
+- [세 모델의 예측함수와 최적화 방법](#models)
+- [IDG fluctuation error와 오차막대](#idg-error)
+- [Quick-check notebooks](#quick-check-notebooks)
+
+코드 실행을 바로 확인하려면 [Quick-check notebooks](#quick-check-notebooks)로 이동해 첫 번째 노트북을 실행한다.
+
+<a id="main-figure"></a>
+
 ## 핵심 그림 · Task diversity가 부족하고 context가 긴 영역에서의 예측 오차 변동
 
 ![κ=0.5, d=30, ℓ=9810에서 세 모델과 점근 이론의 IDG fluctuation error](results/figures/idg_fluctuation_error.png)
 
 Task diversity deficiency ($\kappa=k/d<1$)와 긴 context ($\ell\gg d$) 조건에서, IDG 일반화 오차 중 **최적화된 학습 파라미터의 분산에 의존하는 성분** $E_1$을 표본 복잡도 $\tau=n/d^2$에 따라 비교한다.
+
+<a id="setup"></a>
 
 ## 실행 환경과 그림 재현
 
@@ -25,11 +42,15 @@ py -3.12 -m venv .venv
 
 [그림 재현 코드](src/licl/analysis/idg.py)는 [pool별 측정값과 dataset ID](data/pools.csv)에서 49개 모델·$\tau$ 조합의 평균과 구간을 다시 계산한다. 이론선은 [점근식](src/licl/analysis/theory/vectorized.py)으로 계산한다. 출력 경로는 `results/figures/idg_fluctuation_error.png`이다.
 
+<a id="samples"></a>
+
 ## 1. 학습 표본과 공통 평가 context 생성
 
 - $d=30$, $k=15$, $\kappa=k/d=0.5$, $\ell=9810$, $\sigma=0.3$, $\alpha=\ell/d=327$, $\gamma=(1+\sigma^2)/\alpha=(1+\sigma^2)d/\ell=1/300$이다. 각 pool에 표준 가우시안 task 벡터 $k$개를 고정한다.
 - context마다 pool에서 task 벡터 $w$ 하나를 뽑고, 같은 $w$로 입력·라벨 쌍 $(x_i,y_i)$를 $\ell+1$개 생성한다. 각 입력은 $x_i\sim N(0,I_d/d)$이고 $y_i=x_i^\top w+\epsilon_i$, $\epsilon_i\sim N(0,\sigma^2)$이다. 앞의 $\ell$쌍은 입력과 라벨을 모두 보여주는 예시다. 마지막 쌍에서는 query $x_{\ell+1}$만 보여주고, 입력에서 가린 $y_{\ell+1}$은 예측의 정답으로 저장한다. 학습 dataset 하나는 이런 context $n$개로 구성한다.
 - Pool 번호 $b$, dataset 번호 $r$에 대해 pool의 난수 생성 seed는 $11001+b$, 학습 seed는 $2100000+10000b+100n+r$이다. IDG 평가에는 같은 pool에서 새로 생성한 context 4096개를 쓴다. 평가 seed를 $41001+b$로 고정하므로 같은 pool의 모델들은 동일한 query에 답한다. [표본 생성기](src/licl/training/data/contexts.py) · [context 압축](src/licl/training/data/compression.py) · [설정](configs/research.json)
+
+<a id="models"></a>
 
 ## 2. 세 모델의 예측함수와 최적화 방법
 
@@ -90,9 +111,11 @@ SVD를 직접 쓰는 이유는 작은 특잇값에서 볼 수 있다. 설계행�
 
 [재학습 코드](src/licl/training/replay.py)는 `data/pools.csv`에서 해당 dataset ID를 읽고, 공개 측정값과 재계산한 값을 함께 출력한다. `runs/public_replay/` 안의 출력 폴더 이름에는 모델명, 학습 context 수 $`n`$, pool 번호가 들어간다. 같은 명령을 다시 실행하면 저장된 체크포인트를 이어서 사용한다. 다른 solver를 비교할 때는 새 출력 경로를 사용한다. 공개 표본 전체를 계산하려면 `data/pools.csv`에 기록된 모델명, 표본 복잡도 $`\tau`$, pool 번호의 각 조합에 대해 실행한다.
 
+<a id="idg-error"></a>
+
 ## 3. IDG fluctuation error와 오차막대
 
-실험에서 고정한 task diversity는 $\kappa=0.5$이다. 서로 독립적으로 생성한 각 task pool $b$ 안에서는 task 벡터까지 고정하고 학습 dataset만 바꾼다. $\ell=9810$은 **한 context 안에서 query에 앞서 제공하는 예시 쌍의 수**이고, $M=4096$은 **한 pool에서 평가용으로 생성하는 IDG context의 수**이다. 각 모델은 context 하나에서 마지막 query의 라벨 하나를 예측한다. 같은 pool의 $R$개 모델을 같은 $M$개 context에 평가해, query마다 모델 간 예측 분산을 구한 뒤 이 $M$개 분산을 평균한다. context $j$에 대한 모델 $r$의 예측을 $f_{rj}$, $R$개 모델의 평균 예측을 $\bar f_j$라 두면 그림에 사용한 값은 다음과 같다.
+각 task pool에서 독립적인 학습 dataset $R$개를 생성해 모델을 하나씩 학습한다. 같은 task pool에서 평가용 context $M=4096$개를 새로 생성하고, 이 공통 표본에서 모든 모델의 예측을 비교한다. context $j$에 대한 모델 $r$의 예측을 $f_{rj}$, $R$개 모델의 평균 예측을 $\bar f_j$라 두면 그림에 사용한 값은 다음과 같다.
 
 $$
 \widehat E_{1,b}=\frac1M\sum_{j=1}^{M}\frac1{R-1}\sum_{r=1}^{R}(f_{rj}-\bar f_j)^2,
@@ -100,13 +123,13 @@ $$
 \widehat E_1=\frac1B\sum_{b=1}^{B}\widehat E_{1,b}.
 $$
 
-$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. $E_1$은 공통 context에서 **예측값의 분산**으로 추정한다. 특히 full KQV에서는 factor가 예측에 비선형으로 들어가므로 개별 파라미터의 분산을 단순 합산한 값과는 다르다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=3$이다. Affine의 $\tau=1.15$에서는 기존 3개 pool × 3개 dataset을 표시한다. 표본 확장에 대한 민감도를 확인할 수 있도록 [4×4 결과](https://github.com/dskkim/LICL-asymptotic-theory-numerical-test/tree/b00f18549881aef18494d7392c3a596bebf2042b)도 보존했다. Proxy 그림에서는 이 점의 95% 구간 상한(46.60)을 화살표 옆에 표시한다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
+$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. $E_1$은 공통 context에서 **예측값의 분산**으로 추정한다. 특히 full KQV에서는 factor가 예측에 비선형으로 들어가므로 개별 파라미터의 분산을 단순 합산한 값과는 다르다. 학습 수렴 속도와 오차막대 크기에 따라 각 지점에서 $B=R$을 3에서 6 사이로 선택했다. 오차막대는 pool 단위 95% bootstrap 구간이다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
 
-## 노트북 선택
+## Quick-check notebooks
 
 | 하고 싶은 일 | 사용할 노트북 |
 |---|---|
-| 저장된 pool별 데이터에서 발표 그림을 재현하고 모델·solver 소스와 재학습 계획을 확인 | [01_full_linear_attention](notebooks/01_full_linear_attention.ipynb) |
+| 저장된 기존 학습 결과 데이터로 일반화 오차 그래프를 재현하고 모델·solver 소스와 재학습 계획을 확인 | [quick_build_from_existing_data](notebooks/quick_build_from_existing_data.ipynb) |
 | 원하는 $\tau$, $B$, $R$과 solver를 지정해 소요 시간을 추정하고 직접 학습해 새 그림·CSV를 생성 | [02_configurable_idg_sweep](notebooks/02_configurable_idg_sweep.ipynb) |
 
 ### 입력한 τ 목록으로 직접 학습하기
@@ -124,10 +147,10 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 ### 저장된 결과를 재현하고 코드 살펴보기
 
 ~~~powershell
-.venv/Scripts/python.exe -m jupyter lab notebooks/01_full_linear_attention.ipynb
+.venv/Scripts/python.exe -m jupyter lab notebooks/quick_build_from_existing_data.ipynb
 ~~~
 
-[수업용 노트북](notebooks/01_full_linear_attention.ipynb)은 모델과 solver를 찾아보는 진입점이다. 위에서 설치한 가상환경을 커널로 선택하면 `from licl.training.study import Study`로 학습 코드를 직접 불러올 수 있다. 새 셀에서 `import inspect; print(inspect.getsource(Study.fit))`를 실행하면 현재 사용하는 solver 전환 코드를 볼 수 있다. 모델은 [model](src/licl/model), 데이터와 최적화는 [training](src/licl/training), 이론과 결과 분석은 [analysis](src/licl/analysis)에 있다.
+[수업용 노트북](notebooks/quick_build_from_existing_data.ipynb)은 모델과 solver를 찾아보는 진입점이다. 위에서 설치한 가상환경을 커널로 선택하면 `from licl.training.study import Study`로 학습 코드를 직접 불러올 수 있다. 새 셀에서 `import inspect; print(inspect.getsource(Study.fit))`를 실행하면 현재 사용하는 solver 전환 코드를 볼 수 있다. 모델은 [model](src/licl/model), 데이터와 최적화는 [training](src/licl/training), 이론과 결과 분석은 [analysis](src/licl/analysis)에 있다.
 
 최종 그림의 PNG와 PDF는 [results/figures](results/figures)에 모았다. 관측값과 초기화는 [data](data)에 있다. 데이터 생성은 Lu et al.의 [공식 구현](https://github.com/Pehlevan-Group/incontext-asymptotics-experiments)을 참조했다.
 
@@ -138,4 +161,4 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 .venv/Scripts/python.exe -m licl.analysis.spectrum
 ~~~
 
-첫 명령은 susceptibility와 세 κ의 비교를, 둘째 명령은 저장한 Jacobian 특잇값에서 계산한 양의 고유값과 rank 기록으로 Gauss–Newton 그림을 그린다. 모형별 Jacobian 구성과 수치 rank 기준은 [spectrum.py](src/licl/analysis/spectrum.py)에 있다. 발표 자료는 준비되면 `docs/`에 추가할 수 있다.
+첫 명령은 susceptibility와 세 κ의 비교를, 둘째 명령은 저장한 Jacobian 특잇값에서 계산한 양의 고유값과 rank 기록으로 Gauss–Newton 그림을 그린다. 모형별 Jacobian 구성과 수치 rank 기준은 [spectrum.py](src/licl/analysis/spectrum.py)에 있다.
