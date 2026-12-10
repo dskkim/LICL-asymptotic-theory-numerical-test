@@ -28,6 +28,18 @@ def main():
                         mfc="white" if small else color,ms=4,capsize=2.5,label=None if small else label)
     for threshold in (.5,1.):ax.axvline(threshold,ls=":",color=".55",lw=.8)
     ax.set(xlabel=r"Sample complexity $\tau=n/d^2$",ylabel=r"$(1+E_1/E_0)/\tau$",title="Landau susceptibility proxy",ylim=(0,None))
+    # Keep the full bootstrap intervals in the data and clip only the view.
+    top = 35
+    ax.set_ylim(0, top)
+    for row in rows:
+        upper = float(row["bootstrap_upper"])
+        if upper > top:
+            tau = float(row["tau"])
+            ax.plot(tau, top, marker="^", color=STYLES[row["model"]][1],
+                    markersize=5, clip_on=False)
+            ax.annotate(f"95% upper: {upper:.2f}", (tau, top),
+                        xytext=(6, -5), textcoords="offset points",
+                        va="top", fontsize=9)
     ax.grid(axis="y",alpha=.18)
     ax.legend(ncol=2,fontsize=9,frameon=False)
     for ext in ("png","pdf"):fig.savefig(out/("landau_susceptibility_proxy."+ext),dpi=230)
