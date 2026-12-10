@@ -1,9 +1,0 @@
-{
-  "state": "time_limit",
-  "time_cap_seconds": 6600,
-  "completed_64000": 9,
-  "completed_128000": 8,
-  "completed_256000": 0,
-  "incomplete": "d80 tau1.3",
-  "note": "Audit correction: launch version wrote its stage marker without checking the final interrupted model. Raw checkpoints and original status are preserved; future source checks the limit before marking a stage complete."
-}

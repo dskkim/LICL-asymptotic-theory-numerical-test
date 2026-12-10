@@ -1,7 +1,0 @@
-{
-  "pool_groups": 18,
-  "dataset_count": 72,
-  "max_identity_error": 7.105427357601002e-15,
-  "max_E1_unbiased_absolute_difference": 2.6293871968618987e-07,
-  "all_converged": true
-}

@@ -1,7 +1,0 @@
-{
-  "passed": true,
-  "feature_columns": 16369,
-  "forward_max_error": 1.7408297026122455e-13,
-  "function_space": "strict superset: unrestricted symmetric coefficient matrices vs rank<=2 matrices sharing a value vector",
-  "training_executed": false
-}

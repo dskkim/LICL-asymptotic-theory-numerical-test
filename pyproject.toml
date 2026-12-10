@@ -10,11 +10,8 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
-model = ["jax", "flax", "optax"]
 analysis = ["scipy", "matplotlib", "psutil", "pandas", "jupyter", "threadpoolctl"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-"softmax_icl._vendor.lu2025" = ["LICENSE", "NOTICE.md"]

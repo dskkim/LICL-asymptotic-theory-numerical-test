@@ -1,6 +1,0 @@
-{
-  "utc": "2026-11-12T03:50:21.025146+00:00",
-  "pid": 28800,
-  "action": "Set this pilot below normal, leave softmax unchanged",
-  "reason": "Softmax is allowed all eight CPUs; two-CPU affinity does not imply exclusive cores. Tau .5/.7 measured at normal priority; tau1 continuation and main below normal."
-}

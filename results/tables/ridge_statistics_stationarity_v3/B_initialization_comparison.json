@@ -1,9 +1,0 @@
-{
-  "full_prediction_RMS": {
-    "icl": 1.0752014036753945e-05,
-    "idg": 2.268020157430765e-06
-  },
-  "seed301": "conditional factor optimizer100 + conditional Newton34",
-  "seed302": "conditional factor optimizer245",
-  "both_stationary": true
-}

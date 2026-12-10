@@ -1,7 +1,0 @@
-{
-  "directional_gradient_relative_error": 2.44306435174643e-10,
-  "identity_factor_represents_exact_ridge": true,
-  "models": 6,
-  "total_seconds": 61.96799999999348,
-  "method": "Full-batch float64 L-BFGS-B on Gamma=A@B, exact effective-Gamma ridge; not same optimizer or architecture as original full model. Max90s/fit,600s total. No ensemble E1 estimate."
-}

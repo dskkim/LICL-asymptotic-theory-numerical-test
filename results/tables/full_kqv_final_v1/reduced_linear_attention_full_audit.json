@@ -1,9 +1,0 @@
-{
-  "models": 704,
-  "B": 8,
-  "R": 8,
-  "max_normal_residual": 1.743703953452084e-12,
-  "max_identity_error": 7.105427357601002e-15,
-  "eval_hashes_verified": true,
-  "pools_not_mixed": true
-}

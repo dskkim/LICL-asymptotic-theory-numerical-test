@@ -1,5 +1,0 @@
-{
-  "passed": true,
-  "max_difference": 0.0,
-  "comparison": "Eight reused v3 full endpoints; same per-pool EQ/E0/E1/MSE without retraining"
-}

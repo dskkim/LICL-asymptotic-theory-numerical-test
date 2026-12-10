@@ -1,9 +1,0 @@
-{
-  "datasets": 128,
-  "ridge_solves": 1024,
-  "all_hashes_verified": true,
-  "max_EQ_identity": 2.1316282072803006e-14,
-  "max_normal_equation_residual": 1.5948892556724771e-12,
-  "sum_job_seconds": 236.3090000002412,
-  "bootstrap": "50000 jointly resampled pools; entire tau vectors retained; finite-R variability included at cluster level; no context pseudoreplication"
-}

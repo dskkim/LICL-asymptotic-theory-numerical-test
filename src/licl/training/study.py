@@ -49,7 +49,7 @@ class Study:
  def init_affine(self):
   dest=self.run/'initialization_affine.npz'
   if not dest.exists():
-   src=self.root/'runs/stationary_full_sweep_v4/initializations/original_initialization_301.npz'
+   src=self.root/'data/affine_init301.npz'
    import shutil
    shutil.copy2(src,dest);save_json(self.run/'initialization_source.json',dict(source=str(src),sha256=hashlib.sha256(src.read_bytes()).hexdigest(),seed=self.c['init_seed']))
   return self.load(dest)['parameters']
@@ -149,6 +149,9 @@ class Study:
   z,ev=self.inputs(n,b,r)
   if model=='reduced_linear_attention':return self.ridge(n,b,r,z,ev)
   opt,x=self.setup(model,z);cp=out/'baseline/latest.npz'
+  if model=='theory_full' and not cp.exists():
+   from licl.training.optimization.q_first import initialize_q_first
+   initialize_q_first(opt,x,out,z,self.hash)
   if cp.exists():x=self.load(cp)['x']
   x,m,pp,elapsed=self.fit(model,z,ev,x,out/'baseline',min(seconds,max(0.,self.job_end-time.monotonic())) );checks=[]
   if m['gradient_relative']<self.c['gradient_relative'] and not (self.run/'PAUSE_REQUESTED').exists():

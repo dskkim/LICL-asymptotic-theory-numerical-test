@@ -1,6 +1,0 @@
-# Matched tau=0.3 extension
-User authorized 2026-11-23. Adds n270, B8/R8 for all three models (192 endpoints). Original 11-tau results unchanged. Same pool/train/evaluation seed convention, actual shared data and hash verification, initialization301, factor L2=1e-6, Gamma ridge3e-5 and certification thresholds. CPU6,7, BLAS1, below-normal priority; original affine CPU4,5 and extra affine CPU2 continue. Serial architecture execution avoids CPU overlap; common data lock prevents write races. Only n270 canonical paths are added. Per full model first pass30min then deferred recovery with cumulative active4h including certificates; downtime excluded. Unexpected restarts reuse accepted results and checkpoints. Failures remain missing, never silently dropped from the target. Original and extension pause sentinels honored.
-
-Run: `.venv/Scripts/python.exe -B -u experiments/full_kqv_tau03_v1/run.py`
-Report: `.venv/Scripts/python.exe -B experiments/full_kqv_final_v1/report.py --include-tau03`
-Combined reports saved separately under results/{tables,figures}/full_kqv_tau03_combined. Matched complete-pool ensembles only; B8/R8 target, pool bootstrap only B>=4. A lower-tau point tests curve shape, not a presupposed peak. Affine extra20:00 deadline does not apply to this separately authorized extension.
