@@ -90,9 +90,10 @@ class Study:
    save_npz(checkpoint,x=xx,**params,config_hash=self.hash,train_hash=z['hash']);save_npz(out/'predictions.npz',**pp,train_hash=z['hash'],**{sp+'_hash':ev[sp]['hash'] for sp in ev})
    if hasattr(self,'budget_path'):save_json(self.budget_path,dict(active_seconds_used=self.budget_prior+time.monotonic()-self.budget_start,updated=time.time()))
    save_json(out/'history.json',history);save_json(out/'status.json',m);last_save=time.monotonic();return m,pp
-  initial,_=snap(x,'initial');reason='phase_budget';method='L-BFGS-B'
+  initial,_=snap(x,'initial');reason='phase_budget';methods=getattr(self,'fit_methods',('L-BFGS-B','trust-krylov'))
   try:
    for cycle in range(30):
+    method=methods[cycle % len(methods)]
     check();phase_end=min(end,time.monotonic()+60)
     def fun(xx):check();return opt.fun(xx)
     def cb(xx):
@@ -101,11 +102,15 @@ class Study:
      if time.monotonic()-last_save>20:snap(last,method)
      if time.monotonic()>=phase_end:raise Stop('optimizer_slice')
     kw={};options=dict(maxiter=200000,maxfun=1000000,maxcor=30,maxls=40,ftol=1e-15,gtol=1e-8)
-    if method=='trust-krylov':
+    if method in ('trust-krylov','damped-newton'):
      options=dict(maxiter=10000,gtol=1e-8,initial_trust_radius=.1,max_trust_radius=10.)
      kw={'hess':lambda xx:reduced_hessian(opt,xx)/opt.lam} if model=='affine_full' else {'hessp':opt.hp}
+    algorithm=method
+    if method=='damped-newton':
+     from licl.training.optimization.damped_newton import damped_newton
+     algorithm=damped_newton
     try:
-     res=minimize(fun,last,jac=True,method=method,callback=cb,options=options,**kw);last=res.x.copy()
+     res=minimize(fun,last,jac=True,method=algorithm,callback=cb,options=options,**kw);last=res.x.copy()
     except Stop:
      if (self.run/'PAUSE_REQUESTED').exists():raise
     m,_=snap(last,method)
@@ -123,7 +128,6 @@ class Study:
       if time.monotonic()-last_save>20:snap(last,'block_svd')
      m,_=snap(last,'block_svd')
      if m['gradient_relative']<1e-4:reason='gradient_candidate';break
-    method='trust-krylov' if method=='L-BFGS-B' else 'L-BFGS-B'
   except Stop as e:reason=str(e)
   m,pp=snap(last,'end');save_json(out/'outcome.json',dict(reason=reason,elapsed=time.monotonic()-start,initial_objective=initial['objective'],**m));return last,m,pp,time.monotonic()-start
  def ridge(self,n,b,r,z,ev):

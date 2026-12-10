@@ -11,7 +11,7 @@ dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]
 model = ["jax", "flax", "optax"]
-analysis = ["scipy", "matplotlib", "psutil", "pandas", "jupyter"]
+analysis = ["scipy", "matplotlib", "psutil", "pandas", "jupyter", "threadpoolctl"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
