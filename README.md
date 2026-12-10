@@ -37,7 +37,7 @@ py -3.12 -m venv .venv
 
 | 모델 | 한 context에 대한 예측 $`\hat y_{\ast}`$ |
 |---|---|
-| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\frac{1}{\ell}\sum_{i=1}^{\ell}\left(d y_i x_i^\top,\;y_i^2\right)^\top`$ |
+| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\frac{1}{\ell}\sum_{i=1}^{\ell}\left(d y_i x_i^\top\quad y_i^2\right)^\top`$ |
 | Bias-free full KQV | $`\dfrac{\ell+1}{\ell}q^\top QK^\top Gv`$, 여기서 $`v`$는 label 출력을 읽는 value 벡터 |
 | Affine full KQV | $`\dfrac{\ell+1}{\sqrt{d}}\tilde{q}^\top \tilde{Q}\tilde{K}^\top\tilde G V r+b_{\rm out}`$, 여기서 $`r`$은 readout 벡터, $`b_{\rm out}`$은 출력 bias |
 
@@ -48,7 +48,7 @@ L(\theta)=\frac{1}{n}\sum_{j=1}^n(\hat y_j-y_j)^2+\frac{\lambda}{2}\lVert\theta\
 $$
 
 - **Reduced linear attention**에서는 $\theta=\mathrm{vec}(\Gamma)$이고, 위 표기의 $\lambda=2\lambda_{\rm theory}/d=1.333\ldots\times10^{-6}$이다. 이론에서 사용하는 계수는 $\lambda_{\rm theory}=2\times10^{-5}$이다.
-- **두 full KQV 모델**에서는 $\lambda=\lambda_{\rm NN}=10^{-6}$이다. Bias-free는 $(Q,K,v)$에, Affine은 $(Q,K,V,r,b_{\rm out})$에 penalty를 건다. 따라서 같은 수치의 $\lambda$도 reduced 모델과 full 모델에서 서로 다른 파라미터를 정규화한다. [Affine 모델의 재현용 초기값](data/affine_init301.npz)
+- **두 full KQV 모델**에서는 $\lambda=\lambda_{\rm NN}=10^{-6}$이다. Bias-free는 $(Q,K,v)$에, Affine은 $(\tilde{Q},\tilde{K},V,r,b_{\rm out})$에 penalty를 건다. 따라서 같은 수치의 $\lambda$도 reduced 모델과 full 모델에서 서로 다른 파라미터를 정규화한다. [Affine 모델의 재현용 초기값](data/affine_init301.npz)
 
 ### 선형 블록을 먼저 푸는 단계
 
