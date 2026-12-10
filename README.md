@@ -80,7 +80,7 @@ $$
 \widehat E_1=\frac1B\sum_{b=1}^{B}\widehat E_{1,b}.
 $$
 
-$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. $E_1$은 공통 context에서 **예측값의 분산**으로 추정한다. 특히 full KQV에서는 factor가 예측에 비선형으로 들어가므로 개별 파라미터의 분산을 단순 합산한 값과는 다르다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=3$이다. Affine의 $\tau=1.15$에서는 pool마다 4개 dataset을 사용했다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
+$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. $E_1$은 공통 context에서 **예측값의 분산**으로 추정한다. 특히 full KQV에서는 factor가 예측에 비선형으로 들어가므로 개별 파라미터의 분산을 단순 합산한 값과는 다르다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=3$이다. Affine의 $\tau=1.15$에서는 4개 pool에서 각각 4개 dataset을 사용했다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
 
 ## 노트북 선택
 
