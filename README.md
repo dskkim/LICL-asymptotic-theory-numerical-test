@@ -15,7 +15,7 @@ Reduced linear attention의 in-context learning 점근 이론이 예측하는 cr
 - [IDG fluctuation error와 오차막대](#idg-error)
 - [Quick-check notebooks](#quick-check-notebooks)
 
-코드 실행을 바로 확인하려면 [Quick-check notebooks](#quick-check-notebooks)로 이동해 첫 번째 노트북을 실행한다.
+코드 실행을 바로 확인하려면 [Quick-check notebooks](#quick-check-notebooks)로 이동해 두 노트북 중 하나를 실행한다. 첫 번째는 저장된 결과로 핵심 그림을 재현하고, 두 번째는 조건을 지정해 모델을 직접 학습하는 데 사용한다.
 
 <a id="main-figure"></a>
 
