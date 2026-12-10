@@ -37,7 +37,7 @@ py -3.12 -m venv .venv
 
 | 모델 | 한 context에 대한 예측 $`\hat y_{\ast}`$ |
 |---|---|
-| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\ell^{-1}\sum_{i=1}^{\ell}(d x_i y_i,y_i^2)`$ |
+| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\frac{1}{\ell}\sum_{i=1}^{\ell}\left(d y_i x_i^\top,\;y_i^2\right)^\top`$ |
 | Bias-free full KQV | $`\dfrac{\ell+1}{\ell}q^\top QK^\top Gv`$, 여기서 $`v`$는 label 출력을 읽는 value 벡터 |
 | Affine full KQV | $`\dfrac{\ell+1}{\sqrt{d}}\tilde{q}^\top \tilde{Q}\tilde{K}^\top\tilde G V r+b_{\rm out}`$, 여기서 $`r`$은 readout 벡터, $`b_{\rm out}`$은 출력 bias |
 
