@@ -130,18 +130,18 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 | 하고 싶은 일 | 사용할 노트북 |
 |---|---|
 | 저장된 기존 학습 결과 데이터로 일반화 오차 그래프를 재현하고 모델·solver 소스와 재학습 계획을 확인 | [quick_build_from_existing_data](notebooks/quick_build_from_existing_data.ipynb) |
-| 원하는 $\tau$, $B$, $R$과 solver를 지정해 소요 시간을 추정하고 직접 학습해 새 그림·CSV를 생성 | [02_configurable_idg_sweep](notebooks/02_configurable_idg_sweep.ipynb) |
+| 원하는 $\tau$, $B$, $R$과 solver를 지정해 소요 시간을 추정하고 직접 학습해 새 그림·CSV를 생성 | [configurable_idg_sweep](notebooks/configurable_idg_sweep.ipynb) |
 
 ### 입력한 τ 목록으로 직접 학습하기
 
-[02_configurable_idg_sweep.ipynb](notebooks/02_configurable_idg_sweep.ipynb)의 첫 셀에 `TAUS`, pool 수 `B`, pool당 dataset 수 `R`을 지정한다. 기본값은 견적 모드다. 기록된 수렴 모델의 계산시간과 현재 컴퓨터에서 측정한 context 생성 속도로 예상 시간을 확인한 뒤 `RUN_TRAINING=True`로 바꿔 실행한다. 같은 설정으로 다시 실행하면 인증된 모델을 재사용한다. 결과 PNG와 CSV는 노트북이 출력하는 `runs/notebook_sweeps/…/reports/` 경로에 저장된다.
+[configurable_idg_sweep.ipynb](notebooks/configurable_idg_sweep.ipynb)의 첫 셀에 `TAUS`, pool 수 `B`, pool당 dataset 수 `R`을 지정한다. 기본값은 견적 모드다. 기록된 수렴 모델의 계산시간과 현재 컴퓨터에서 측정한 context 생성 속도로 예상 시간을 확인한 뒤 `RUN_TRAINING=True`로 바꿔 실행한다. 같은 설정으로 다시 실행하면 인증된 모델을 재사용한다. 결과 PNG와 CSV는 노트북이 출력하는 `runs/notebook_sweeps/…/reports/` 경로에 저장된다.
 
 - `DIRECT="auto"`는 Cholesky 풀이와 잔차 검사를 먼저 하고 필요하면 SVD를 사용한다.
 - `OPTIMIZER="auto"`는 L-BFGS, Trust-region Krylov, damped Newton을 구간별로 적용하고 gradient 기준에 도달하면 교란 검증으로 넘어간다. 각 방법을 단독으로 선택할 수도 있다.
 - 연구 설정의 $d=30,\ell=9810$에서 새 표본을 학습한다. 작은 실행 예제는 노트북 안의 `demo` 설정을 사용한다. IDG 그림의 각 점은 선택한 $B\times R$개 결과가 모두 통과했을 때 표시한다.
 
 ~~~powershell
-.venv/Scripts/python.exe -m jupyter lab notebooks/02_configurable_idg_sweep.ipynb
+.venv/Scripts/python.exe -m jupyter lab notebooks/configurable_idg_sweep.ipynb
 ~~~
 
 ### 저장된 결과를 재현하고 코드 살펴보기
