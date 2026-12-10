@@ -9,7 +9,7 @@ from licl.runtime.storage import save_json
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-MODEL = "theory_full"
+from licl.training.study import BIAS_FREE_MODEL as MODEL
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
@@ -32,7 +32,8 @@ def main():
     print(f"{args.model}, tau={args.tau}, pool={args.pool}, datasets={datasets}, recorded E1={row['E1_pool']}",flush=True)
     if args.plan:return
     n=round(900*args.tau)
-    run=ROOT/"runs"/"public_replay"/f"{args.model}_n{n}_pool{args.pool}"
+    run_model=MODEL if args.model=="bias_free" else args.model
+    run=ROOT/"runs"/"public_replay"/f"{run_model}_n{n}_pool{args.pool}"
     run.mkdir(parents=True,exist_ok=True)
     config=read(ROOT/"configs/research.json")
     config.update(run_id=str(run.relative_to(ROOT/"runs")),joint_zero=False)

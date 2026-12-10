@@ -45,6 +45,8 @@ def configure(taus, B, R, models=tuple(LABELS), direct="auto", optimizer="auto",
         cfg.update(ell=48,affine_scale=49/np.sqrt(30),bias_free_scale=49/48,lambda_nn=.01)
     cfg.update(evaluation_M=evaluation_M,joint_zero=False,policy=optimizer,direct=direct,
                profile=profile,recovery_cap_seconds=model_hours*3600)
+    if "bias_free" in models:
+        cfg["bias_free_solver"]=MODEL
     ident=hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()[:12]
     directory=ROOT/"runs/notebook_sweeps"/ident
     directory.mkdir(parents=True,exist_ok=True)
@@ -62,6 +64,8 @@ def configure(taus, B, R, models=tuple(LABELS), direct="auto", optimizer="auto",
 def estimate(plan):
     st,ns,B,R,models=plan
     with (PUBLIC/'training_times.csv').open() as f:records=list(csv.DictReader(f))
+    if "bias_free" in models:
+        print("Bias-free timing references use the historical conditional-v algorithm.")
     total=0.
     for model,n in itertools.product(models,ns):
         row=min((r for r in records if r['model']==model),key=lambda r:abs(int(r['n'])-n))

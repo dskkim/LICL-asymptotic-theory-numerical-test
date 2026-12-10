@@ -38,9 +38,9 @@ class ReorganizationTests(unittest.TestCase):
      with lock(p/'lock',False):pass
  def test_checkpoint_resume(self):
   from scipy.optimize import minimize
-  from licl.training.optimization.bias_free import Curvature
-  rng=np.random.default_rng(5);Z=rng.normal(size=(8,4,4));G=Z@Z.transpose(0,2,1)/4;q=rng.normal(size=(8,4));y=rng.normal(size=8);x=rng.normal(size=32)*.1
-  opt=Curvature(G,q,y,1.1,.01)
+  from licl.training.optimization.bias_free import ConditionalQuery
+  rng=np.random.default_rng(5);Z=rng.normal(size=(8,4,4));G=Z@Z.transpose(0,2,1)/4;q=rng.normal(size=(8,4));y=rng.normal(size=8);x=rng.normal(size=20)*.1
+  opt=ConditionalQuery(G,q,y,1.1,.01)
   a=minimize(opt.fun,x,jac=True,method='L-BFGS-B',options=dict(maxiter=3))
   with tempfile.TemporaryDirectory() as td:
    p=pathlib.Path(td)/'checkpoint.npz';save_npz(p,x=a.x);saved=np.load(p)['x']

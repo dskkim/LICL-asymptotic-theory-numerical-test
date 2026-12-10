@@ -54,7 +54,9 @@ $$
 
 **Reduced linear attention.** 설계행렬 $H$의 행 수는 학습 context 수 $n=\tau d^2$, 열 수는 feature 수 $p=d(d+1)=930$이다. 양의 ridge를 포함하는 손실의 Hessian $(2/n)H^\top H+\lambda I_p$는 양의 정부호다. $n\ge p$이면 이에 비례하는 $p\times p$ 행렬을 Cholesky 분해하고, $n<p$이면 같은 해를 주는 $n\times n$ 쌍대 방정식을 풀어 계산량을 줄인다. 노트북의 `DIRECT="auto"`는 Cholesky 풀이가 실패하거나 정규방정식의 상대 잔차가 기준에 미달하면 $H$를 직접 SVD로 분해한다.
 
-**Bias-free full KQV.** 기존 실험에서 ‘Q 우선’은 초기조건을 구성한 직후의 블록 업데이트를 가리킨다. 실제 초기화에서는 $Q,K$를 생성하고 $Q$의 마지막 행을 0으로 둔 뒤, **학습 데이터로 $v$ 전체의 조건부 ridge 해를 먼저 계산**한다. 그 해에서 입력에 해당하는 $v_{1:d}$는 0으로 덮어쓰고 마지막 label 성분 $v_{d+1}$은 계산된 값을 유지한다. 이 $v$와 초기 $K$를 고정해 $Q$를 푼다. 그 뒤 외부 optimizer가 새 $Q,K$를 제안할 때마다, 그 점의 손실과 gradient를 계산하기 전에 **$v$**의 조건부 최소점을 Cholesky로 구한다. 별도의 교대 업데이트 단계에서는 현재 $v$를 고정하고 **$Q$ 다음 $K$**의 선형 문제를 각각 SVD로 푼다. [초기화](src/licl/training/optimization/q_first.py) · [목적함수 평가](src/licl/training/optimization/bias_free.py) · [교대 업데이트](src/licl/training/study.py)
+**Bias-free full KQV의 새 학습.** 외부 optimizer는 $K,v$만 업데이트한다. 초기 $K$는 기존 seed에서 생성하고 $v=(0,\ldots,0,1)^\top$로 둔다. 첫 평가부터 모든 후보점·line search·수렴 교란 검사에서 해당 $K,v$를 고정하고 $Q$의 조건부 ridge 선형방정식을 푼다. 이렇게 얻은 $Q^\star(K,v)$를 대입한 목적함수를 최소화한다. L-BFGS-B, Trust-region Krylov, damped Newton이 같은 평가 함수를 사용한다. 두 곡률 기반 방법에는 조건부 해의 변화까지 포함한 Hessian-vector product를 제공한다. [조건부 Q 풀이](src/licl/training/optimization/bias_free.py)
+
+**발표 그림에 사용된 기존 학습.** 저장된 Bias-free 측정값은 초기화에서 데이터로 $v$를 푼 뒤 입력 성분을 0으로 덮어쓰고 $Q$를 먼저 업데이트한 실험에서 얻었다. 이후 외부 optimizer는 $Q,K$를 업데이트하고 매 평가에서 $v$를 풀었다. 저장된 데이터로 그림을 재현할 수 있다. 당시 방식 자체를 재실행하려면 [기존 버전 5a86036](https://github.com/dskkim/LICL-asymptotic-theory-numerical-test/tree/5a86036)을 사용한다. 현재 노트북과 재학습 명령은 새 방식 전용 경로에 Bias-free 결과를 저장한다.
 
 **Affine full KQV.** 외부 optimizer가 $\tilde{K},V,r$을 제안할 때마다 **$\tilde{Q}$와 출력 bias**의 조건부 최소점을 기본적으로 SVD로 함께 구한 뒤 손실과 gradient를 계산한다. [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
 
@@ -81,7 +83,7 @@ SVD를 직접 쓰는 이유는 작은 특잇값에서 볼 수 있다. 설계행�
 .venv/Scripts/python.exe -m licl.training.replay --model affine_full --tau 0.50 --pool 0
 ~~~
 
-[재학습 코드](src/licl/training/replay.py)는 `pools.csv`의 dataset ID를 사용한다. 출력은 `runs/public_replay/` 아래 모델·$n$·pool별 폴더에 저장한다. 마지막에는 재계산한 $E_1$과 공개 측정값을 함께 출력한다. 같은 명령은 기존 체크포인트를 이어서 사용한다. **solver를 바꿔 비교할 때에는 별도의 저장소 사본이나 새 출력 폴더에서 시작**해야 이전 solver의 완료 결과를 읽는 일을 피할 수 있다. Full 모델은 벽시계 시간으로 solver를 전환하고 수치 수렴을 판정하므로, 하드웨어가 달라지면 최종 예측에 차이가 생길 수 있다. 전체 그림의 학습을 재현하려면 `pools.csv`에 있는 각 모델·$\tau$·pool 조합에 같은 명령을 적용한다.
+[재학습 코드](src/licl/training/replay.py)는 `pools.csv`의 dataset ID를 사용한다. 출력은 `runs/public_replay/` 아래 모델·$n$·pool별 폴더에 저장한다. 마지막에는 재계산한 $E_1$과 공개 측정값을 함께 출력한다. 같은 명령은 기존 체크포인트를 이어서 사용한다. **solver를 바꿔 비교할 때에는 별도의 저장소 사본이나 새 출력 폴더에서 시작**해야 이전 solver의 완료 결과를 읽는 일을 피할 수 있다. Full 모델은 벽시계 시간으로 solver를 전환하고 수치 수렴을 판정하므로, 하드웨어가 달라지면 최종 예측에 차이가 생길 수 있다. 당시 버전에서 전체 그림의 학습을 재현하려면 `pools.csv`에 있는 각 모델·$\tau$·pool 조합에 같은 명령을 적용한다.
 
 ## 3. IDG fluctuation error와 오차막대
 
@@ -109,7 +111,7 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 - `DIRECT="auto"`는 Cholesky 풀이와 잔차 검사를 먼저 하고 필요하면 SVD를 사용한다.
 - `OPTIMIZER="auto"`는 L-BFGS, Trust-region Krylov, damped Newton을 구간별로 적용하고 gradient 기준에 도달하면 교란 검증으로 넘어간다. 각 방법을 단독으로 선택할 수도 있다.
 - 연구 설정의 $d=30,\ell=9810$에서 새 표본을 학습한다. 작은 실행 예제는 노트북 안의 `demo` 설정을 사용한다. IDG 그림의 각 점은 선택한 $B\times R$개 결과가 모두 통과했을 때 표시한다.
-- 독립 Windows 가상환경에서 demo의 두 표본 수($n=1,2$), $B=R=2$, 세 모델을 빈 캐시부터 실행했다. 24개 fit이 수렴했고 [검증용 6개 점](data/notebook_demo.csv)을 얻었다. 이 작은 예제는 실행 확인용이다.
+- 기존 학습 버전의 독립 Windows 가상환경에서 demo의 두 표본 수($n=1,2$), $B=R=2$, 세 모델을 빈 캐시부터 실행했다. 24개 fit이 수렴했고 [검증용 6개 점](data/notebook_demo.csv)을 얻었다. 이 작은 예제는 실행 확인용이다.
 
 ~~~powershell
 .venv/Scripts/python.exe -m jupyter lab notebooks/02_configurable_idg_sweep.ipynb

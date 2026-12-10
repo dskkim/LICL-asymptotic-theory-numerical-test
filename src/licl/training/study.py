@@ -11,8 +11,9 @@ from licl.model.bias_free import predict as bias_predict
 from licl.model.reduced_linear_attention import features_from_gram,ridge_cholesky
 from licl.training.optimization.variable_projection import Conditional
 from licl.training.optimization.schur import reduced_hessian
-from licl.training.optimization.bias_free import Curvature
-from licl.training.optimization.ridge_block import ridge_block_solve
+from licl.training.optimization.bias_free import ConditionalQuery
+
+BIAS_FREE_MODEL = "bias_free_conditional_q_v1"
 
 def normalize_config(config):
     if "models" not in config:
@@ -20,6 +21,8 @@ def normalize_config(config):
     return dict(config, models=[normalize_model(m) for m in config["models"]])
 
 def normalize_model(name):
+    if name in ("theory_full", "bias_free"):
+        return BIAS_FREE_MODEL
     return "reduced_linear_attention" if name == "Gamma_ridge" else name
 
 class Stop(Exception):pass
@@ -59,7 +62,12 @@ class Study:
    t=type('Task',(),{})();t.G=G;t.q=q;t.y=y;t.n=len(y);t.mask=np.ones(2911,bool)
    opt=Conditional(t,scale=self.c['affine_scale'],lam=self.c['lambda_nn']);x=self.init_affine()[opt.free]
   else:
-   opt=Curvature(G[:,:31,:31],q[:,:31],y,self.c['bias_free_scale'],self.c['lambda_nn']);rng=np.random.default_rng(self.c['init_seed']);Q=rng.normal(size=(31,31))/np.sqrt(31);K=rng.normal(size=(31,31))/np.sqrt(31);Q[-1]=0;x=np.r_[Q.ravel(),K.ravel()]
+   opt=ConditionalQuery(G[:,:31,:31],q[:,:31],y,self.c['bias_free_scale'],self.c['lambda_nn'])
+   rng=np.random.default_rng(self.c['init_seed'])
+   rng.normal(size=(31,31))  # Preserve the original seed stream for K.
+   K=rng.normal(size=(31,31))/np.sqrt(31)
+   v=np.zeros(31);v[-1]=1.
+   x=np.r_[K.ravel(),v]
   return opt,x
  def metrics(self,model,opt,x,z,ev):
   a=opt.evaluate(x);lam=self.c['lambda_nn']
@@ -75,7 +83,11 @@ class Study:
   return m,pp,params
  def fit(self,model,z,ev,x,out,seconds):
   out.mkdir(parents=True,exist_ok=True);opt,_=self.setup(model,z);checkpoint=out/'latest.npz'
-  if checkpoint.exists():x=self.load(checkpoint)['x']
+  if checkpoint.exists():
+   saved=self.load(checkpoint)
+   if saved['x'].shape!=x.shape or str(saved['config_hash'])!=self.hash or str(saved['train_hash'])!=str(z['hash']):
+    raise ValueError('Checkpoint coordinates, configuration or training data do not match')
+   x=saved['x']
   start=time.monotonic();end=start+seconds;count=0;last=x.copy();last_save=0.;history=[]
   prior_history=out/'history.json'
   if prior_history.exists():
@@ -99,6 +111,11 @@ class Study:
     def cb(xx):
      nonlocal last,count
      last=xx.copy();count+=1
+     if isinstance(opt,ConditionalQuery):
+      _,_,Q,K,v,g=opt.evaluate(last)
+      norm=np.sqrt(np.sum(Q*Q)+np.sum(K*K)+v@v)
+      if np.linalg.norm(g)<1e-4*max(opt.lam*norm,1e-12):
+       raise Stop('gradient_candidate')
      if time.monotonic()-last_save>20:snap(last,method)
      if time.monotonic()>=phase_end:raise Stop('optimizer_slice')
     kw={};options=dict(maxiter=200000,maxfun=1000000,maxcor=30,maxls=40,ftol=1e-15,gtol=1e-8)
@@ -115,19 +132,6 @@ class Study:
      if (self.run/'PAUSE_REQUESTED').exists():raise
     m,_=snap(last,method)
     if m['gradient_relative']<1e-4:reason='gradient_candidate';break
-    if model=='theory_full':
-     for j in range(20):
-      check();ob,_,Q,K,v,_=opt.evaluate(last);M=Q@K.T;u,sv,vt=np.linalg.svd(M,full_matrices=False);nuc=sv.sum();nv=v@v
-      if nuc>0 and nv>0:
-       scale=(nv/nuc)**(1/3);trial=np.r_[(u*np.sqrt(scale*sv)).ravel(),(vt.T*np.sqrt(scale*sv)).ravel()]
-       if opt.evaluate(trial)[0]<=ob:last=trial
-      ob,_,Q,K,v,_=opt.evaluate(last);right=opt.G@v;fac=opt.c;a=len(opt.y)*opt.lam/2
-      Qn=ridge_block_solve((fac*opt.q[:,:,None]*(right@K)[:,None,:]).reshape(len(opt.y),-1),opt.y,a).reshape(31,31)
-      Kn=ridge_block_solve((fac*right[:,:,None]*(opt.q@Qn)[:,None,:]).reshape(len(opt.y),-1),opt.y,a).reshape(31,31)
-      trial=np.r_[Qn.ravel(),Kn.ravel()];assert opt.evaluate(trial)[0]<=ob+1e-12*max(ob,1e-12);last=trial;count+=1
-      if time.monotonic()-last_save>20:snap(last,'block_svd')
-     m,_=snap(last,'block_svd')
-     if m['gradient_relative']<1e-4:reason='gradient_candidate';break
   except Stop as e:reason=str(e)
   m,pp=snap(last,'end');save_json(out/'outcome.json',dict(reason=reason,elapsed=time.monotonic()-start,initial_objective=initial['objective'],**m));return last,m,pp,time.monotonic()-start
  def ridge(self,n,b,r,z,ev):
@@ -149,10 +153,9 @@ class Study:
   z,ev=self.inputs(n,b,r)
   if model=='reduced_linear_attention':return self.ridge(n,b,r,z,ev)
   opt,x=self.setup(model,z);cp=out/'baseline/latest.npz'
-  if model=='theory_full' and not cp.exists():
-   from licl.training.optimization.q_first import initialize_q_first
-   initialize_q_first(opt,x,out,z,self.hash)
-  if cp.exists():x=self.load(cp)['x']
+  if model==BIAS_FREE_MODEL and not cp.exists():
+   _,_,Q,K,v,_=opt.evaluate(x)
+   save_npz(out/'initial_factors.npz',Q=Q,K=K,value=v,train_hash=z['hash'],config_hash=self.hash)
   x,m,pp,elapsed=self.fit(model,z,ev,x,out/'baseline',min(seconds,max(0.,self.job_end-time.monotonic())) );checks=[]
   if m['gradient_relative']<self.c['gradient_relative'] and not (self.run/'PAUSE_REQUESTED').exists():
    for j in range(2):
