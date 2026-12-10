@@ -8,7 +8,7 @@ Reduced linear attention의 in-context learning 점근 이론이 예측하는 cr
 
 ![κ=0.5에서 점근 이론과 세 모델의 IDG fluctuation error. 오른쪽은 crossover 확대.](results/figures/idg_fluctuation_error.png)
 
-가로축은 $\tau=n/d^2$, 세로축은 IDG 일반화 오차 중 **학습 데이터셋에 따라 예측이 달라지는 성분** $E_1$이다. 점선은 점근 이론, 기호는 측정한 표본 평균이다. 오른쪽 패널은 $\tau=\kappa=0.5$ 부근을 확대한다. Bias-free full KQV에서는 $\tau=1.05$에서 양옆보다 평균이 낮고, Affine full KQV에서는 측정한 지점 중 $\tau=1.15$의 평균이 가장 높다. 이 그림의 affine 1.15는 수렴한 3 pools × 3 datasets를 사용했다.
+가로축은 $\tau=n/d^2$, 세로축은 IDG 일반화 오차 중 **학습 데이터셋에 따라 예측이 달라지는 성분** $E_1$이다. 점선은 점근 이론, 기호는 측정한 표본 평균이다. 오른쪽 패널은 $\tau=\kappa=0.5$ 부근을 확대한다. Bias-free full KQV에서는 $\tau=1.05$에서 양옆보다 평균이 낮고, Affine full KQV에서는 측정한 지점 중 $\tau=1.15$의 평균이 가장 높다. 이 그림의 affine 1.15는 수렴한 3 pools × 4 datasets를 사용했다.
 
 ## 실행 환경과 그림 재현
 
@@ -72,7 +72,7 @@ $$
 \widehat E_1=\frac1B\sum_{b=1}^{B}\widehat E_{1,b}.
 $$
 
-$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=R=3$이다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
+$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=3$이다. Affine의 $\tau=1.15$에서는 pool마다 4개 dataset을 사용했다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
 
 ## 입력한 τ 목록으로 직접 학습하는 노트북
 
