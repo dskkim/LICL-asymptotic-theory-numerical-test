@@ -29,7 +29,7 @@ py -3.12 -m venv .venv
 
 - $d=30$, $k=15$, $\kappa=k/d=0.5$, $\ell=9810$, $\sigma=0.3$, $\alpha=\ell/d=327$, $\gamma=(1+\sigma^2)/\alpha=(1+\sigma^2)d/\ell=1/300$이다. 각 pool에 표준 가우시안 task 벡터 $k$개를 고정한다.
 - context마다 pool에서 task 벡터 $w$ 하나를 뽑고, 같은 $w$로 입력·라벨 쌍 $(x_i,y_i)$를 $\ell+1$개 생성한다. 각 입력은 $x_i\sim N(0,I_d/d)$이고 $y_i=x_i^\top w+\epsilon_i$, $\epsilon_i\sim N(0,\sigma^2)$이다. 앞의 $\ell$쌍은 입력과 라벨을 모두 보여주는 예시다. 마지막 쌍에서는 query $x_{\ell+1}$만 보여주고, 입력에서 가린 $y_{\ell+1}$은 예측의 정답으로 저장한다. 학습 dataset 하나는 이런 context $n$개로 구성한다.
-- seed(난수 생성기의 초기값)는 표본을 재생성하는 데 쓰고, data hash는 생성된 배열이 같은지 검증하는 데 쓴다. Pool 번호 $b$, dataset 번호 $r$에 대해 pool seed는 $11001+b$, 학습 seed는 $2100000+10000b+100n+r$이다. IDG 평가에는 같은 pool에서 새로 생성한 context 4096개를 쓴다. 평가 seed를 $41001+b$로 고정하므로 같은 pool의 모델들은 동일한 query에 답한다. [표본 생성기](src/licl/training/data/contexts.py) · [context 압축](src/licl/training/data/compression.py) · [설정](configs/research.json)
+- Pool 번호 $b$, dataset 번호 $r$에 대해 pool의 난수 생성 seed는 $11001+b$, 학습 seed는 $2100000+10000b+100n+r$이다. IDG 평가에는 같은 pool에서 새로 생성한 context 4096개를 쓴다. 평가 seed를 $41001+b$로 고정하므로 같은 pool의 모델들은 동일한 query에 답한다. [표본 생성기](src/licl/training/data/contexts.py) · [context 압축](src/licl/training/data/compression.py) · [설정](configs/research.json)
 
 ## 2. 세 모델의 예측함수와 최적화 방법
 
@@ -37,7 +37,7 @@ py -3.12 -m venv .venv
 
 | 모델 | 한 context에 대한 예측 $`\hat y_{\ast}`$ |
 |---|---|
-| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\frac{1}{\ell}\sum_{i=1}^{\ell}\left(d y_i x_i^\top\quad y_i^2\right)^\top`$ |
+| Reduced linear attention | $`\langle\Gamma,H_Z\rangle_F`$, 여기서 $`H_Z=\frac{1}{\ell}\sum_{i=1}^{\ell}x_{\ast}\left(d y_i x_i^\top\quad y_i^2\right)`$ |
 | Bias-free full KQV | $`\dfrac{\ell+1}{\ell}q^\top QK^\top Gv`$, 여기서 $`v`$는 label 출력을 읽는 value 벡터 |
 | Affine full KQV | $`\dfrac{\ell+1}{\sqrt{d}}\tilde{q}^\top \tilde{Q}\tilde{K}^\top\tilde G V r+b_{\rm out}`$, 여기서 $`r`$은 readout 벡터, $`b_{\rm out}`$은 출력 bias |
 
@@ -48,11 +48,11 @@ L(\theta)=\frac{1}{n}\sum_{j=1}^n(\hat y_j-y_j)^2+\frac{\lambda}{2}\lVert\theta\
 $$
 
 - **Reduced linear attention**에서는 $\theta=\mathrm{vec}(\Gamma)$이고, 위 표기의 $\lambda=2\lambda_{\rm theory}/d=1.333\ldots\times10^{-6}$이다. 이론에서 사용하는 계수는 $\lambda_{\rm theory}=2\times10^{-5}$이다.
-- **두 full KQV 모델**에서는 $\lambda=\lambda_{\rm NN}=10^{-6}$이다. Bias-free는 $(Q,K,v)$에, Affine은 $(\tilde{Q},\tilde{K},V,r,b_{\rm out})$에 penalty를 건다. 따라서 같은 수치의 $\lambda$도 reduced 모델과 full 모델에서 서로 다른 파라미터를 정규화한다. [Affine 모델의 재현용 초기값](data/affine_init301.npz)
+- **두 full KQV 모델**에서는 $\lambda=\lambda_{\rm NN}=10^{-6}$이다. Bias-free는 $(Q,K,v)$에, Affine은 $(\tilde{Q},\tilde{K},V,r,b_{\rm out})$에 penalty를 건다. 따라서 같은 수치의 $\lambda$도 reduced 모델과 full 모델에서 서로 다른 파라미터를 정규화한다.
 
 ### 선형 블록을 먼저 푸는 단계
 
-**Reduced linear attention.** 설계행렬 $H$의 행 수는 학습 context 수 $n=\tau d^2$, 열 수는 feature 수 $p=d(d+1)=930$이다. 양의 ridge를 포함하는 손실의 Hessian $(2/n)H^\top H+\lambda I_p$는 양의 정부호다. $n\ge p$이면 이에 비례하는 $p\times p$ 행렬을 Cholesky 분해하고, $n<p$이면 같은 해를 주는 $n\times n$ 쌍대 방정식을 풀어 계산량을 줄인다. 노트북의 `DIRECT="auto"`는 Cholesky 풀이가 실패하거나 정규방정식의 상대 잔차가 기준에 미달하면 $H$를 직접 SVD로 분해한다.
+**Reduced linear attention.** 한 context $Z$의 feature 행렬 $H_Z$는 $d\times(d+1)$이다. 표의 Frobenius 내적은 $\Gamma$와 $H_Z$에서 같은 위치의 원소끼리 곱해 모두 더한 값이다. 설계행렬 $H$는 각 학습 context의 $H_Z$를 행 우선 순서로 펼쳐 한 행씩 쌓은 행렬이다. 같은 순서로 펼친 $\theta$를 쓰면 전체 학습 예측은 $\hat{\mathbf y}=H\theta$이다. $H$의 행 수는 학습 context 수 $n=\tau d^2$, 열 수는 feature 수 $p=d(d+1)=930$이다. 양의 ridge를 포함하는 손실의 Hessian $(2/n)H^\top H+\lambda I_p$는 양의 정부호다. $n\ge p$이면 이에 비례하는 $p\times p$ 행렬을 Cholesky 분해하고, $n<p$이면 같은 해를 주는 $n\times n$ 쌍대 방정식을 풀어 계산량을 줄인다. 노트북의 `DIRECT="auto"`는 Cholesky 풀이가 실패하거나 정규방정식의 상대 잔차가 기준에 미달하면 $H$를 직접 SVD로 분해한다.
 
 **Bias-free full KQV.** 외부 optimizer는 $K,v$만 업데이트한다. 초기 $K$는 seed 301에서 생성하고 $v=(0,\ldots,0,1)^\top$로 둔다. 첫 평가부터 모든 후보점·line search·수렴 교란 검사에서 해당 $K,v$를 고정하고 $Q$의 조건부 ridge 선형방정식을 푼다. 이렇게 얻은 $Q^\star(K,v)$를 대입한 목적함수를 최소화한다. L-BFGS-B, Trust-region Krylov, damped Newton이 같은 평가 함수를 사용한다. 두 곡률 기반 방법에는 조건부 해의 변화까지 포함한 Hessian-vector product를 제공한다. [조건부 Q 풀이](src/licl/training/optimization/bias_free.py)
 
@@ -68,26 +68,31 @@ SVD를 직접 쓰는 이유는 작은 특잇값에서 볼 수 있다. 설계행�
 |---|---|
 | L-BFGS-B | 최근 gradient 변화로 곡률을 근사해 방향을 잡고, line search로 이동 거리를 정한다. |
 | Trust-region Krylov | 허용 반경 안에서 손실의 이차 근사를 줄이는 step을 구한다. 실제 손실 감소와 예측 감소의 일치 정도에 따라 다음 반경을 조절한다. |
-| Damped Newton | Hessian에 양의 damping을 더한 선형계로 하강 방향을 구한다. Armijo 조건을 만족할 때까지 이동 거리를 줄이고, 하강 방향을 얻기 어려우면 damping을 키운다. |
+| Damped Newton | Hessian에 양의 보정값을 더해 이동 방향을 정한다. 먼저 한 걸음을 시도하고, 실제 손실 감소가 현재 기울기로 예상한 감소량의 일정 비율에 못 미치면 걸음을 절반씩 줄인다. 적절한 걸음을 찾기 어려우면 보정값을 키워 방향을 다시 구한다. |
 
-`Study.fit`의 기본 순서는 L-BFGS-B와 Trust-region Krylov의 교대다. 재학습 노트북의 `OPTIMIZER="auto"`는 이 둘 다음에 damped Newton까지 순환하며, 각 방법을 단독으로 선택할 수도 있다. 각 구간에서 수렴 후보에 도달하면 전체 gradient를 확인하고, 두 번의 교란 후 목적함수 차이와 공통 IDG·ICL context에서의 예측 RMS 차이를 검증한다. 통과한 모델에 `accepted.json`을 남긴다. [학습과 수렴 판정](src/licl/training/study.py) · [노트북의 solver 선택](src/licl/training/sweep.py) · [Damped Newton 구현](src/licl/training/optimization/damped_newton.py)
+`Study.fit`의 기본 설정과 한 pool 재학습 명령은 L-BFGS-B와 Trust-region Krylov를 교대로 사용한다. 노트북의 `OPTIMIZER="auto"`는 표의 순서대로 L-BFGS-B → Trust-region Krylov → damped Newton을 순환한다. 각 구간은 약 60초이며, solver가 먼저 반환하면 그 시점에 수렴 상태를 확인한다. 노트북에서는 한 방법만 선택할 수도 있다. 각 구간에서 수렴 후보에 도달하면 전체 gradient를 확인하고, 두 번의 교란 후 목적함수 차이와 공통 IDG·ICL context에서의 예측 RMS 차이를 검증한다. 통과한 모델에 `accepted.json`을 남긴다. [학습과 수렴 판정](src/licl/training/study.py) · [노트북의 solver 선택](src/licl/training/sweep.py) · [Damped Newton 구현](src/licl/training/optimization/damped_newton.py)
 
 ### 같은 학습 데이터를 생성해 한 pool 재학습하기
 
-다음 첫 명령은 실제 dataset ID와 비교할 기록값만 출력한다. 다음 세 명령은 각각 지정한 모델의 해당 pool을 실제로 계산한다. Full KQV의 계산시간은 수렴 속도와 하드웨어에 따라 달라진다.
+먼저 계산할 표본을 확인하려면 아래 선택 명령을 실행한다. 이 예시는 Bias-free 모델, $`\tau=0.50`$, pool 0에 대해 저장된 dataset ID 목록과 비교 기준인 pool별 $`E_1`$을 출력하고 종료한다. 다른 모델의 표본도 `--model`만 바꿔 확인할 수 있다.
 
 ~~~powershell
 .venv/Scripts/python.exe -m licl.training.replay --model bias_free --tau 0.50 --pool 0 --plan
+~~~
+
+실제 계산은 아래에서 **확인하고 싶은 모델의 한 줄**을 실행한다. 세 모델을 비교하려면 세 줄을 모두 실행한다. 각 명령은 지정한 pool의 dataset마다 해당 모델을 풀고, 같은 IDG 평가 context에서 예측을 모아 그 pool의 $`E_1`$을 계산한다.
+
+~~~powershell
 .venv/Scripts/python.exe -m licl.training.replay --model reduced_linear_attention --tau 0.50 --pool 0
 .venv/Scripts/python.exe -m licl.training.replay --model bias_free --tau 0.50 --pool 0
 .venv/Scripts/python.exe -m licl.training.replay --model affine_full --tau 0.50 --pool 0
 ~~~
 
-[재학습 코드](src/licl/training/replay.py)는 `pools.csv`의 dataset ID를 사용한다. 출력은 `runs/public_replay/` 아래 모델·$n$·pool별 폴더에 저장한다. 마지막에는 재계산한 $E_1$과 공개 측정값을 함께 출력한다. 같은 명령은 기존 체크포인트를 이어서 사용한다. **solver를 바꿔 비교할 때에는 별도의 저장소 사본이나 새 출력 폴더에서 시작**해야 이전 solver의 완료 결과를 읽는 일을 피할 수 있다. Full 모델은 벽시계 시간으로 solver를 전환하고 수치 수렴을 판정하므로, 하드웨어가 달라지면 최종 예측에 차이가 생길 수 있다. 공개 표본 전체에 현재 방법을 적용하려면 `pools.csv`에 있는 각 모델·$\tau$·pool 조합에 같은 명령을 적용한다.
+[재학습 코드](src/licl/training/replay.py)는 `data/pools.csv`에서 해당 dataset ID를 읽고, 공개 측정값과 재계산한 값을 함께 출력한다. `runs/public_replay/` 안의 출력 폴더 이름에는 모델명, 학습 context 수 $`n`$, pool 번호가 들어간다. 같은 명령을 다시 실행하면 저장된 체크포인트를 이어서 사용한다. 다른 solver를 비교할 때는 새 출력 경로를 사용한다. 공개 표본 전체를 계산하려면 `data/pools.csv`에 기록된 모델명, 표본 복잡도 $`\tau`$, pool 번호의 각 조합에 대해 실행한다.
 
 ## 3. IDG fluctuation error와 오차막대
 
-실험에서 고정한 task diversity는 $\kappa=0.5$이다. 서로 독립적으로 생성한 각 task pool $b$ 안에서는 task 벡터까지 고정하고 학습 dataset만 바꾼다. 한 pool의 $R$개 모델을 동일한 $M=4096$개 IDG context에서 평가한다. context $j$에 대한 모델 $r$의 예측을 $f_{rj}$, $R$개 모델의 평균 예측을 $\bar f_j$라 두면 그림에 사용한 값은 다음과 같다.
+실험에서 고정한 task diversity는 $\kappa=0.5$이다. 서로 독립적으로 생성한 각 task pool $b$ 안에서는 task 벡터까지 고정하고 학습 dataset만 바꾼다. $\ell=9810$은 **한 context 안에서 query에 앞서 제공하는 예시 쌍의 수**이고, $M=4096$은 **한 pool에서 평가용으로 생성하는 IDG context의 수**이다. 각 모델은 context 하나에서 마지막 query의 라벨 하나를 예측한다. 같은 pool의 $R$개 모델을 같은 $M$개 context에 평가해, query마다 모델 간 예측 분산을 구한 뒤 이 $M$개 분산을 평균한다. context $j$에 대한 모델 $r$의 예측을 $f_{rj}$, $R$개 모델의 평균 예측을 $\bar f_j$라 두면 그림에 사용한 값은 다음과 같다.
 
 $$
 \widehat E_{1,b}=\frac1M\sum_{j=1}^{M}\frac1{R-1}\sum_{r=1}^{R}(f_{rj}-\bar f_j)^2,
