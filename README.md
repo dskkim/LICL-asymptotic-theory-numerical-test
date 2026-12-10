@@ -27,25 +27,38 @@ py -3.12 -m venv .venv
 
 ## 1. 학습 표본과 공통 평가 context 생성
 
-- $d=30$, $k=15$, $\kappa=k/d=0.5$, $\ell=9810$, $\sigma=0.3$, $\gamma=1/300$이다. 각 pool에 표준 가우시안 task 벡터 $k$개를 고정한다.
-- context마다 pool에서 한 task $w$를 뽑는다. 각 입력은 $x\sim N(0,I_d/d)$, 라벨은 $y=x^\top w+\epsilon$, $\epsilon\sim N(0,\sigma^2)$이다. 마지막 query의 라벨은 가리고 예측 대상으로 저장한다. 이 context $n$개가 학습 dataset 하나다.
-- pool 번호 $b$, dataset 번호 $r$에 대해 학습 seed는 $2100000+10000b+100n+r$, pool seed는 $11001+b$이다. IDG 평가는 같은 pool의 새 context 4096개를 사용한다. IDG seed는 $41001+b$로 고정해 같은 pool에서 모든 모델의 예측을 짝지을 수 있다. [생성기](src/licl/training/data/contexts.py) · [긴 context의 Gram 행렬 압축](src/licl/training/data/compression.py) · [seed와 설정](configs/research.json)
+- $d=30$, $k=15$, $\kappa=k/d=0.5$, $\ell=9810$, $\sigma=0.3$, $\alpha=\ell/d=327$, $\gamma=(1+\sigma^2)/\alpha=(1+\sigma^2)d/\ell=1/300$이다. 각 pool에 표준 가우시안 task 벡터 $k$개를 고정한다.
+- context마다 pool에서 task 벡터 $w$ 하나를 뽑고, 같은 $w$로 입력·라벨 쌍 $(x_i,y_i)$를 $\ell+1$개 생성한다. 각 입력은 $x_i\sim N(0,I_d/d)$이고 $y_i=x_i^\top w+\epsilon_i$, $\epsilon_i\sim N(0,\sigma^2)$이다. 앞의 $\ell$쌍은 입력과 라벨을 모두 보여주는 예시다. 마지막 쌍에서는 query $x_{\ell+1}$만 보여주고, 입력에서 가린 $y_{\ell+1}$은 예측의 정답으로 저장한다. 학습 dataset 하나는 이런 context $n$개로 구성한다.
+- seed(난수 생성기의 초기값)는 표본을 재생성하는 데 쓰고, data hash는 생성된 배열이 같은지 검증하는 데 쓴다. Pool 번호 $b$, dataset 번호 $r$에 대해 pool seed는 $11001+b$, 학습 seed는 $2100000+10000b+100n+r$이다. IDG 평가에는 같은 pool에서 새로 생성한 context 4096개를 쓴다. 평가 seed를 $41001+b$로 고정하므로 같은 pool의 모델들은 동일한 query에 답한다. [표본 생성기](src/licl/training/data/contexts.py) · [context 압축](src/licl/training/data/compression.py) · [설정](configs/research.json)
 
-## 2. 세 모델 학습과 최적화 방법
+## 2. 세 모델의 예측함수와 최적화 방법
 
-| 모델 | 목적함수와 학습 방식 |
+마지막 입력을 $x_*=x_{\ell+1}$이라 하자. 라벨을 포함한 토큰은 $z_i=(x_i,y_i)$이고 마지막 query 토큰은 $q=z_{\ell+1}=(x_*,0)$이다. $G=(\ell+1)^{-1}\sum_{i=1}^{\ell+1}z_i z_i^\top$는 query까지 포함한 Gram 행렬이다. Affine 모델에서는 모든 토큰 끝에 상수 1을 붙여 같은 방식으로 $\tilde q,\tilde G$를 만든다. 아래에서 벡터는 열벡터로 쓴다.
+
+| 모델 | 한 context에 대한 예측 $\hat y_*$ |
 |---|---|
-| Reduced linear attention | $\mathrm{MSE}+(\lambda_{\rm theory}/d)\lVert\Gamma\rVert_F^2$, $\lambda_{\rm theory}=2\times10^{-5}$. context feature의 ridge 정규방정식을 Cholesky 분해로 풀고 상대 잔차를 검산한다. |
-| Bias-free full KQV | bias와 별도 readout 없이 label 출력을 읽는다. 축약 초기조건에서 $Q$를 먼저 조건부로 푼 뒤 factor를 최적화한다. |
-| Affine full KQV | affine 성분과 별도 readout을 포함한다. [공개한 seed 301 초기값](data/affine_init301.npz)에서 시작해 $Q$와 출력 bias를 조건부로 풀고 나머지 factor를 최적화한다. |
+| Reduced linear attention | $x_*^\top\Gamma h$, 여기서 $h=\ell^{-1}\sum_{i=1}^{\ell}(d\,x_i y_i,\;y_i^2)$ |
+| Bias-free full KQV | $\dfrac{\ell+1}{\ell}\,q^\top QK^\top Gv$, 여기서 $v$는 label 출력을 읽는 value 벡터 |
+| Affine full KQV | $\dfrac{\ell+1}{\sqrt d}\,\tilde q^\top QK^\top\tilde G V r+b_{\rm out}$, 여기서 $r$은 readout 벡터, $b_{\rm out}$은 출력 bias |
 
-두 full 모델은 평균 MSE에 $\lambda_{\rm NN}\lVert\theta\rVert^2/2$를 더한다($\lambda_{\rm NN}=10^{-6}$). reduced 모델의 penalty는 composite parameter에 걸리므로 수치와 의미가 다르다.
+세 모델의 학습 목적함수는 다음과 같다. $\theta$는 해당 모델의 학습 변수를 펼쳐 모은 벡터다.
+
+$$
+L(\theta)=\frac{1}{n}\sum_{j=1}^n(\hat y_j-y_j)^2+\frac{\lambda}{2}\lVert\theta\rVert_2^2.
+$$
+
+- **Reduced linear attention**에서는 $\theta=\mathrm{vec}(\Gamma)$이고, 위 표기의 $\lambda=2\lambda_{\rm theory}/d=1.333\ldots\times10^{-6}$이다. 이론에서 사용하는 계수는 $\lambda_{\rm theory}=2\times10^{-5}$이다.
+- **두 full KQV 모델**에서는 $\lambda=\lambda_{\rm NN}=10^{-6}$이다. Bias-free는 $(Q,K,v)$에, Affine은 $(Q,K,V,r,b_{\rm out})$에 penalty를 건다. 따라서 같은 수치의 $\lambda$도 reduced 모델과 full 모델에서 서로 다른 파라미터를 정규화한다. [Affine 모델의 재현용 초기값](data/affine_init301.npz)
 
 ### 선형 블록을 먼저 푸는 단계
 
-Reduced linear attention은 ridge 문제 전체를 한 번에 푼다. 양의 ridge를 더한 정규행렬은 양의 정부호이므로 Cholesky 분해를 쓸 수 있다. 코드에서는 표본 수와 feature 수 중 작은 차원의 행렬을 분해한다. 노트북의 `DIRECT="auto"`는 정규방정식의 상대 잔차를 확인하고, Cholesky 풀이가 실패하거나 잔차가 기준에 미달하면 설계행렬을 직접 SVD로 분해한다.
+**Reduced linear attention.** 설계행렬 $H$의 행 수는 학습 context 수 $n=\tau d^2$, 열 수는 feature 수 $p=d(d+1)=930$이다. 양의 ridge를 포함하는 손실의 Hessian $(2/n)H^\top H+\lambda I_p$는 양의 정부호다. $n\ge p$이면 이에 비례하는 $p\times p$ 행렬을 Cholesky 분해하고, $n<p$이면 같은 해를 주는 $n\times n$ 쌍대 방정식을 풀어 계산량을 줄인다. 노트북의 `DIRECT="auto"`는 Cholesky 풀이가 실패하거나 정규방정식의 상대 잔차가 기준에 미달하면 $H$를 직접 SVD로 분해한다.
 
-두 full KQV 모델에서는 일부 변수만 조건부로 선형이다. **Bias-free full KQV**는 축약 초기조건에서 $K,v$를 고정하고 $Q$의 ridge 정규방정식을 먼저 푼다. 이후에는 목적함수를 평가할 때마다 현재 $Q,K$에 대한 최적 $v$를 Cholesky로 구한다. 추가적인 $Q,K$ 교대 업데이트에서는 설계행렬의 SVD를 사용한다. **Affine full KQV**는 나머지 변수가 주어질 때 $Q$의 학습 성분과 출력 bias를 기본적으로 SVD로 함께 구한다. SVD는 정규행렬을 만들 때 작은 특잇값의 상대 정밀도가 떨어지는 문제를 피한다. 이 조건부 해를 대입한 목적함수에서 나머지 변수의 업데이트를 정한다. [Q 우선 초기화](src/licl/training/optimization/q_first.py) · [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
+**Bias-free full KQV.** 축약 초기조건은 $Q,K$를 초기화한 뒤 $Q$의 마지막 행을 0으로 두고, value 벡터에서는 입력 $x$에 해당하는 성분 $v_{1:d}$를 0으로 두는 것이다. $K$의 마지막 행은 유지한다. 이 상태에서 $K,v$를 고정해 $Q$를 먼저 푼다. 그 뒤 외부 optimizer가 새 $Q,K$를 제안할 때마다, 그 점의 손실과 gradient를 계산하기 전에 **$v$**의 조건부 최소점을 Cholesky로 구한다. 별도의 교대 업데이트 단계에서는 현재 $v$를 고정하고 **$Q$ 다음 $K$**의 선형 문제를 각각 SVD로 푼다. [초기화](src/licl/training/optimization/q_first.py) · [목적함수 평가](src/licl/training/optimization/bias_free.py) · [교대 업데이트](src/licl/training/study.py)
+
+**Affine full KQV.** 외부 optimizer가 $K,V,r$을 제안할 때마다 **$Q$와 출력 bias**의 조건부 최소점을 기본적으로 SVD로 함께 구한 뒤 손실과 gradient를 계산한다. [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
+
+SVD를 직접 쓰는 이유는 작은 특잇값에서 볼 수 있다. 설계행렬의 최대·최소 특잇값이 각각 $1$과 $10^{-8}$이면, 정규행렬의 대응 고유값은 그 제곱인 $1$과 $10^{-16}$이다. 정규행렬을 만드는 과정의 반올림 오차만으로도 작은 쪽 고유값을 정확히 구하기 어려워진다. 직접 SVD는 설계행렬에서 특잇값 $s$를 먼저 구하고, ridge 해에 필요한 가중치 $s/(s^2+a)$를 적용한다. 여기서 $a=n\lambda/2$이다.
 
 ### 나머지 변수의 업데이트
 
