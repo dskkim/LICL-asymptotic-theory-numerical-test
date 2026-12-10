@@ -33,13 +33,13 @@ py -3.12 -m venv .venv
 
 ## 2. 세 모델의 예측함수와 최적화 방법
 
-마지막 입력을 $x_*=x_{\ell+1}$이라 하자. 라벨을 포함한 토큰은 $z_i=(x_i,y_i)$이고 마지막 query 토큰은 $q=z_{\ell+1}=(x_*,0)$이다. $G=(\ell+1)^{-1}\sum_{i=1}^{\ell+1}z_i z_i^\top$는 query까지 포함한 Gram 행렬이다. Affine 모델에서는 모든 토큰 끝에 상수 1을 붙여 같은 방식으로 $\tilde q,\tilde G$를 만든다. 아래에서 벡터는 열벡터로 쓴다.
+마지막 입력을 $`x_{\ast}=x_{\ell+1}`$이라 하자. 라벨을 포함한 토큰은 $`z_i=(x_i,y_i)`$이고 마지막 query 토큰은 $`q=z_{\ell+1}=(x_{\ast},0)`$이다. $`G=(\ell+1)^{-1}\sum_{i=1}^{\ell+1}z_i z_i^\top`$는 query까지 포함한 Gram 행렬이다. Affine 모델에서는 모든 토큰 끝에 상수 1을 붙여 같은 방식으로 $`\tilde q,\tilde G`$를 만든다. 아래에서 벡터는 열벡터로 쓴다.
 
-| 모델 | 한 context에 대한 예측 $\hat y_*$ |
+| 모델 | 한 context에 대한 예측 $`\hat y_{\ast}`$ |
 |---|---|
-| Reduced linear attention | $x_*^\top\Gamma h$, 여기서 $h=\ell^{-1}\sum_{i=1}^{\ell}(d\,x_i y_i,\;y_i^2)$ |
-| Bias-free full KQV | $\dfrac{\ell+1}{\ell}\,q^\top QK^\top Gv$, 여기서 $v$는 label 출력을 읽는 value 벡터 |
-| Affine full KQV | $\dfrac{\ell+1}{\sqrt d}\,\tilde q^\top QK^\top\tilde G V r+b_{\rm out}$, 여기서 $r$은 readout 벡터, $b_{\rm out}$은 출력 bias |
+| Reduced linear attention | $`x_{\ast}^\top\Gamma h`$, 여기서 $`h=\ell^{-1}\sum_{i=1}^{\ell}(d x_i y_i,y_i^2)`$ |
+| Bias-free full KQV | $`\dfrac{\ell+1}{\ell}q^\top QK^\top Gv`$, 여기서 $`v`$는 label 출력을 읽는 value 벡터 |
+| Affine full KQV | $`\dfrac{\ell+1}{\sqrt{d}}\tilde{q}^\top \tilde{Q}\tilde{K}^\top\tilde G V r+b_{\rm out}`$, 여기서 $`r`$은 readout 벡터, $`b_{\rm out}`$은 출력 bias |
 
 세 모델의 학습 목적함수는 다음과 같다. $\theta$는 해당 모델의 학습 변수를 펼쳐 모은 벡터다.
 
@@ -56,7 +56,7 @@ $$
 
 **Bias-free full KQV.** 축약 초기조건은 $Q,K$를 초기화한 뒤 $Q$의 마지막 행을 0으로 두고, value 벡터에서는 입력 $x$에 해당하는 성분 $v_{1:d}$를 0으로 두는 것이다. $K$의 마지막 행은 유지한다. 이 상태에서 $K,v$를 고정해 $Q$를 먼저 푼다. 그 뒤 외부 optimizer가 새 $Q,K$를 제안할 때마다, 그 점의 손실과 gradient를 계산하기 전에 **$v$**의 조건부 최소점을 Cholesky로 구한다. 별도의 교대 업데이트 단계에서는 현재 $v$를 고정하고 **$Q$ 다음 $K$**의 선형 문제를 각각 SVD로 푼다. [초기화](src/licl/training/optimization/q_first.py) · [목적함수 평가](src/licl/training/optimization/bias_free.py) · [교대 업데이트](src/licl/training/study.py)
 
-**Affine full KQV.** 외부 optimizer가 $K,V,r$을 제안할 때마다 **$Q$와 출력 bias**의 조건부 최소점을 기본적으로 SVD로 함께 구한 뒤 손실과 gradient를 계산한다. [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
+**Affine full KQV.** 외부 optimizer가 $\tilde{K},V,r$을 제안할 때마다 **$\tilde{Q}$와 출력 bias**의 조건부 최소점을 기본적으로 SVD로 함께 구한 뒤 손실과 gradient를 계산한다. [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
 
 SVD를 직접 쓰는 이유는 작은 특잇값에서 볼 수 있다. 설계행렬의 최대·최소 특잇값이 각각 $1$과 $10^{-8}$이면, 정규행렬의 대응 고유값은 그 제곱인 $1$과 $10^{-16}$이다. 정규행렬을 만드는 과정의 반올림 오차만으로도 작은 쪽 고유값을 정확히 구하기 어려워진다. 직접 SVD는 설계행렬에서 특잇값 $s$를 먼저 구하고, ridge 해에 필요한 가중치 $s/(s^2+a)$를 적용한다. 여기서 $a=n\lambda/2$이다.
 
