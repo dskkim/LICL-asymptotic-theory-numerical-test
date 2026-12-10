@@ -54,7 +54,7 @@ $$
 
 **Reduced linear attention.** 설계행렬 $H$의 행 수는 학습 context 수 $n=\tau d^2$, 열 수는 feature 수 $p=d(d+1)=930$이다. 양의 ridge를 포함하는 손실의 Hessian $(2/n)H^\top H+\lambda I_p$는 양의 정부호다. $n\ge p$이면 이에 비례하는 $p\times p$ 행렬을 Cholesky 분해하고, $n<p$이면 같은 해를 주는 $n\times n$ 쌍대 방정식을 풀어 계산량을 줄인다. 노트북의 `DIRECT="auto"`는 Cholesky 풀이가 실패하거나 정규방정식의 상대 잔차가 기준에 미달하면 $H$를 직접 SVD로 분해한다.
 
-**Bias-free full KQV.** 축약 초기조건은 $Q,K$를 초기화한 뒤 $Q$의 마지막 행을 0으로 두고, value 벡터에서는 입력 $x$에 해당하는 성분 $v_{1:d}$를 0으로 두는 것이다. $K$의 마지막 행은 유지한다. 이 상태에서 $K,v$를 고정해 $Q$를 먼저 푼다. 그 뒤 외부 optimizer가 새 $Q,K$를 제안할 때마다, 그 점의 손실과 gradient를 계산하기 전에 **$v$**의 조건부 최소점을 Cholesky로 구한다. 별도의 교대 업데이트 단계에서는 현재 $v$를 고정하고 **$Q$ 다음 $K$**의 선형 문제를 각각 SVD로 푼다. [초기화](src/licl/training/optimization/q_first.py) · [목적함수 평가](src/licl/training/optimization/bias_free.py) · [교대 업데이트](src/licl/training/study.py)
+**Bias-free full KQV.** 기존 실험에서 ‘Q 우선’은 초기조건을 구성한 직후의 블록 업데이트를 가리킨다. 실제 초기화에서는 $Q,K$를 생성하고 $Q$의 마지막 행을 0으로 둔 뒤, **학습 데이터로 $v$ 전체의 조건부 ridge 해를 먼저 계산**한다. 그 해에서 입력에 해당하는 $v_{1:d}$는 0으로 덮어쓰고 마지막 label 성분 $v_{d+1}$은 계산된 값을 유지한다. 이 $v$와 초기 $K$를 고정해 $Q$를 푼다. 그 뒤 외부 optimizer가 새 $Q,K$를 제안할 때마다, 그 점의 손실과 gradient를 계산하기 전에 **$v$**의 조건부 최소점을 Cholesky로 구한다. 별도의 교대 업데이트 단계에서는 현재 $v$를 고정하고 **$Q$ 다음 $K$**의 선형 문제를 각각 SVD로 푼다. [초기화](src/licl/training/optimization/q_first.py) · [목적함수 평가](src/licl/training/optimization/bias_free.py) · [교대 업데이트](src/licl/training/study.py)
 
 **Affine full KQV.** 외부 optimizer가 $\tilde{K},V,r$을 제안할 때마다 **$\tilde{Q}$와 출력 bias**의 조건부 최소점을 기본적으로 SVD로 함께 구한 뒤 손실과 gradient를 계산한다. [Affine 조건부 풀이](src/licl/training/optimization/variable_projection.py)
 
