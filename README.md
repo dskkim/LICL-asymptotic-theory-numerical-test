@@ -2,103 +2,82 @@
 
 **발표자** 김대식(Daesik Kim) · 물리학 연구를 위한 기계학습 기말 프로젝트
 
-선형 in-context learning에서 학습 데이터셋이 달라질 때 예측이 얼마나 달라지는지 조사한다. Reduced linear attention의 점근 이론이 예측하는 두 극댓값을 유한 차원에서 검증하고, 두 full KQV 모델에서 그 위치와 크기가 어떻게 달라지는지 비교한다.
+Reduced linear attention의 in-context learning 점근 이론이 예측하는 crossover 및 interpolation threshold에서의 일반화 오차 극댓값을 유한한 hyperparameter 값에서 검증한다. Reduced linear attention과 KQV 행렬을 학습 변수로 갖는 두 full linear attention 모델을 학습시켜 결과를 비교하고 분석한다.
 
-## 핵심 그림 재현 — task 다양도에 따른 IDG fluctuation error
+## 핵심 그림 · 같은 task pool에서 학습 데이터를 바꿨을 때의 예측 변동
 
-![세 κ에서 비교한 theory-full KQV의 IDG E1과 95% pool bootstrap 구간](results/task_diversity/complete.png)
+![κ=0.5에서 점근 이론과 세 모델의 IDG fluctuation error. 오른쪽은 crossover 확대.](results/idg_kappa05/idg.png)
 
-**실행 환경** Windows 64비트, Python 3.12.14, CPU. 이 그림은 NumPy 2.5.4와 Matplotlib 3.11.2로 검증했다. GPU, 원본 체크포인트, 재학습은 필요 없다. 아래 명령은 Windows PowerShell 기준이다.
+가로축은 $\tau=n/d^2$, 세로축은 IDG 일반화 오차 중 **학습 데이터셋에 따라 예측이 달라지는 성분** $E_1$이다. 점선은 점근 이론, 기호는 측정한 표본 평균이다. 오른쪽 패널은 $\tau=\kappa=0.5$ 부근을 확대한다. Bias-free full KQV에서는 $\tau=1.05$에서 양옆보다 평균이 낮고, Affine full KQV에서는 측정한 지점 중 $\tau=1.15$의 평균이 가장 높다. 이 그림의 affine 1.15는 수렴한 3 pools × 3 datasets를 사용했다.
+
+## 실행 환경과 그림 재현
+
+검증 환경은 Windows 64비트, CPU, Python 3.12.14, NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.2이다. 아래 명령은 Windows PowerShell 기준이다. 학습 코드는 Windows 파일 잠금을 사용한다.
 
 ~~~powershell
 git clone https://github.com/dskkim/LICL-asymptotic-theory-numerical-test.git
 cd LICL-asymptotic-theory-numerical-test
 py -3.12 -m venv .venv
-.venv/Scripts/python.exe -m pip install numpy==2.5.4 matplotlib==3.11.2
-.venv/Scripts/python.exe scripts/reproduce_idg.py
+.venv/Scripts/python.exe -m pip install numpy==2.5.4 scipy==1.18.1 matplotlib==3.11.2
+.venv/Scripts/python.exe -m pip install -e ".[analysis]"
+.venv/Scripts/python.exe scripts/reproduce_main_idg.py
 ~~~
 
-이미 내려받은 경우 저장소 루트에서 가상환경 생성부터 실행한다. macOS와 Linux에서는 python3.12로 환경을 만들고 실행 경로를 .venv/bin/python으로 바꾼다.
+[그림 재현 코드](scripts/reproduce_main_idg.py)는 [pool별 측정값과 dataset ID](results/idg_kappa05/pools.csv)에서 49개 모델·$\tau$ 조합의 평균과 구간을 다시 계산한다. 이론선은 [점근식](src/licl/analysis/theory/vectorized.py)으로 계산한다. 출력 경로는 `results/idg_kappa05/idg.png`이다.
 
-- **입력** [pool별 측정값 50개](results/task_diversity/complete.csv). 각 행은 κ, τ, pool 번호, 데이터셋 수 R, E1_pool과 검산용 구간 양끝을 담는다.
-- **출력** results/task_diversity/reproduced.png 및 reproduced.csv. [재현 코드](scripts/reproduce_idg.py)는 E1_pool에서 11개 평균과 구간을 다시 계산하고 저장된 구간과 대조한다.
-- **해석** 세 κ에서 모두 τ=1.05의 표본 평균이 1.00과 1.10보다 낮다. 오차막대는 각 지점의 불확실성을 나타낸다. 이 그림만으로 연속적인 곡선의 극솟값 위치나 발생 원인을 확정할 수 없다.
+## 1. 학습 표본과 공통 평가 문맥 생성
 
-## 데이터와 측정 방법
+- $d=30$, $k=15$, $\kappa=k/d=0.5$, $\ell=9810$, $\sigma=0.3$, $\gamma=1/300$이다. 각 pool에 표준 가우시안 task 벡터 $k$개를 고정한다.
+- 문맥마다 pool에서 한 task $w$를 뽑는다. 각 입력은 $x\sim N(0,I_d/d)$, 라벨은 $y=x^\top w+\epsilon$, $\epsilon\sim N(0,\sigma^2)$이다. 마지막 query의 라벨은 가리고 예측 대상으로 저장한다. 이 문맥 $n$개가 학습 dataset 하나다.
+- pool 번호 $b$, dataset 번호 $r$에 대해 학습 seed는 $2100000+10000b+100n+r$, pool seed는 $11001+b$이다. IDG 평가는 같은 pool의 새 문맥 4096개를 사용한다. IDG seed는 $41001+b$로 고정해 같은 pool에서 모든 모델의 예측을 짝지을 수 있다. [생성기](src/licl/training/data/contexts.py) · [긴 문맥의 Gram 행렬 압축](src/licl/training/data/compression.py) · [seed와 설정](configs/ell9810_b4r4.json)
 
-외부 데이터 다운로드 없이 [표본 생성 코드](src/licl/training/data)와 [실험 설정](configs)으로 합성 데이터를 만든다. 그림은 bias와 별도 readout이 없는 theory-full KQV에서 Q를 먼저 푼 결과다. d=30, ℓ=9810, σ=0.3, factor L2 계수는 10⁻⁶이다. κ=k/d, τ=n/d²이다.
+## 2. 세 모델 학습과 최적화 방법
 
-| κ | k | τ | task pools B | datasets per pool R |
-|---|---|---|---|---|
-| 0.3 | 9 | 1.00, 1.05, 1.10, 1.15 | 4 | 4 |
-| 0.5 | 15 | 1.00, 1.05, 1.10 | 6 | 6 |
-| 0.7 | 21 | 1.00, 1.05, 1.10, 1.15 | 4 | 4 |
+| 모델 | 목적함수와 학습 방식 |
+|---|---|
+| Reduced linear attention | $\mathrm{MSE}+(\lambda_{\rm theory}/d)\lVert\Gamma\rVert_F^2$, $\lambda_{\rm theory}=2\times10^{-5}$. 문맥 feature의 ridge 정규방정식을 Cholesky 분해로 풀고 상대 잔차를 검산한다. |
+| Bias-free full KQV | bias와 별도 readout 없이 label 출력을 읽는다. 축약 초기조건에서 $Q$를 먼저 조건부로 푼 뒤 factor를 최적화한다. |
+| Affine full KQV | affine 성분과 별도 readout을 포함한다. [공개한 seed 301 초기값](results/idg_kappa05/affine_init301.npz)에서 시작해 $Q$와 출력 bias를 조건부로 풀고 나머지 factor를 최적화한다. |
 
-같은 pool의 독립 학습 데이터셋 R개로 훈련한 모델을 공통 IDG context에서 평가한다. 각 context에서 예측의 표본분산(분모 R−1)을 구한 뒤 context에 대해 평균한다. 이 추정량은 유한 ensemble의 정확한 오차 분해에 쓰는 분모 R의 분산과 구분한다. pool별 값에 동일한 가중치를 주고, B개 pool을 복원추출하는 모든 순서쌍 조합(B의 B제곱 개)에서 평균의 2.5%, 97.5% 분위수를 계산한다.
+두 full 모델은 평균 MSE에 $\lambda_{\rm NN}\lVert\theta\rVert^2/2$를 더한다($\lambda_{\rm NN}=10^{-6}$). reduced 모델의 penalty는 composite parameter에 걸리므로 수치와 의미가 다르다.
 
-전체 연구용 패키지는 [pyproject.toml](pyproject.toml)에 정의했다. 추가 분석은 가상환경에서 다음 명령으로 설치한다. 초기 JAX 실험까지 실행할 때는 analysis 대신 analysis,model을 지정한다.
+**실제 업데이트를 정하는 세 연산**은 다음과 같다. 연속시간 gradient flow를 고정된 학습률로 적분하는 구현과 구분된다.
+
+1. **L-BFGS-B**는 최근 gradient 변화로 탐색 방향을 근사하고 line search로 이동 거리를 정한다.
+2. **Trust-Krylov**는 현재 점 근방의 이차 근사와 trust radius로 step을 정한다. Bias-free 모델은 Hessian-vector product, Affine 모델은 조건부 최소화 후의 Hessian을 제공한다.
+3. **조건부 ridge/block solve**는 다른 factor를 고정해 선형이 되는 블록의 최소점을 직접 구한다. Bias-free 경로에서는 $Q,K$의 교대 해법과 SVD factor 재조정도 사용한다. Affine 경로에서는 목적함수 평가 안에서 선형 블록을 푼다. 이 연산에는 별도의 step-size 탐색이 없다.
+
+기본 solver는 L-BFGS-B로 시작해 약 60초 단위로 수렴 여부를 확인하고 Trust-Krylov와 교대한다. 알고리즘과 순서·시간·line search·trust radius를 바꾸는 곳은 [Study.fit](src/licl/training/study.py)이다. Q-first 초기화는 [QFirst.prepare](scripts/paired_qfirst_tau105.py), 조건부 해법은 [optimization](src/licl/training/optimization)에 있다. 수렴 후보는 전체 gradient와 두 번의 교란 후 목적함수 차이 및 공통 IDG·ICL 예측 RMS를 확인한다. 통과하면 `accepted.json`을 저장한다.
+
+### 같은 학습 데이터를 생성해 한 pool 재학습하기
+
+다음 첫 명령은 실제 dataset ID와 비교할 기록값만 출력한다. 다음 세 명령은 각각 지정한 모델의 해당 pool을 실제로 계산한다. Full KQV의 계산시간은 수렴 속도와 하드웨어에 따라 달라진다.
 
 ~~~powershell
-.venv/Scripts/python.exe -m pip install -e ".[analysis]"
+.venv/Scripts/python.exe scripts/retrain_idg_pool.py --model bias_free --tau 0.50 --pool 0 --plan
+.venv/Scripts/python.exe scripts/retrain_idg_pool.py --model reduced_linear_attention --tau 0.50 --pool 0
+.venv/Scripts/python.exe scripts/retrain_idg_pool.py --model bias_free --tau 0.50 --pool 0
+.venv/Scripts/python.exe scripts/retrain_idg_pool.py --model affine_full --tau 0.50 --pool 0
 ~~~
 
-아래의 과거 실험 보고서와 스펙트럼 분석 명령 일부는 로컬 runs/의 원본 예측과 체크포인트가 필요하다. GitHub에는 그림 재현용 집계 데이터와 실행 코드를 제공한다.
+[재학습 코드](scripts/retrain_idg_pool.py)는 `pools.csv`의 dataset ID를 사용한다. 출력은 `runs/public_replay/` 아래 모델·$n$·pool별 폴더에 저장한다. 마지막에는 재계산한 $E_1$과 공개 측정값을 함께 출력한다. 같은 명령은 기존 체크포인트를 이어서 사용한다. **solver를 바꿔 비교할 때에는 별도의 저장소 사본이나 새 출력 폴더에서 시작**해야 이전 solver의 완료 결과를 읽는 일을 피할 수 있다. Full 모델은 벽시계 시간으로 solver를 전환하고 수치 수렴을 판정하므로, 하드웨어가 달라지면 최종 예측에 차이가 생길 수 있다. 전체 그림의 학습을 재현하려면 `pools.csv`에 있는 각 모델·$\tau$·pool 조합에 같은 명령을 적용한다.
 
-## 코드 구조
+## 3. IDG fluctuation error와 오차막대
 
-~~~text
-src/licl/
-  model/                  # reduced_linear_attention.py, bias_free.py, affine.py
-  training/
-    data/                 # task, context, query 생성 및 압축과 캐시
-    optimization/         # 조건부 ridge, HVP, Schur, Hessian
-    study.py              # 학습, 교란 검증, 체크포인트 재개
-  analysis/
-    evaluation/           # pool 내부 E₁, bootstrap
-    theory/               # 점근 이론과 peak 탐색
-    spectra/              # Hessian, Gauss–Newton, 비선형 및 상대 곡률
-    plot_*.py, report_*.py
-  runtime/                # 저장, 잠금, 시간 예산
-scripts/                  # 실행 및 기존 명령 호환
-experiments/              # 과거 실험별 재현 코드
-runs/                     # 학습 기록, 데이터, 체크포인트
-results/                  # 수치 표 및 그래프
+한 pool $b$의 $R$개 모델을 동일한 $M=4096$개 IDG 문맥에서 평가한다. 문맥 $j$에 대한 모델 $r$의 예측을 $f_{rj}$, $R$개 모델의 평균 예측을 $\bar f_j$라 두면 그림에 사용한 값은 다음과 같다.
+
+$$
+\widehat E_{1,b}=\frac1M\sum_{j=1}^{M}\frac1{R-1}\sum_{r=1}^{R}(f_{rj}-\bar f_j)^2,
+\qquad
+\widehat E_1=\frac1B\sum_{b=1}^{B}\widehat E_{1,b}.
+$$
+
+$R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble 분해 $E_Q=E_0+E_1$을 검산할 때는 분모 $R$을 사용한다. 각 점은 pool 평균에 같은 가중치를 준다. 95% 오차막대는 $B$개 pool을 $B$번 복원추출한 모든 $B^B$개 순서 있는 재표본에서 평균의 2.5·97.5 백분위수를 구해 표시한다. 빈 마커는 $B=R=3$이다. [예측 분해 코드](src/licl/analysis/evaluation/ensemble.py)
+
+## Jupyter에서 프로젝트 코드 사용하기
+
+~~~powershell
+.venv/Scripts/python.exe -m jupyter lab notebooks/01_full_linear_attention.ipynb
 ~~~
 
-RLA의 저장 폴더와 모델 ID는 `reduced_linear_attention`입니다. 저장된 설정 해시와 기존 NPZ 필드는 재개 호환성을 위해 유지합니다.
-[코드 지도](docs/reorganization.md) · [수업용 notebook](notebooks/01_full_linear_attention.ipynb)
-
-## 모델과 목적함수
-
-초기 실험의 공통 데이터는 d=30, k=15, ell=3270, sigma=0.3입니다. IDG는 같은 task pool의 새 context, ICL은 새 Gaussian task를 사용합니다. Dataset fluctuation은 pool 안에서 계산하고 pool에 대해 평균합니다.
-
-- Affine: Q,K,V의 bias와 별도 readout을 포함합니다. 현재 검증된 factor layout은 d=30, 2911개입니다.
-- Bias-free: bias와 학습하는 별도 readout 없이 label 출력 성분을 읽습니다.
-- 두 full 모델의 목적함수: mean MSE + lambda_NN/2 * ||theta||², lambda_NN=1e-6.
-- Reduced linear attention: mean MSE + lambda_theory/d * ||W||², lambda_theory=3e-5. Gradient flow를 적분하지 않고 선형방정식을 풉니다.
-
-Factor-L2와 reduced linear attention의 정규화 효과를 동일시하지 않습니다. `accepted.json`은 기존 수렴/교란 검증을 통과한 결과입니다. `finite_budget.json`은 계산 예산으로 종료한 미인증 결과로 별도 표시합니다.
-
-## 명시적 실행 명령
-
-프로젝트 루트의 기존 `.venv/Scripts/python.exe`를 사용합니다.
-
-```powershell
-.venv/Scripts/python.exe -B scripts/licl.py status
-.venv/Scripts/python.exe -B scripts/licl.py report --include-tau03
-.venv/Scripts/python.exe -B -m unittest discover -s tests -v
-.venv/Scripts/python.exe -B -m unittest discover -s experiments/full_linear_fig5a/tests -p test_model.py -v
-```
-
-이론 곡선은 `scripts/theory_curve.py --output results/tables/reference.csv`로 명시적으로 계산합니다. 이번 정리에서는 새로운 parameter search나 sweep을 실행하지 않았습니다.
-
-학습을 다시 시작할 때만 과거 full_kqv_final_v1 전용 `scripts/licl.py resume --confirm`을 사용합니다. 정리로 멈춘 시간만큼 전체 시한을 조정하고 기존 모델별 active-time budget을 보존합니다. 시간당 앱 점검도 별도로 다시 활성화해야 합니다. 
-
-프로젝트 최상위 폴더 이름과 `runs/` 경로는 checkpoint 호환성 때문에 유지합니다. `src/softmax_icl`의 소수 파일은 과거 import 호환용이며 현재 모델은 `src/licl`에 있습니다. 원본 Lu 코드와 라이선스는 수정하지 않았습니다.
-
-## 최근 결과를 분석하는 순서
-
-- Q 우선 학습과 부분공간 분해는 scripts/qfirst_pool_projection.py와 src/licl/analysis/qfirst_pool_projection_report.py를 사용합니다.
-- κ별 IDG 비교는 python -B src/licl/analysis/compare_task_diversity.py로 실행합니다. 출력은 results/task_diversity/에 저장됩니다.
-- src/licl/analysis/spectra/에서 hessian/plot_spectra.py → gauss_newton/plot_gn.py → curvature/compute.py 및 plot.py → relative/compute.py 및 plot.py 순서로 실행합니다. 계산별 중간 파일은 results/spectra/ 아래에 저장됩니다. 기존 계산 결과로 그림만 다시 만들 때에는 해당 plot.py를 실행합니다.
-- RLA feature는 model/reduced_linear_attention.py, SVD 및 Cholesky 해법은 training/optimization/reduced_linear_attention.py에 있습니다.
+[수업용 노트북](notebooks/01_full_linear_attention.ipynb)은 모델과 solver를 찾아보는 진입점이다. 위에서 설치한 가상환경을 커널로 선택하면 `from licl.training.study import Study`로 학습 코드를 직접 불러올 수 있다. 새 셀에서 `import inspect; print(inspect.getsource(Study.fit))`를 실행하면 현재 사용하는 solver 전환 코드를 볼 수 있다. 모델은 [model](src/licl/model), 데이터와 최적화는 [training](src/licl/training), 이론과 결과 분석은 [analysis](src/licl/analysis)에 있다.
