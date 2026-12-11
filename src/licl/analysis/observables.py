@@ -58,6 +58,7 @@ def main():
         ax.errorbar(xs,ys,yerr=[np.subtract(ys,lower),np.subtract(upper,ys)],marker=marker,capsize=3,label=rf"$\kappa={k}$")
     ax.set(title="Bias-free full KQV",xlabel=r"Sample complexity $\tau$",ylabel=r"$E_{1,\mathrm{IDG}}$",xticks=xs)
     ax.legend();ax.grid(axis="y",alpha=.2)
+    fig.supxlabel("Conditional-Q fits at κ=0.5. Earlier training runs at κ=0.3 and 0.7.",fontsize=9)
     for ext in ("png","pdf"):fig.savefig(out/("bias_free_full_kqv_idg_three_kappa."+ext),dpi=230)
     plt.close(fig)
 
