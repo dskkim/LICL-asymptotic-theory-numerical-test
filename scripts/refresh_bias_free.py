@@ -26,7 +26,6 @@ def write(path, rows):
 def aggregate(data, run, half):
     pools = read(data/'pools.csv')
     proxy = read(data/'susceptibility_intervals.csv')
-    diversity = read(data/'task_diversity.csv')
     ranks = read(data/'gauss_newton_rank_audit.csv')
     with np.load(data/'gn_positive.npz') as old:
         positive = {k:old[k] for k in old.files}
@@ -82,7 +81,6 @@ def aggregate(data, run, half):
         row['E1_pool'] = m['E1_unbiased']
         inputs.append(dict(tau=tau,pool=b,dataset_ids=json.dumps(ids),**m))
     proxy = [row for row in proxy if row['model']!='bias_free']
-    diversity = [row for row in diversity if float(row['kappa'])!=0.5]
     for tau in sorted({row['tau'] for row in inputs}):
         group = [row for row in inputs if row['tau']==tau]
         e0 = np.array([row['E0_corrected'] for row in group])
@@ -94,16 +92,11 @@ def aggregate(data, run, half):
         lo,hi = np.quantile(field(e0[index].mean(1),e1[index].mean(1)),[.025,.975])
         proxy.append(dict(model='bias_free',tau=tau,B=B,estimate=field(e0.mean(),e1.mean()),
                           bootstrap_lower=lo,bootstrap_upper=hi,pool_sample_sd=np.std(field(e0,e1),ddof=1)))
-        if tau in (1.,1.05,1.1):
-            lo,hi = np.quantile(e1[index].mean(1),[.025,.975])
-            diversity.extend(dict(kappa=.5,tau=tau,pool=x['pool'],R=x['R'],E1_pool=x['E1_unbiased'],
-                                  ci_low=lo,ci_high=hi) for x in group)
     assert sum(len(json.loads(x['dataset_ids'])) for x in inputs)==452
     assert len(singular)==len(selected), set(selected)-{tuple(map(int,k.split('_')[1:])) for k in singular}
     write(data/'pools.csv', pools)
     write(data/'susceptibility_intervals.csv', proxy)
     write(data/'bias_free_proxy_inputs.csv', inputs)
-    write(data/'task_diversity.csv', diversity)
     write(data/'gauss_newton_rank_audit.csv', ranks)
     np.savez_compressed(data/'gn_positive.npz', **positive)
     np.savez_compressed(data/'bias_free_jacobian_singular_values.npz', **singular)

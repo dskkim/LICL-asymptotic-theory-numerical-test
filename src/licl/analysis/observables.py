@@ -1,4 +1,4 @@
-"""Publication plots for susceptibility and task diversity."""
+"""Publication plot for the Landau susceptibility proxy."""
 import csv
 from pathlib import Path
 import numpy as np
@@ -43,23 +43,6 @@ def main():
     ax.grid(axis="y",alpha=.18)
     ax.legend(ncol=2,fontsize=9,frameon=False)
     for ext in ("png","pdf"):fig.savefig(out/("landau_susceptibility_proxy."+ext),dpi=230)
-    plt.close(fig)
-
-    with (root/'data/task_diversity.csv').open() as f:
-        rows=list(csv.DictReader(f))
-    fig,ax=plt.subplots(figsize=(6.4,4.5),layout="constrained")
-    for k,marker in [(0.3,"o"),(0.5,"s"),(0.7,"^")]:
-        xs=np.array([1.,1.05,1.1])
-        ys=[];lower=[];upper=[]
-        for x in xs:
-            group=[r for r in rows if float(r["kappa"])==k and float(r["tau"])==x]
-            ys.append(np.mean([float(r["E1_pool"]) for r in group]))
-            lower.append(float(group[0]["ci_low"]));upper.append(float(group[0]["ci_high"]))
-        ax.errorbar(xs,ys,yerr=[np.subtract(ys,lower),np.subtract(upper,ys)],marker=marker,capsize=3,label=rf"$\kappa={k}$")
-    ax.set(title="Bias-free full KQV",xlabel=r"Sample complexity $\tau$",ylabel=r"$E_{1,\mathrm{IDG}}$",xticks=xs)
-    ax.legend();ax.grid(axis="y",alpha=.2)
-    fig.supxlabel("Conditional-Q fits at κ=0.5. Earlier training runs at κ=0.3 and 0.7.",fontsize=9)
-    for ext in ("png","pdf"):fig.savefig(out/("bias_free_full_kqv_idg_three_kappa."+ext),dpi=230)
     plt.close(fig)
 
 if __name__=="__main__":main()

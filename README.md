@@ -161,4 +161,4 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 .venv/Scripts/python.exe -m licl.analysis.spectrum
 ~~~
 
-첫 명령은 susceptibility와 세 κ의 비교를, 둘째 명령은 저장한 Jacobian 특잇값에서 계산한 양의 고유값과 rank 기록으로 Gauss–Newton 그림을 그린다. 모형별 Jacobian 구성과 수치 rank 기준은 [spectrum.py](src/licl/analysis/spectrum.py)에 있다.
+첫 명령은 Landau susceptibility proxy를, 둘째 명령은 저장한 Jacobian 특잇값에서 계산한 양의 고유값과 rank 기록으로 Gauss–Newton 그림을 그린다. 모형별 Jacobian 구성과 수치 rank 기준은 [spectrum.py](src/licl/analysis/spectrum.py)에 있다.
