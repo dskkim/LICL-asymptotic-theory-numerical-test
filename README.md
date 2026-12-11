@@ -162,15 +162,3 @@ $R-1$은 dataset 분산의 유한 표본 보정이다. 정확한 유한 ensemble
 ~~~
 
 첫 명령은 susceptibility와 세 κ의 비교를, 둘째 명령은 저장한 Jacobian 특잇값에서 계산한 양의 고유값과 rank 기록으로 Gauss–Newton 그림을 그린다. 모형별 Jacobian 구성과 수치 rank 기준은 [spectrum.py](src/licl/analysis/spectrum.py)에 있다.
-
-## κ=0.5 Bias-free full KQV 학습 결과
-
-조건부 Q 풀이로 τ 17개 지점의 452건을 인증했다. 기존 27건을 재사용하고 425건을 추가 학습했다. 표본은 `data/pools.csv`의 pool·dataset ID로 정한다. 외부 solver는 notebook의 auto 정책과 Trust-region Krylov 재시도를 사용했다. `training_times.csv`는 이전 방법의 소요 시간 기록이다.
-
-B=R=6에서 τ=1.00, 1.05, 1.10의 평균 IDG fluctuation error는 1.68290, 2.43628, 2.61558이다. 여섯 pool에서 중앙 지점이 양옆 모두보다 낮은 경우는 0개였다. 세 κ 비교 그림에서 κ=0.3과 0.7은 이전 학습 방법의 측정값이다.
-
-세 분석 명령은 공개 데이터만으로 네 그림의 PNG와 PDF를 생성한다. Field susceptibility proxy는 pool 평균으로 (1 + mean(E1_unbiased) / mean(E0_corrected)) / τ를 계산한다. E0는 평균 예측기의 MSE이고 E0_corrected = E0 − E1_unbiased/R이다. Bootstrap에서는 분자와 분모에 같은 pool을 복원 추출한다. 입력은 `data/bias_free_proxy_inputs.csv`에 있다.
-
-스펙트럼은 Q, K, 유효 value 벡터의 학습 좌표 1,953개에 대한 예측 Jacobian으로 계산한다. 수치 rank 임계값을 넘는 특잇값 s가 만드는 고유값은 2s²/n이다. 각 pool의 선택된 dataset은 rank audit에 기록했다. 추가한 τ=1.15에는 인접한 τ=1.10의 pool·dataset ID를 적용했다. 전체 특잇값은 `data/bias_free_jacobian_singular_values.npz`에 있다.
-
-연구실 체크포인트에서 공개 집계를 다시 계산하려면 설치된 프로젝트 환경에서 `python scripts/refresh_bias_free.py --data <공개데이터_복사본> --run <연구_run> --half <tau_0.50_run>`을 실행한다.
