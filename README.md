@@ -4,7 +4,7 @@
 
 Reduced linear attention의 in-context learning 점근 이론이 예측하는 crossover 및 interpolation threshold에서의 일반화 오차 극댓값을 유한한 hyperparameter 값에서 검증한다. Reduced linear attention과 KQV 행렬을 학습 변수로 갖는 두 full linear attention 모델을 학습시켜 결과를 비교하고 분석한다.
 
-발표 자료는 `docs/`에 추가할 예정이다.
+발표 자료는 `docs/`에서 찾을 수 있다.
 
 ## 목차
 
